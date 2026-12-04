@@ -1,0 +1,25 @@
+name: soc-graphrag-dev
+
+services:
+  neo4j:
+    image: neo4j:5.26.34
+    environment:
+      NEO4J_AUTH: "${SOC_NEO4J_USERNAME:-neo4j}/${SOC_NEO4J_PASSWORD:?Set SOC_NEO4J_PASSWORD in the root .env}"
+    ports:
+      - "127.0.0.1:7474:7474"
+      - "127.0.0.1:7687:7687"
+    volumes:
+      - neo4j-data:/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          NEO4J_USERNAME="$${NEO4J_AUTH%%/*}" NEO4J_PASSWORD="$${NEO4J_AUTH#*/}"
+          cypher-shell -a bolt://localhost:7687 -d neo4j 'RETURN 1;' >/dev/null 2>&1
+      interval: 10s
+      timeout: 8s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  neo4j-data:

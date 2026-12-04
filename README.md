@@ -1,0 +1,47 @@
+# SOC GraphRAG
+
+DEV.01B cung cấp nền tảng phát triển cho Modular Monolith và background worker trên một host. API và worker dùng chung backend Python. Frontend React đọc health API qua Vite proxy.
+
+## Chạy môi trường phát triển
+
+Yêu cầu Python `3.12.16` do uv quản lý, Node.js `24` LTS, npm `11` và Docker Linux Engine với Compose. Chạy các lệnh PowerShell từ root repository.
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Chỉ sao chép khi chưa có `.env`. Đặt `SOC_NEO4J_PASSWORD` thành mật khẩu phát triển riêng dài ít nhất 8 ký tự. API, worker và Compose dùng file `.env` tại root. Biến môi trường của phiên shell có độ ưu tiên cao hơn file.
+
+```powershell
+uv sync --project backend --locked --managed-python --no-python-downloads
+npm.cmd --prefix frontend ci
+docker compose -p soc-graphrag-dev up -d --wait neo4j
+```
+
+Mở một terminal cho mỗi tiến trình sau.
+
+```powershell
+uv run --project backend --locked --no-python-downloads soc-graphrag-api
+uv run --project backend --locked --no-python-downloads soc-graphrag-worker
+npm.cmd --prefix frontend run dev
+```
+
+- System Status mặc định tại <http://127.0.0.1:5173>. Nút **Check again** gọi lại hai health endpoint.
+- `GET /api/v1/health/live` xác nhận API đang phục vụ. `GET /api/v1/health/ready` truy vấn SQLite và Neo4j. Endpoint readiness trả `503` nếu có dependency không khả dụng và cho biết trạng thái riêng của từng dependency.
+- Worker dừng qua `Ctrl+C` hoặc `Ctrl+Break` trên Windows. Worker ở trạng thái chờ trong milestone này.
+- Neo4j HTTP ở `http://127.0.0.1:7474` và Bolt ở `bolt://127.0.0.1:7687`. Dùng `docker compose -p soc-graphrag-dev stop neo4j` để dừng service và giữ volume.
+
+## Cấu hình và dữ liệu
+
+Các biến `SOC_*` được liệt kê trong [`.env.example`](.env.example). `SOC_DATA_DIR` tương đối được tính từ root workspace. `SOC_SQLITE_PATH` tương đối được tính từ data directory. Giá trị tuyệt đối cũng được chấp nhận. Mặc định SQLite nằm tại `data/metadata/soc-graphrag.sqlite3`, được mở khi có readiness check. Mỗi thao tác dùng connection riêng ở WAL mode, bật foreign keys và chờ khóa tối đa 2 giây. Context manager commit khi thành công, rollback khi có lỗi và đóng connection sau khi sử dụng.
+
+## Kiểm thử
+
+```powershell
+uv run --project backend --locked --no-python-downloads ruff check backend scripts
+uv run --project backend --locked --no-python-downloads pytest backend
+uv run --project backend --locked --no-python-downloads python scripts/verify-neo4j.py
+npm.cmd --prefix frontend run build
+```
+
+Pytest dùng database SQLite riêng trong thư mục tạm để kiểm tra ghi, đọc đồng thời và rollback. Kiểm thử API dùng HTTPX qua ASGI, và ca mất kết nối dùng Neo4j driver thật qua cổng loopback không có server lắng nghe. Script xác minh Neo4j cần service đang chạy và dùng driver thật để đọc phiên bản, edition và thực thi `RETURN 1 AS ok`.
