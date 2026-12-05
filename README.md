@@ -35,6 +35,17 @@ npm.cmd --prefix frontend run dev
 
 Các biến `SOC_*` được liệt kê trong [`.env.example`](.env.example). `SOC_DATA_DIR` tương đối được tính từ root workspace. `SOC_SQLITE_PATH` tương đối được tính từ data directory. Giá trị tuyệt đối cũng được chấp nhận. Mặc định SQLite nằm tại `data/metadata/soc-graphrag.sqlite3`, được mở khi có readiness check. Mỗi thao tác dùng connection riêng ở WAL mode, bật foreign keys và chờ khóa tối đa 2 giây. Context manager commit khi thành công, rollback khi có lỗi và đóng connection sau khi sử dụng.
 
+## Kafka phát triển cục bộ
+
+Từ root repository, dùng PowerShell 7 và `.env` đã chuẩn bị theo hướng dẫn trên để chạy riêng Kafka và tạo topic `soc.raw.logs.v1`.
+
+```powershell
+docker compose -p soc-graphrag-dev up -d --no-deps --wait kafka
+pwsh -NoProfile -File ./scripts/init-kafka-topics.ps1
+```
+
+Kafka lắng nghe trên `127.0.0.1:9092` từ Windows và `kafka:29092` từ mạng Compose. Xem [hướng dẫn Kafka](infra/kafka/README.md) để kiểm tra broker, đọc cấu hình retention và dừng riêng service.
+
 ## Kiểm thử
 
 ```powershell

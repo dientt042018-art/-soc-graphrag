@@ -21,5 +21,59 @@ services:
       retries: 10
       start_period: 30s
 
+  kafka:
+    image: apache/kafka:4.3.2
+    environment:
+      CLUSTER_ID: iUyD7dyN3UOAXB2QC3B_QA
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: EXTERNAL://:9092,INTERNAL://:29092,CONTROLLER://:29093
+      KAFKA_ADVERTISED_LISTENERS: EXTERNAL://127.0.0.1:9092,INTERNAL://kafka:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: EXTERNAL:PLAINTEXT,INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:29093
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_METADATA_LOG_DIR: /var/lib/kafka/data
+      KAFKA_DEFAULT_REPLICATION_FACTOR: 1
+      KAFKA_MIN_INSYNC_REPLICAS: 1
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_SHARE_COORDINATOR_STATE_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_SHARE_COORDINATOR_STATE_TOPIC_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_HEAP_OPTS: -Xms512m -Xmx1g
+    command:
+      - /bin/bash
+      - -ec
+      - |
+        data_dir="$${KAFKA_LOG_DIRS}"
+        if [ ! -w "$$data_dir" ]; then
+          echo 'Kafka data directory is not writable' >&2
+          exit 1
+        fi
+        if [ -f "$$data_dir/meta.properties" ]; then
+          grep -Fxq "cluster.id=$${CLUSTER_ID}" "$$data_dir/meta.properties"
+          grep -Fxq "node.id=$${KAFKA_NODE_ID}" "$$data_dir/meta.properties"
+        elif [ -n "$$(ls -A "$$data_dir")" ]; then
+          echo 'Kafka data directory is nonempty and has no meta.properties' >&2
+          exit 1
+        fi
+        exec /etc/kafka/docker/run
+    ports:
+      - "127.0.0.1:9092:9092"
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test: [CMD, /opt/kafka/bin/kafka-topics.sh, --bootstrap-server, "kafka:29092", --list]
+      interval: 15s
+      timeout: 10s
+      retries: 6
+      start_period: 45s
+    stop_grace_period: 45s
+
 volumes:
   neo4j-data:
+  kafka-data:
