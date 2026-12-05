@@ -2,7 +2,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
-from confluent_kafka import KafkaError, KafkaException
+from confluent_kafka import OFFSET_INVALID, KafkaError, KafkaException, TopicPartition
 from pydantic import ValidationError
 
 from soc_graphrag.core.config import Settings
@@ -44,6 +44,30 @@ def test_delivery_result_is_nonblocking_and_checks_owner(monkeypatch, settings):
     callback(None, Mock(topic=lambda: "topic", partition=lambda: 1, offset=lambda: 5))
     assert client.delivery_result(delivery) == producer.DeliveryMetadata("topic", 1, 5)
     native.poll.assert_not_called()
+
+
+def test_managed_consumer_sets_explicit_start_and_fences_revoked_partitions(monkeypatch, settings):
+    native = Mock()
+    factory = Mock(return_value=native)
+    monkeypatch.setattr(consumer, "Consumer", factory)
+    adapter = consumer.KafkaConsumer(settings, managed_offsets=True)
+    resolve = Mock(return_value={0: 5})
+    revoke = Mock()
+    adapter.subscribe_managed("test", resolve, revoke)
+    callbacks = native.subscribe.call_args.kwargs
+    callbacks["on_assign"](native, [TopicPartition("test", 0)])
+    resolve.assert_called_once_with(frozenset({0}))
+    assert native.assign.call_args.args[0][0].offset == 5
+    callbacks["on_revoke"](native, [TopicPartition("test", 0)])
+    callbacks["on_lost"](native, [TopicPartition("test", 0)])
+    assert revoke.call_count == 2
+    config = factory.call_args.args[0]
+    assert config["auto.offset.reset"] == "error"
+    assert not config["enable.auto.commit"] and not config["enable.auto.offset.store"]
+    native.committed.return_value = [TopicPartition("test", 0, OFFSET_INVALID), TopicPartition("test", 1, 7)]
+    assert adapter.committed_offsets("test", frozenset({0, 1})) == {0: None, 1: 7}
+    native.get_watermark_offsets.return_value = (0, 11)
+    assert adapter.watermarks("test", 0) == (0, 11)
 
 
 def test_settings_read_soc_kafka_environment(monkeypatch):

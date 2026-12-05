@@ -38,6 +38,15 @@ class Settings(BaseSettings):
     kafka_producer_shutdown_budget_s: float = Field(default=15.0, gt=0, le=300, allow_inf_nan=False)
     acquisition_request_capacity: int = Field(default=32, ge=1)
     acquisition_body_timeout_s: float = Field(default=10.0, gt=0, le=300, allow_inf_nan=False)
+    raw_worker_cluster_id: KafkaIdentifier | None = None
+    raw_worker_topic_id: KafkaIdentifier | None = None
+    raw_worker_allow_bootstrap: bool = False
+    raw_worker_batch_size: int = Field(default=100, ge=1, le=100)
+    raw_worker_batch_window_ms: int = Field(default=200, ge=1, le=200)
+    raw_worker_batch_bytes: int = Field(default=8_388_608, ge=1, le=104_857_600)
+    raw_worker_identity_interval_s: float = Field(default=5.0, ge=0.2, le=30, allow_inf_nan=False)
+    raw_worker_max_poll_interval_ms: int = Field(default=300_000, ge=30_000, le=900_000)
+    raw_worker_shutdown_warning_s: float = Field(default=15.0, gt=0, le=300, allow_inf_nan=False)
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
 
     @model_validator(mode="after")

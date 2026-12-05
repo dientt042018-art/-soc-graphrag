@@ -1,12 +1,13 @@
 from dataclasses import dataclass
 
-from confluent_kafka import KafkaException
+from confluent_kafka import KafkaException, TopicCollection
 from confluent_kafka.admin import AdminClient
 
 from soc_graphrag.core.config import Settings
 
 from .errors import (
     BrokerUnavailable,
+    KafkaTimeout,
     TopicUnavailable,
     exception_error,
     operation_error,
@@ -17,6 +18,13 @@ from .errors import (
 class BrokerMetadata:
     cluster_id: str | None
     broker_ids: tuple[int, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class TopicIdentity:
+    cluster_id: str
+    topic_id: str
+    partitions: frozenset[int]
 
 
 class KafkaAdmin:
@@ -45,3 +53,18 @@ class KafkaAdmin:
         if metadata.error is not None:
             raise operation_error(f"Metadata for topic {topic!r}", metadata.error)
         return len(metadata.partitions)
+
+    def topic_identity(self, topic: str) -> TopicIdentity:
+        cluster_id = self._metadata().cluster_id
+        try:
+            request = self._client.describe_topics(TopicCollection([topic]), request_timeout=self._timeout)
+            description = request[topic].result(self._timeout + 0.25)
+        except KafkaException as exc:
+            raise exception_error("Kafka topic identity", exc) from exc
+        except TimeoutError:
+            raise KafkaTimeout("Kafka topic identity deadline elapsed") from None
+        topic_id = str(description.topic_id) if description.topic_id is not None else ""
+        if (not cluster_id or not topic_id or topic_id == "AAAAAAAAAAAAAAAAAAAAAA"
+                or description.name != topic or not description.partitions):
+            raise TopicUnavailable("Broker did not verify an incarnation for the requested topic")
+        return TopicIdentity(cluster_id, topic_id, frozenset(partition.id for partition in description.partitions))

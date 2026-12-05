@@ -25,6 +25,7 @@ from soc_graphrag.modules.source_registry.repository import SourceRepository
 
 TABLES = {"schema_migrations", "environments", "ingestion_clients", "data_sources", "source_bindings",
           "client_credentials"}
+RAW_TABLES = {"raw_records", "raw_delivery_receipts", "raw_quarantine", "raw_processing_state"}
 STAMP = "2026-01-01T00:00:00.000Z"
 
 
@@ -59,10 +60,12 @@ def registry(repo):
 
 def test_sp01_migration_new_database(tmp_path):
     db = SQLiteDatabase(tmp_path / "new.sqlite3")
-    assert migrate(db) == (1,)
-    assert tables(db) == TABLES
+    assert migrate(db) == (1, 2)
+    assert tables(db) == TABLES | RAW_TABLES
     with db.connect() as connection:
-        version, name, checksum, applied_at = connection.execute("SELECT * FROM schema_migrations").fetchone()
+        version, name, checksum, applied_at = connection.execute(
+            "SELECT * FROM schema_migrations WHERE version = 1"
+        ).fetchone()
         assert (version, name, checksum) == (
             1, "source_registry", hashlib.sha256((MIGRATIONS_DIR / "0001_source_registry.sql").read_bytes()).hexdigest()
         )
@@ -85,7 +88,7 @@ def test_sp03_migration_rerun_preserves_data_and_history(database):
     with database.connect() as connection:
         previous = connection.execute("SELECT * FROM schema_migrations").fetchall()
     assert migrate(database) == ()
-    assert tables(database) == TABLES
+    assert tables(database) == TABLES | RAW_TABLES
     with database.connect() as connection:
         assert connection.execute("SELECT * FROM schema_migrations").fetchall() == previous
         assert connection.execute("SELECT environment_id FROM environments").fetchall() == [(str(env.environment_id),)]
@@ -96,6 +99,8 @@ def test_sp04_changed_migration_checksum_detected(database, tmp_path):
     directory.mkdir()
     name = "0001_source_registry.sql"
     (directory / name).write_bytes((MIGRATIONS_DIR / name).read_bytes() + b"\n-- changed\n")
+    raw = "0002_raw_persistence.sql"
+    (directory / raw).write_bytes((MIGRATIONS_DIR / raw).read_bytes())
     with pytest.raises(MigrationError, match="checksum"):
         migrate(database, directory)
 

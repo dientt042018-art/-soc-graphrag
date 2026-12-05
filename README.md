@@ -22,13 +22,12 @@ Mở một terminal cho mỗi tiến trình sau.
 
 ```powershell
 uv run --project backend --locked --no-python-downloads soc-graphrag-api
-uv run --project backend --locked --no-python-downloads soc-graphrag-worker
 npm.cmd --prefix frontend run dev
 ```
 
 - System Status mặc định tại <http://127.0.0.1:5173>. Nút **Check again** gọi lại hai health endpoint.
 - `GET /api/v1/health/live` xác nhận API đang phục vụ. `GET /api/v1/health/ready` truy vấn SQLite và Neo4j. Endpoint readiness trả `503` nếu có dependency không khả dụng và cho biết trạng thái riêng của từng dependency.
-- Worker dừng qua `Ctrl+C` hoặc `Ctrl+Break` trên Windows. Worker ở trạng thái chờ trong milestone này.
+- Raw Worker có bước xác minh stream và offset trước khi chạy. Xem mục Raw Ingestion Worker bên dưới.
 - Neo4j HTTP ở `http://127.0.0.1:7474` và Bolt ở `bolt://127.0.0.1:7687`. Dùng `docker compose -p soc-graphrag-dev stop neo4j` để dừng service và giữ volume.
 
 ## Cấu hình và dữ liệu
@@ -46,6 +45,10 @@ backend/.venv/Scripts/python.exe scripts/migrate-sqlite.py --expect-database "$s
 ```
 
 CLI yêu cầu đường dẫn backup mới nếu DB đã tồn tại. SQLite tạo bản backup nhất quán và kiểm integrity trước khi chạy SQL. API và Worker không tự chạy migration. Xem [báo cáo INT.02B](docs/int02b_source_persistence_report.md) để đối chiếu checksum và kiểm thử.
+
+Migration 0002 thêm Raw Persistence vào cùng SQLite database. Với DB đã ở version 1, lệnh trên áp dụng version 2 và giữ migration history cùng các bản ghi Source Registry. Dùng đường dẫn backup mới mỗi lần gọi CLI lên DB có sẵn. Lần chạy lại thành công báo `Applied versions: none`. Giữ backup trong thư mục `data/backups` đã được Git ignore.
+
+Raw Persistence lưu payload nguyên gốc dưới dạng BLOB, receipt theo tọa độ Kafka và dữ liệu quarantine dành cho kiểm tra bằng chứng. HTTP 202 xác nhận Kafka delivery. Raw Worker archive độc lập và commit Kafka offset sau SQLite commit. Xem [báo cáo INT.04A](docs/int04a_raw_persistence_report.md) để biết schema, quy tắc retry và ranh giới transaction.
 
 ### Source Registry phát triển cục bộ
 
@@ -112,6 +115,22 @@ Gateway chỉ trả `202` sau khi Kafka xác nhận delivery. Response mẫu bê
 Response lỗi gồm `status`, `error.code`, `error.message` và `error.delivery_outcome`. `rejected` đi với `not_enqueued`. `unconfirmed` đi với `unknown` và record có thể đã đến Kafka. Gateway không tự resend. Nếu retry, giữ nguyên `message_id` và các trường external bất biến, kể cả raw payload. Deduplication thuộc tầng lưu raw.
 
 Giới hạn P0 gồm 524.288 byte cho HTTP body, 262.144 byte cho raw payload, 786.432 byte cho serialized envelope và 65.536 byte cho source config. Tối đa 32 acquisition request trên mỗi API process. Gateway từ chối sớm bằng `503` khi đầy và mặc định chờ body tối đa 10 giây. Có thể điều chỉnh `SOC_ACQUISITION_REQUEST_CAPACITY` và `SOC_ACQUISITION_BODY_TIMEOUT_S` theo [template](.env.example).
+
+## Raw Ingestion Worker
+
+Trước khi chạy worker, xác minh DB hiệu lực đã ở migration 0002. Đọc identity thật của Kafka topic qua Admin API.
+
+```powershell
+backend/.venv/Scripts/python.exe -c "from soc_graphrag.core.config import Settings; from soc_graphrag.infrastructure.kafka.admin import KafkaAdmin; s=Settings(); print(KafkaAdmin(s).topic_identity(s.kafka_raw_topic))"
+```
+
+Sau khi xác nhận đúng cluster và topic đã provision, đặt `SOC_RAW_WORKER_CLUSTER_ID` và `SOC_RAW_WORKER_TOPIC_ID` theo kết quả. Chỉ bật `SOC_RAW_WORKER_ALLOW_BOOTSTRAP=true` cho lần khởi tạo đã xác minh. Partition thiếu committed offset chỉ được bắt đầu từ 0 khi Kafka low watermark là 0 và SQLite chưa có receipt của partition đó. Offset hết hạn, offset ngoài range, thiếu receipt đối chiếu hoặc topic ID thay đổi đều yêu cầu kiểm tra trước khi chạy lại.
+
+```powershell
+uv run --project backend --locked --no-python-downloads soc-graphrag-worker
+```
+
+Chạy một worker cho cấu hình P0. Dùng `Ctrl+C` hoặc `Ctrl+Break` để yêu cầu dừng. Nếu native Kafka call còn chờ, theo dõi tiến trình và đối chiếu committed offsets với durable receipts trước khi vận hành lại. Xem [báo cáo INT.04B](docs/int04b_raw_consumer_report.md) để biết các giới hạn và lệnh kiểm thử topic riêng.
 
 ## Kiểm thử
 
