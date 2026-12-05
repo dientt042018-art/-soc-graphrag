@@ -5,6 +5,7 @@ import uvicorn
 from fastapi import FastAPI
 
 from soc_graphrag.api.health import router
+from soc_graphrag.api.source_registry import router as source_registry_router
 from soc_graphrag.bootstrap import open_infrastructure
 from soc_graphrag.core.config import Settings
 
@@ -18,6 +19,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     application = FastAPI(title="SOC GraphRAG", lifespan=lifespan)
     application.include_router(router)
+    application.include_router(source_registry_router)
     return application
 
 

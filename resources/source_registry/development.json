@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "environment": {
+    "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+    "name": "SOC Development",
+    "description": "Logical development sources for Log Replay Simulator"
+  },
+  "client": {
+    "client_id": "0e94a8d0-f33d-4732-a903-000000000002",
+    "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+    "name": "Log Replay Simulator",
+    "client_type": "log-replay-simulator"
+  },
+  "sources": [
+    {
+      "source_id": "0e94a8d0-f33d-4732-a903-000000000003",
+      "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+      "name": "Suricata",
+      "source_type_hint": "network-flow",
+      "producer_hint": "suricata"
+    },
+    {
+      "source_id": "0e94a8d0-f33d-4732-a903-000000000004",
+      "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+      "name": "OpenSSH authentication",
+      "source_type_hint": "authentication",
+      "producer_hint": "openssh"
+    },
+    {
+      "source_id": "0e94a8d0-f33d-4732-a903-000000000005",
+      "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+      "name": "Ansible host inventory",
+      "source_type_hint": "host-inventory",
+      "producer_hint": "ansible"
+    }
+  ],
+  "bindings": [
+    {
+      "binding_id": "0e94a8d0-f33d-4732-a903-000000000006",
+      "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+      "client_id": "0e94a8d0-f33d-4732-a903-000000000002",
+      "source_id": "0e94a8d0-f33d-4732-a903-000000000003",
+      "external_source_id": "suricata-01"
+    },
+    {
+      "binding_id": "0e94a8d0-f33d-4732-a903-000000000007",
+      "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+      "client_id": "0e94a8d0-f33d-4732-a903-000000000002",
+      "source_id": "0e94a8d0-f33d-4732-a903-000000000004",
+      "external_source_id": "linux-auth-01"
+    },
+    {
+      "binding_id": "0e94a8d0-f33d-4732-a903-000000000008",
+      "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+      "client_id": "0e94a8d0-f33d-4732-a903-000000000002",
+      "source_id": "0e94a8d0-f33d-4732-a903-000000000005",
+      "external_source_id": "ansible-01"
+    }
+  ]
+}

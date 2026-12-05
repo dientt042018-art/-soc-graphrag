@@ -35,6 +35,33 @@ npm.cmd --prefix frontend run dev
 
 Các biến `SOC_*` được liệt kê trong [`.env.example`](.env.example). `SOC_DATA_DIR` tương đối được tính từ root workspace. `SOC_SQLITE_PATH` tương đối được tính từ data directory. Giá trị tuyệt đối cũng được chấp nhận. Mặc định SQLite nằm tại `data/metadata/soc-graphrag.sqlite3`, được mở khi có readiness check. Mỗi thao tác dùng connection riêng ở WAL mode, bật foreign keys và chờ khóa tối đa 2 giây. Context manager commit khi thành công, rollback khi có lỗi và đóng connection sau khi sử dụng.
 
+### Migration SQLite được kích hoạt tường minh
+
+Chạy từ root repository trong PowerShell với backend venv đã đồng bộ. Dừng API, Worker và các tiến trình có thể ghi vào DB SOC. Xác minh đường dẫn hiệu lực từ `Settings().sqlite_database` trước khi dùng lệnh. Ví dụ dưới đây dùng đường dẫn mặc định. Nếu có override, sửa đối số cho khớp đường dẫn đã xác nhận.
+
+```powershell
+$socDb = Join-Path (Get-Location).Path 'data/metadata/soc-graphrag.sqlite3'
+$socBackup = Join-Path (Get-Location).Path "data/backups/soc-before-migration-$([guid]::NewGuid().ToString('N')).sqlite3"
+backend/.venv/Scripts/python.exe scripts/migrate-sqlite.py --expect-database "$socDb" --backup "$socBackup"
+```
+
+CLI yêu cầu đường dẫn backup mới nếu DB đã tồn tại. SQLite tạo bản backup nhất quán và kiểm integrity trước khi chạy SQL. API và Worker không tự chạy migration. Xem [báo cáo INT.02B](docs/int02b_source_persistence_report.md) để đối chiếu checksum và kiểm thử.
+
+### Source Registry phát triển cục bộ
+
+Sau khi migration SQLite đã áp dụng, chạy từ root bằng PowerShell. Kiểm tra đường dẫn theo Settings. Dừng API, Worker và các tiến trình có thể ghi DB trước khi áp dụng.
+
+```powershell
+$socDb = Join-Path (Get-Location).Path 'data/metadata/soc-graphrag.sqlite3'
+backend/.venv/Scripts/python.exe scripts/provision-sources.py --expect-database "$socDb" --dry-run
+$socBackup = Join-Path (Get-Location).Path "data/backups/soc-before-provision-$([guid]::NewGuid().ToString('N')).sqlite3"
+backend/.venv/Scripts/python.exe scripts/provision-sources.py --expect-database "$socDb" --backup "$socBackup"
+```
+
+CLI dùng [cấu hình development](resources/source_registry/development.json), xác minh backup trước lần ghi và báo số đối tượng tạo hoặc giữ nguyên. Khi toàn bộ đối tượng đã khớp, lần chạy lại giữ nguyên dữ liệu và không tạo thêm backup. Đối tượng disabled giữ nguyên trạng thái. API loopback cung cấp danh sách environment, source, client và chi tiết source. Trạng thái `ACTIVE` là trạng thái quản trị của registry.
+
+Provisioning không phát hành credential. Nếu cần cấp key, người vận hành phải chạy tường minh `SourceRegistryService(SQLiteDatabase(Settings().sqlite_database)).issue_credential(client_id)` trong phiên Python cục bộ đáng tin cậy. Chỉ lấy `issued.api_key.get_secret_value()` để bàn giao một lần trực tiếp qua kênh do người nhận kiểm soát, tránh terminal đang được ghi log. Nếu cần lưu, dùng kho bí mật của người vận hành hoặc vị trí được bảo vệ ngoài repository. Khi mất key, dùng `revoke_credential(credential_id)` rồi phát hành key mới. Xem [báo cáo INT.02D](docs/int02d_source_registry_report.md) để đối chiếu contract và kết quả.
+
 ## Kafka phát triển cục bộ
 
 Từ root repository, dùng PowerShell 7 và `.env` đã chuẩn bị theo hướng dẫn trên để chạy riêng Kafka và tạo topic `soc.raw.logs.v1`.
