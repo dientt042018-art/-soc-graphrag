@@ -91,9 +91,16 @@ class KafkaProducer:
             if remaining <= 0:
                 raise KafkaDeliveryTimeout("Kafka delivery was not confirmed before the caller deadline")
             self.poll(min(remaining, 0.1))
+        metadata = self.delivery_result(delivery)
+        assert metadata is not None
+        return metadata
+
+    def delivery_result(self, delivery: Delivery) -> DeliveryMetadata | None:
+        """Read the callback result without polling or blocking the owner thread."""
+        if delivery._owner is not self._identity:
+            raise ValueError("Delivery belongs to a different Kafka producer")
         if delivery._error is not None:
             raise KafkaDeliveryError(f"Kafka delivery failed ({delivery._error.name()})", delivery._error)
-        assert delivery._metadata is not None
         return delivery._metadata
 
     def close(self, timeout_s: float | None = None) -> None:

@@ -30,6 +30,22 @@ def test_default_consumer_group_matches_ingestion_baseline(monkeypatch):
     assert Settings(_env_file=None).kafka_consumer_group_id == "soc-raw-ingestion-v1"
 
 
+def test_delivery_result_is_nonblocking_and_checks_owner(monkeypatch, settings):
+    native = Mock()
+    monkeypatch.setattr(producer, "Producer", Mock(return_value=native))
+    client = producer.KafkaProducer(settings)
+    other = producer.KafkaProducer(settings)
+    delivery = client.enqueue("topic", b"key", b"value")
+    assert client.delivery_result(delivery) is None
+    native.poll.assert_not_called()
+    with pytest.raises(ValueError, match="different Kafka producer"):
+        other.delivery_result(delivery)
+    callback = native.produce.call_args.kwargs["on_delivery"]
+    callback(None, Mock(topic=lambda: "topic", partition=lambda: 1, offset=lambda: 5))
+    assert client.delivery_result(delivery) == producer.DeliveryMetadata("topic", 1, 5)
+    native.poll.assert_not_called()
+
+
 def test_settings_read_soc_kafka_environment(monkeypatch):
     monkeypatch.setenv("SOC_KAFKA_BOOTSTRAP_SERVERS", " 127.0.0.1:19092 ")
     monkeypatch.setenv("SOC_KAFKA_RAW_TOPIC", "test-raw")

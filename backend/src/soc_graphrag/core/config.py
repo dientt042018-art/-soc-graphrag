@@ -1,7 +1,7 @@
 from pathlib import Path
 from typing import Annotated, Literal
 
-from pydantic import Field, SecretStr, StringConstraints
+from pydantic import Field, SecretStr, StringConstraints, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[4]
@@ -31,7 +31,20 @@ class Settings(BaseSettings):
     kafka_consumer_group_id: KafkaIdentifier = "soc-raw-ingestion-v1"
     kafka_delivery_timeout_ms: int = Field(default=10_000, ge=100, le=300_000)
     kafka_metadata_timeout_s: float = Field(default=3.0, ge=0.1, le=60, allow_inf_nan=False)
+    kafka_producer_outstanding_capacity: int = Field(default=32, ge=1)
+    kafka_producer_in_flight_capacity: int = Field(default=16, ge=1)
+    kafka_producer_poll_interval_s: float = Field(default=0.02, gt=0, le=1, allow_inf_nan=False)
+    kafka_producer_caller_wait_timeout_s: float = Field(default=12.0, gt=0, le=300, allow_inf_nan=False)
+    kafka_producer_shutdown_budget_s: float = Field(default=15.0, gt=0, le=300, allow_inf_nan=False)
+    acquisition_request_capacity: int = Field(default=32, ge=1)
+    acquisition_body_timeout_s: float = Field(default=10.0, gt=0, le=300, allow_inf_nan=False)
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
+
+    @model_validator(mode="after")
+    def _check_producer_capacity(self) -> "Settings":
+        if self.kafka_producer_in_flight_capacity > self.kafka_producer_outstanding_capacity:
+            raise ValueError("Kafka in-flight capacity cannot exceed outstanding capacity")
+        return self
 
     @property
     def sqlite_database(self) -> Path:

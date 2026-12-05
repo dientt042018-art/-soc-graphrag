@@ -254,14 +254,16 @@ def test_prv20_public_outputs_and_config_exclude_credentials(api, database, conf
     assert all("secret_digest" not in text and "api_key" not in text for text in outputs)
 
 
-def test_prv21_gets_do_not_modify_database_or_create_write_routes(api, database, config):
+def test_prv21_registry_gets_and_unauthenticated_gateway_do_not_modify_database(api, database, config):
     before = snapshot(database)
     for url in ("/api/v1/environments", f"/api/v1/environments/{config.environment.environment_id}/sources",
                 f"/api/v1/sources/{config.sources[0].source_id}",
                 f"/api/v1/environments/{config.environment.environment_id}/clients"):
         assert api.get(url).status_code == 200
         assert api.post(url).status_code == 405
-    assert api.post("/api/v1/logs").status_code == 404
+    rejected = api.post("/api/v1/logs")
+    assert rejected.status_code == 401
+    assert rejected.json()["error"]["delivery_outcome"] == "not_enqueued"
     assert snapshot(database) == before
 
 

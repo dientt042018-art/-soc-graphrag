@@ -73,6 +73,46 @@ pwsh -NoProfile -File ./scripts/init-kafka-topics.ps1
 
 Kafka lắng nghe trên `127.0.0.1:9092` từ Windows và `kafka:29092` từ mạng Compose. Xem [hướng dẫn Kafka](infra/kafka/README.md) để kiểm tra broker, đọc cấu hình retention và dừng riêng service.
 
+## HTTP Acquisition Gateway
+
+Sau khi Kafka và raw topic đã sẵn sàng, khởi chạy `soc-graphrag-api` bằng lệnh ở phần môi trường phát triển. Dùng kết nối localhost. `GET http://127.0.0.1:8000/health/acquisition` trả `200` khi coordinator đang chạy và Kafka trả metadata của raw topic, hoặc `503` nếu một trong hai chưa khả dụng. Health chỉ phản ánh trạng thái tại thời điểm kiểm tra.
+
+`POST /api/v1/logs` nhận `Authorization: Bearer <API_KEY>` của client có binding cho source và `Content-Type: application/json` (UTF-8). Có thể bỏ `Content-Encoding` hoặc dùng `identity`. Swagger tại <http://127.0.0.1:8000/docs> mô tả một message v1.0 với các trường bắt buộc `contract_version`, `message_id`, `external_source_id`, `content_type`, `payload_encoding`, `payload` và trường tùy chọn `log_type_hint`. `payload_encoding` là `base64`. `payload` chứa Base64 chuẩn của raw bytes. `content_type` trong JSON mô tả payload. Topic do `SOC_KAFKA_RAW_TOPIC` cấu hình.
+
+```json
+{
+  "contract_version": "1.0",
+  "message_id": "relay-message-0001",
+  "external_source_id": "synthetic-source",
+  "content_type": "text/plain",
+  "payload_encoding": "base64",
+  "payload": "aGVsbG8="
+}
+```
+
+Gateway chỉ trả `202` sau khi Kafka xác nhận delivery. Response mẫu bên dưới ghi vị trí record trong Kafka. Raw archive, normalization và cập nhật graph diễn ra ở các bước xử lý sau.
+
+```json
+{
+  "status": "accepted",
+  "message_id": "relay-message-0001",
+  "delivery": {"topic": "soc.raw.logs.v1", "partition": 1, "offset": 42}
+}
+```
+
+| HTTP | Ý nghĩa |
+|---|---|
+| `400`, `408` | JSON sai, kể cả key trùng, body không đầy đủ hoặc hết thời gian đọc. |
+| `401`, `403` | Bearer credential không hợp lệ hoặc client thiếu quyền cho source. |
+| `413`, `415`, `422` | Body hoặc raw payload vượt giới hạn, media type hay encoding không hỗ trợ, hoặc external contract không hợp lệ. |
+| `503` | Gateway, Registry hoặc producer không khả dụng, capacity đã đầy, hoặc Kafka delivery chưa được xác nhận. |
+| `504` | Hết thời gian chờ xác nhận delivery. |
+| `500` | Lỗi nội bộ khi xử lý request. |
+
+Response lỗi gồm `status`, `error.code`, `error.message` và `error.delivery_outcome`. `rejected` đi với `not_enqueued`. `unconfirmed` đi với `unknown` và record có thể đã đến Kafka. Gateway không tự resend. Nếu retry, giữ nguyên `message_id` và các trường external bất biến, kể cả raw payload. Deduplication thuộc tầng lưu raw.
+
+Giới hạn P0 gồm 524.288 byte cho HTTP body, 262.144 byte cho raw payload, 786.432 byte cho serialized envelope và 65.536 byte cho source config. Tối đa 32 acquisition request trên mỗi API process. Gateway từ chối sớm bằng `503` khi đầy và mặc định chờ body tối đa 10 giây. Có thể điều chỉnh `SOC_ACQUISITION_REQUEST_CAPACITY` và `SOC_ACQUISITION_BODY_TIMEOUT_S` theo [template](.env.example).
+
 ## Kiểm thử
 
 ```powershell
