@@ -13,6 +13,9 @@ dependencies = [
     "neo4j>=6,<7",
     "pydantic>=2,<3",
     "pydantic-settings>=2,<3",
+    "pyyaml==6.0.4",
+    "regex==2026.11.30",
+    "tzdata==2026.6 ; sys_platform == 'win32'",
     "uvicorn>=0.34,<1",
 ]
 
@@ -25,6 +28,8 @@ dev = ["httpx>=0.28,<1", "pytest>=8,<10", "ruff>=0.11,<1"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.hatch.build.hooks.custom]
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I"]

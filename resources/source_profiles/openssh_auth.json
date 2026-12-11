@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "profile_id": "openssh.auth",
+  "version": "1.1.0",
+  "selector": {
+    "producer_hint": "openssh",
+    "source_type_hint": "authentication",
+    "payload_kind": "TEXT"
+  },
+  "detection": {},
+  "adaptation": {
+    "payload_pointer": "",
+    "output_kind": "TEXT"
+  },
+  "producer_candidate": "openssh",
+  "parser": {
+    "family": "text",
+    "parser_config_id": "openssh.auth.accepted"
+  }
+}

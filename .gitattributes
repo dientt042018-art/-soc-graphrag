@@ -1,1 +1,3 @@
 backend/src/soc_graphrag/infrastructure/migrations/*.sql text eol=lf
+resources/ocsf/ocsf-1.7.0.compiled.json -text
+backend/src/soc_graphrag/cdm_core/SOURCE_SHA256SUMS text eol=lf

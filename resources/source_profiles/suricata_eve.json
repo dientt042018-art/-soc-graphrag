@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "profile_id": "suricata.eve",
+  "version": "1.1.0",
+  "selector": {
+    "producer_hint": "suricata",
+    "source_type_hint": "network-flow",
+    "payload_kind": "JSON_OBJECT"
+  },
+  "detection": {
+    "required_paths": [
+      "/flow"
+    ],
+    "equals": {
+      "/event_type": "flow"
+    }
+  },
+  "adaptation": {
+    "payload_pointer": "",
+    "output_kind": "JSON_OBJECT"
+  },
+  "producer_candidate": "suricata",
+  "parser": {
+    "family": "structured",
+    "parser_config_id": "suricata.eve.flow"
+  }
+}

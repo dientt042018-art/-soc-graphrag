@@ -1,0 +1,52 @@
+{
+  "identity": {
+    "mapping_id": "ansible.host_facts",
+    "mapping_version": "0.1.0",
+    "config_format_version": 1,
+    "schema_version": "1.7.0",
+    "state": "draft"
+  },
+  "match": {
+    "producer_type": "ansible",
+    "original_event_type": "host_facts_snapshot",
+    "when": []
+  },
+  "target": {"class_uid": 5001, "activity_id": 2, "profiles": [], "product": {"name": "Ansible"}},
+  "constants": [
+    {"id": "A-C1", "to": "severity_id", "value": 0},
+    {"id": "A-C2", "to": "device.type_id", "value": 0}
+  ],
+  "field_rules": [
+    {
+      "id": "A1", "inputs": ["record#/ansible_date_time/iso8601", "context#/trusted_time_context/snapshot_time_iso8601"], "to": "time",
+      "transforms": [
+        {"name": "coalesce", "params": {"mode": "first_available", "skip_null": true}},
+        {"name": "iso_to_epoch_ms"}
+      ]
+    },
+    {"id": "A2", "inputs": ["record#/ansible_hostname"], "to": "device.hostname", "transforms": [{"name": "to_string", "params": {"accept": ["string"], "non_empty": true}}]},
+    {"id": "A3", "inputs": ["record#/ansible_default_ipv4/address"], "to": "device.ip", "transforms": [{"name": "normalize_ip"}]},
+    {
+      "id": "A4", "inputs": ["record#/ansible_default_ipv4/macaddress"], "to": "device.mac",
+      "when": [{"ref": "record#/ansible_default_ipv4/interface", "op": "present"}],
+      "transforms": [{"name": "normalize_mac"}]
+    },
+    {
+      "id": "A5", "inputs": ["record#/ansible_distribution"], "to": "device.os.name",
+      "when": [{"ref": "record#/ansible_system", "op": "eq", "value": "Linux"}, {"ref": "record#/ansible_distribution", "op": "present"}],
+      "transforms": [{"name": "to_string", "params": {"accept": ["string"], "non_empty": true}}], "on_issue": "block"
+    },
+    {
+      "id": "A6", "inputs": ["record#/ansible_system"], "to": "device.os.type_id",
+      "when": [{"ref": "record#/ansible_system", "op": "eq", "value": "Linux"}, {"ref": "record#/ansible_distribution", "op": "present"}],
+      "transforms": [{"name": "enum_lookup", "params": {"table": {"Linux": 200}}}], "on_issue": "block"
+    },
+    {
+      "id": "A7", "inputs": ["record#/ansible_distribution_version"], "to": "device.os.version",
+      "when": [{"ref": "record#/ansible_system", "op": "eq", "value": "Linux"}, {"ref": "record#/ansible_distribution", "op": "present"}],
+      "transforms": [{"name": "to_string", "params": {"accept": ["string"], "non_empty": true}}]
+    }
+  ],
+  "quality_policy": {"required_targets": ["time", "device.hostname"]},
+  "unmapped_policy": {"default": "raw_only", "allow": []}
+}

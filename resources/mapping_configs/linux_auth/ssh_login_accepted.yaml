@@ -1,0 +1,39 @@
+{
+  "identity": {
+    "mapping_id": "linux_auth.ssh_login_accepted",
+    "mapping_version": "0.1.0",
+    "config_format_version": 1,
+    "schema_version": "1.7.0",
+    "state": "draft"
+  },
+  "match": {
+    "producer_type": "openssh",
+    "original_event_type": "ssh_login_accepted",
+    "when": [
+      {"ref": "record#/program", "op": "eq", "value": "sshd"},
+      {"ref": "record#/result", "op": "eq", "value": "Accepted"}
+    ]
+  },
+  "target": {"class_uid": 3002, "activity_id": 1, "profiles": [], "product": {"name": "OpenSSH sshd"}},
+  "constants": [
+    {"id": "L-C1", "to": "severity_id", "value": 0},
+    {"id": "L-C2", "to": "status_id", "value": 1},
+    {"id": "L-C3", "to": "service.name", "value": "sshd"}
+  ],
+  "field_rules": [
+    {
+      "id": "L1", "inputs": ["record#/timestamp_text", "context#/trusted_time_context"], "to": "time",
+      "transforms": [{"name": "syslog_to_epoch_ms"}]
+    },
+    {"id": "L2", "inputs": ["record#/user"], "to": "user.name", "transforms": [{"name": "to_string", "params": {"accept": ["string"], "non_empty": true}}]},
+    {"id": "L3", "inputs": ["record#/address"], "to": "src_endpoint.ip", "transforms": [{"name": "normalize_ip"}]},
+    {"id": "L4", "inputs": ["record#/port"], "to": "src_endpoint.port", "transforms": [{"name": "validate_port", "params": {"allow_zero": false}}]}
+  ],
+  "quality_policy": {"required_targets": ["time", "user.name", "src_endpoint.ip"]},
+  "unmapped_policy": {
+    "default": "raw_only",
+    "allow": [
+      {"id": "L-U1", "from": "record#/method", "key": "openssh_auth_method"}
+    ]
+  }
+}

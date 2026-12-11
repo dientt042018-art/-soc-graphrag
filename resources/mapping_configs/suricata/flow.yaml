@@ -1,0 +1,55 @@
+{
+  "identity": {
+    "mapping_id": "suricata.flow",
+    "mapping_version": "0.2.0",
+    "config_format_version": 1,
+    "schema_version": "1.7.0",
+    "state": "draft"
+  },
+  "match": {
+    "producer_type": "suricata",
+    "original_event_type": "flow",
+    "when": [{"ref": "record#/event_type", "op": "eq", "value": "flow"}]
+  },
+  "target": {"class_uid": 4001, "activity_id": 6, "profiles": [], "product": {"name": "Suricata"}},
+  "constants": [
+    {"id": "S-C1", "to": "severity_id", "value": 0},
+    {"id": "S-C2", "to": "connection_info.direction_id", "value": 0}
+  ],
+  "field_rules": [
+    {"id": "S1", "inputs": ["record#/timestamp"], "to": "time", "transforms": [{"name": "iso_to_epoch_ms"}]},
+    {"id": "S2", "inputs": ["record#/flow/start"], "to": "start_time", "transforms": [{"name": "iso_to_epoch_ms"}]},
+    {"id": "S3", "inputs": ["record#/flow/end"], "to": "end_time", "transforms": [{"name": "iso_to_epoch_ms"}]},
+    {"id": "S4", "inputs": ["record#/src_ip"], "to": "src_endpoint.ip", "transforms": [{"name": "normalize_ip"}]},
+    {"id": "S5", "inputs": ["record#/dest_ip"], "to": "dst_endpoint.ip", "transforms": [{"name": "normalize_ip"}]},
+    {
+      "id": "S6", "inputs": ["record#/src_port"], "to": "src_endpoint.port",
+      "when": [{"ref": "record#/proto", "op": "in", "values": ["TCP", "UDP", "SCTP", "tcp", "udp", "sctp"]}],
+      "transforms": [{"name": "validate_port"}]
+    },
+    {
+      "id": "S7", "inputs": ["record#/dest_port"], "to": "dst_endpoint.port",
+      "when": [{"ref": "record#/proto", "op": "in", "values": ["TCP", "UDP", "SCTP", "tcp", "udp", "sctp"]}],
+      "transforms": [{"name": "validate_port"}]
+    },
+    {
+      "id": "S8", "inputs": ["record#/proto"], "to": "connection_info.protocol_num",
+      "transforms": [{"name": "enum_lookup", "params": {"case": "ascii_insensitive", "table": {"icmp": 1, "tcp": 6, "udp": 17, "icmpv6": 58, "ipv6-icmp": 58, "sctp": 132}}}]
+    },
+    {
+      "id": "S9", "inputs": ["record#/flow/bytes_toserver", "record#/flow/bytes_toclient"], "to": "cumulative_traffic.bytes",
+      "transforms": [{"name": "sum_integers", "params": {"min_item": 0}}]
+    },
+    {
+      "id": "S10", "inputs": ["record#/flow/pkts_toserver", "record#/flow/pkts_toclient"], "to": "cumulative_traffic.packets",
+      "transforms": [{"name": "sum_integers", "params": {"min_item": 0}}]
+    }
+  ],
+  "quality_policy": {"required_targets": ["time", "src_endpoint.ip", "dst_endpoint.ip"]},
+  "unmapped_policy": {
+    "default": "raw_only",
+    "allow": [
+      {"id": "S-U1", "from": "record#/flow_id", "key": "suricata_flow_id", "transforms": [{"name": "to_string", "params": {"accept": ["integer"]}}]}
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "profile_id": "ansible.facts",
+  "version": "1.1.0",
+  "selector": {
+    "producer_hint": "ansible",
+    "source_type_hint": "host-inventory",
+    "payload_kind": "JSON_OBJECT"
+  },
+  "detection": {},
+  "adaptation": {
+    "payload_pointer": "",
+    "output_kind": "JSON_OBJECT"
+  },
+  "producer_candidate": "ansible",
+  "parser": {
+    "family": "structured",
+    "parser_config_id": "ansible.facts.host"
+  }
+}

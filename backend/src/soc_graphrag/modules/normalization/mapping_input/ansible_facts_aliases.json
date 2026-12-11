@@ -1,0 +1,43 @@
+{
+  "config_id": "soc.ansible.host-facts.aliases",
+  "version": "1.0.0",
+  "profile_id": "ansible.facts",
+  "profile_version": "1.1.0",
+  "parser_config_id": "ansible.facts.host",
+  "parser_config_version": "1.0.0",
+  "layout": "unprefixed-root-host-facts",
+  "rules": [
+    {
+      "source": "/hostname",
+      "destination": "/ansible_hostname"
+    },
+    {
+      "source": "/date_time/iso8601",
+      "destination": "/ansible_date_time/iso8601"
+    },
+    {
+      "source": "/default_ipv4/address",
+      "destination": "/ansible_default_ipv4/address"
+    },
+    {
+      "source": "/default_ipv4/interface",
+      "destination": "/ansible_default_ipv4/interface"
+    },
+    {
+      "source": "/default_ipv4/macaddress",
+      "destination": "/ansible_default_ipv4/macaddress"
+    },
+    {
+      "source": "/system",
+      "destination": "/ansible_system"
+    },
+    {
+      "source": "/distribution",
+      "destination": "/ansible_distribution"
+    },
+    {
+      "source": "/distribution_version",
+      "destination": "/ansible_distribution_version"
+    }
+  ]
+}

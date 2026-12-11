@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "config_id": "suricata.eve.flow",
+  "version": "1.0.0",
+  "family": "structured",
+  "record_kind": "physical_record",
+  "rules": {
+    "rule_id": "suricata.flow",
+    "required_paths": [
+      {
+        "pointer": "/event_type",
+        "value_type": "string"
+      },
+      {
+        "pointer": "/flow",
+        "value_type": "object"
+      },
+      {
+        "pointer": "/timestamp",
+        "value_type": "string"
+      },
+      {
+        "pointer": "/src_ip",
+        "value_type": "string"
+      },
+      {
+        "pointer": "/dest_ip",
+        "value_type": "string"
+      },
+      {
+        "pointer": "/proto",
+        "value_type": "string"
+      },
+      {
+        "pointer": "/flow_id",
+        "value_type": "integer"
+      },
+      {
+        "pointer": "/flow/start",
+        "value_type": "string"
+      },
+      {
+        "pointer": "/flow/end",
+        "value_type": "string"
+      },
+      {
+        "pointer": "/flow/bytes_toserver",
+        "value_type": "integer"
+      },
+      {
+        "pointer": "/flow/bytes_toclient",
+        "value_type": "integer"
+      },
+      {
+        "pointer": "/flow/pkts_toserver",
+        "value_type": "integer"
+      },
+      {
+        "pointer": "/flow/pkts_toclient",
+        "value_type": "integer"
+      }
+    ],
+    "equals": [
+      {
+        "pointer": "/event_type",
+        "value": "flow"
+      }
+    ],
+    "original_event_type": "flow"
+  }
+}

@@ -30,6 +30,12 @@ npm.cmd --prefix frontend run dev
 - Raw Worker có bước xác minh stream và offset trước khi chạy. Xem mục Raw Ingestion Worker bên dưới.
 - Neo4j HTTP ở `http://127.0.0.1:7474` và Bolt ở `bolt://127.0.0.1:7687`. Dùng `docker compose -p soc-graphrag-dev stop neo4j` để dừng service và giữ volume.
 
+## Normalization
+
+Backend chứa runtime normalization ở `soc_graphrag.cdm_core`. Source checkout cung cấp schema và các mapping tại `resources/ocsf/` và `resources/mapping_configs/`. Wheel đóng gói hai thư mục tài nguyên này. [Thiết kế INT.07](docs/int07_design.md) · [Kiểm chứng độc lập](docs/fix_cdm01_independence_report.md)
+
+Các harness dữ liệu thật dùng đường dẫn evaluation tường minh. Bộ test Toolkit dùng artifact phát hành có checksum riêng. [Cách cấp test artifacts](evaluation/README.md) · [Toolkit installer](tools/ocsf-toolkit/README.md)
+
 ## Cấu hình và dữ liệu
 
 Các biến `SOC_*` được liệt kê trong [`.env.example`](.env.example). `SOC_DATA_DIR` tương đối được tính từ root workspace. `SOC_SQLITE_PATH` tương đối được tính từ data directory. Giá trị tuyệt đối cũng được chấp nhận. Mặc định SQLite nằm tại `data/metadata/soc-graphrag.sqlite3`, được mở khi có readiness check. Mỗi thao tác dùng connection riêng ở WAL mode, bật foreign keys và chờ khóa tối đa 2 giây. Context manager commit khi thành công, rollback khi có lỗi và đóng connection sau khi sử dụng.

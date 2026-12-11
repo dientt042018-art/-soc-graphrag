@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "config_id": "ansible.facts.host",
+  "version": "1.0.0",
+  "family": "structured",
+  "record_kind": "physical_record",
+  "rules": {
+    "rule_id": "ansible.host-facts",
+    "required_paths": [
+      {
+        "pointer": "/hostname",
+        "value_type": "string"
+      },
+      {
+        "pointer": "/date_time",
+        "value_type": "object"
+      },
+      {
+        "pointer": "/date_time/iso8601",
+        "value_type": "string"
+      },
+      {
+        "pointer": "/default_ipv4",
+        "value_type": "object"
+      },
+      {
+        "pointer": "/default_ipv4/address",
+        "value_type": "string"
+      },
+      {
+        "pointer": "/system",
+        "value_type": "string"
+      },
+      {
+        "pointer": "/distribution",
+        "value_type": "string"
+      },
+      {
+        "pointer": "/distribution_version",
+        "value_type": "string"
+      }
+    ],
+    "equals": [],
+    "original_event_type": "host_facts_snapshot"
+  }
+}
