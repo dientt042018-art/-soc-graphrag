@@ -26,10 +26,10 @@ from ._transform_runtime import TransformRuntimeCase, slots
 
 
 class RegistryTests(unittest.TestCase):
-    def test_all_16_implementations_match_the_catalog(self):
+    def test_all_19_implementations_match_the_catalog(self):
         registry = TransformRegistry.p0()
         self.assertEqual(set(registry.ids), set(TRANSFORM_CATALOG))
-        self.assertEqual(len(registry.ids), 16)
+        self.assertEqual(len(registry.ids), 19)
         for name in registry.ids:
             with self.subTest(name=name):
                 entry = registry.lookup(name)

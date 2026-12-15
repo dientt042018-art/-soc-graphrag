@@ -13,13 +13,15 @@ from soc_graphrag.modules.acquisition.contracts import TimeContext
 from soc_graphrag.modules.normalization.decoder.service import PayloadDecoder
 from soc_graphrag.modules.normalization.mapping import MappingRegistry
 from soc_graphrag.modules.normalization.mapping_input import BuildContext
-from soc_graphrag.modules.normalization.models import ProcessingIdentity, Stage
 from soc_graphrag.modules.normalization.parsers import (
     ParserConfigRegistry,
     ParserRegistry,
     ParserService,
 )
-from soc_graphrag.modules.normalization.parsers.models import ParseErrorCode
+from soc_graphrag.modules.normalization.parsers.models import (
+    ParseErrorCode,
+    ParseStatus,
+)
 from soc_graphrag.modules.normalization.pipeline import NormalizationPipeline
 from soc_graphrag.modules.normalization.source_adapter import (
     AdaptStatus,
@@ -134,11 +136,53 @@ def test_development_bypasses_adaptation_and_keeps_supported_candidates():
         MappingRegistry.from_directory(allow_draft=True), None
     )
     context = BuildContext(
-        processing_run_id="fix05a", processing_unit_id="candidate-probe"
+        processing_run_id="fix05b", processing_unit_id="candidate-probe"
     )
-    identity = ProcessingIdentity(context.processing_run_id, context.processing_unit_id)
+    expected_routes = {
+        "suricata/flow": ("flow", "structured", "suricata.eve.flow", "eve_json"),
+        "suricata/alert": ("alert", "structured", "suricata.eve.alert", "eve_json"),
+        "suricata/dns": ("dns", "structured", "suricata.eve.dns", "eve_json"),
+        "openssh/login_success": (
+            "ssh_login_accepted",
+            "text",
+            "openssh.auth.accepted",
+            "syslog_text",
+        ),
+        "linux_audit/user_auth": (
+            "user_auth",
+            "key_value",
+            "linux.audit.pam",
+            "audit_text",
+        ),
+        "linux_audit/user_acct": (
+            "user_acct",
+            "key_value",
+            "linux.audit.pam",
+            "audit_text",
+        ),
+        "linux_audit/user_start": (
+            "user_start",
+            "key_value",
+            "linux.audit.pam",
+            "audit_text",
+        ),
+        "apache_access/http_request": (
+            "http_request",
+            "text",
+            "apache.access.request",
+            "apache_access_text",
+        ),
+    }
+    wrong_hints = {
+        "suricata/alert": "flow",
+        "suricata/dns": "flow",
+        "linux_audit/user_auth": "user_start",
+        "linux_audit/user_acct": "user_auth",
+        "linux_audit/user_start": "user_acct",
+    }
     totals = Counter()
-    unsupported = Counter()
+    unmapped = Counter()
+    rejected_mismatches = Counter()
     candidates = Counter()
     with (DEVELOPMENT / "provenance.jsonl").open("rb") as rows:
         for line in rows:
@@ -169,18 +213,32 @@ def test_development_bypasses_adaptation_and_keeps_supported_candidates():
             assert adapted.decoded.raw_record.time_context is time
             totals[group] += 1
             parsed = service._parser.parse(adapted)
-            if group not in {"suricata/flow", "openssh/login_success"}:
-                assert parsed.error_code is ParseErrorCode.PARSER_ROUTE_NOT_FOUND
-                assert parsed.parsed_record is None
-                result = service.process(raw, identity)
-                assert result.stage is Stage.PARSE
-                assert result.diagnostics == ("PARSER_ROUTE_NOT_FOUND",)
-                unsupported[group] += 1
-                continue
+            assert parsed.status is ParseStatus.PARSED, (
+                group,
+                row["record_id"],
+                parsed.error_code,
+            )
             assert parsed.parsed_record.raw_record is raw
             assert parsed.parsed_record.adaptation_reference is None
+            assert (
+                parsed.parsed_record.original_event_type,
+                parsed.parsed_record.parser_reference.family,
+                parsed.parsed_record.parser_config_reference.config_id,
+                parsed.parsed_record.mapping_source_type,
+            ) == expected_routes[group]
             if source == "suricata":
                 assert parsed.parsed_record.data == decoded.payload.value
+            if group in wrong_hints:
+                mismatch = raw.model_copy(update={"log_type_hint": wrong_hints[group]})
+                wrong = service._parser.parse(
+                    service._adapter.adapt(service._decoder.decode(mismatch))
+                )
+                assert wrong.status is ParseStatus.REJECTED
+                assert (
+                    wrong.error_code is ParseErrorCode.UNSUPPORTED_RECORD_TYPE
+                    and wrong.parsed_record is None
+                )
+                rejected_mismatches[group] += 1
             built = service._input_builder.build(parsed, context)
             assert built.trace.adaptation_reference is None
             (ref,) = built.mapping_input.provenance.raw_refs
@@ -194,6 +252,13 @@ def test_development_bypasses_adaptation_and_keeps_supported_candidates():
                 assert built.source_evidence.time.context.year == time.year
                 assert built.source_evidence.time.context.utc_offset == time.utc_offset
             mapped = service._mapping.map(built)
+            if group not in {"suricata/flow", "openssh/login_success"}:
+                assert (
+                    mapped.classification.status == "NO_MATCH"
+                    and mapped.execution is None
+                )
+                unmapped[group] += 1
+                continue
             assert (
                 mapped.classification.status == "CLASSIFIED"
                 and mapped.execution.committable
@@ -225,4 +290,5 @@ def test_development_bypasses_adaptation_and_keeps_supported_candidates():
     }
     assert sum(totals.values()) == 266
     assert candidates == {"suricata/flow": 52, "openssh/login_success": 29}
-    assert sum(unsupported.values()) == 185 and len(unsupported) == 6
+    assert sum(unmapped.values()) == 185 and len(unmapped) == 6
+    assert rejected_mismatches == {group: totals[group] for group in wrong_hints}

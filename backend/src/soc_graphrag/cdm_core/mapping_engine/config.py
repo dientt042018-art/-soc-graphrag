@@ -9,16 +9,18 @@ from typing import Literal
 from ..schema_registry import SchemaRegistry
 from .conditions import CompiledCondition
 from .models import (
+    ActivitySelector,
     ArrayRule,
     Condition,
     ConfigurationError,
     FieldRule,
     Issue,
     MappingConfig,
+    MappingInput,
     MappingReference,
     TransformCall,
 )
-from .references import SourceReference
+from .references import ReferenceStatus, SourceReference
 from .schema_checks import SchemaChecks, TargetPath, claim, reserve, target_path
 from .transform_catalog import (
     SCALAR_KINDS,
@@ -63,6 +65,36 @@ class PreparedMapping:
     def config(self) -> MappingConfig:
         """Return a detached copy of the exact configuration used by preflight."""
         return MappingConfig.model_validate_json(self._config_snapshot)
+
+    @property
+    def references(self) -> tuple[MappingReference, ...]:
+        """All concrete references; reference itself is the deterministic first one."""
+        target = self.config.target
+        if not isinstance(target.activity_id, ActivitySelector):
+            return (self.reference,)
+        return tuple(
+            self.reference.model_copy(
+                update={"activity_id": activity, "type_uid": target.class_uid * 100 + activity}
+            )
+            for activity in target.activity_ids
+        )
+
+    def select_reference(self, event: MappingInput) -> MappingReference:
+        selector = self.config.target.activity_id
+        if not isinstance(selector, ActivitySelector):
+            return self.reference
+        result = SourceReference.parse(selector.ref).resolve(event.parsed_record.data, {})
+        if result.status is not ReferenceStatus.FOUND or type(result.value) is not str:
+            raise ConfigurationError(
+                "ACTIVITY_INPUT_INVALID", selector.ref, "Expected a source activity token"
+            )
+        if result.value not in selector.table:
+            raise ConfigurationError(
+                "ACTIVITY_UNMAPPED", selector.ref,
+                "Source activity is not in the configured table",
+            )
+        activity = selector.table[result.value]
+        return next(ref for ref in self.references if ref.activity_id == activity)
 
 
 def load_config(
@@ -143,6 +175,8 @@ def _output(
 
 
 def _known_source_type(reference: SourceReference) -> frozenset[str] | None:
+    if reference.namespace == "provenance":
+        return frozenset({"string"})
     if (reference.namespace in {"record", "context"} and not reference.segments) or (
         reference.namespace == "context"
         and reference.segments == ("trusted_time_context",)
@@ -154,9 +188,10 @@ def _known_source_type(reference: SourceReference) -> frozenset[str] | None:
 def _check_array(rule: ArrayRule, owner: TargetPath, checks: SchemaChecks) -> None:
     source = _reference(rule.for_each, rule.id)
     shape = _known_source_type(source)
-    if shape is not None and "array" not in shape:
+    expected = "object" if rule.singleton else "array"
+    if shape is not None and expected not in shape:
         raise ConfigurationError(
-            "INVALID_ARRAY_SOURCE", rule.id, "for_each requires an array source"
+            "INVALID_ARRAY_SOURCE", rule.id, f"for_each requires an {expected} source"
         )
     _conditions(rule.when, rule.id)
     leaf = checks.resolve(owner, rule.id)
@@ -165,6 +200,10 @@ def _check_array(rule: ArrayRule, owner: TargetPath, checks: SchemaChecks) -> No
             "INVALID_ARRAY_TARGET", rule.id, "Expected a top-level array dimension"
         )
     checks.register_array(owner)
+    if rule.singleton and not leaf["is_object"]:
+        raise ConfigurationError(
+            "INVALID_ARRAY_TARGET", rule.id, "singleton requires an object array target"
+        )
 
     if not leaf["is_object"] and (len(rule.fields) != 1 or rule.fields[0].to != "."):
         raise ConfigurationError(
@@ -289,6 +328,14 @@ class ConfigPreflight:
             )
 
         conditions = _conditions(config.match.when, "match.when")
+        selector = config.target.activity_id
+        if isinstance(selector, ActivitySelector):
+            source = _reference(selector.ref, "target.activity_id.ref")
+            if source.namespace != "record" or not source.segments:
+                raise ConfigurationError(
+                    "INVALID_ACTIVITY_SOURCE", selector.ref,
+                    "Activity selector requires a record field",
+                )
         checks = SchemaChecks(self.registry, config)
         _check_writers(config, checks)
         checks.check_coverage(config.quality_policy.required_targets)
@@ -310,7 +357,7 @@ class ConfigPreflight:
             schema_version=identity.schema_version,
             config_sha256=sha256(raw).hexdigest(),
             class_uid=config.target.class_uid,
-            activity_id=config.target.activity_id,
+            activity_id=config.target.activity_ids[0],
             type_uid=checks.type_uid,
         )
         return PreparedMapping(

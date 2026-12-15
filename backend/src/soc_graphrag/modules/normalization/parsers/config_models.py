@@ -180,3 +180,15 @@ class TextParserConfig(ParserConfig):
         if len({rule.rule_id for rule in self.rules}) != len(self.rules):
             raise ValueError("Duplicate text rule ID")
         return self
+
+
+class KeyValueParserConfig(ParserConfig):
+    family: Literal["key_value"]
+    rule_id: ProfileId
+    event_types: tuple[ProfileId, ...] = Field(min_length=1, max_length=32)
+
+    @model_validator(mode="after")
+    def unique_event_types(self) -> Self:
+        if len(set(self.event_types)) != len(self.event_types):
+            raise ValueError("Duplicate key-value event type")
+        return self

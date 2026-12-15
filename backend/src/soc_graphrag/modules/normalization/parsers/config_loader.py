@@ -9,7 +9,12 @@ from typing import Self
 from pydantic import BaseModel, TypeAdapter, ValidationError
 
 from ..source_adapter.models import ProfileId
-from .config_models import ParserConfig, StructuredParserConfig, TextParserConfig
+from .config_models import (
+    KeyValueParserConfig,
+    ParserConfig,
+    StructuredParserConfig,
+    TextParserConfig,
+)
 from .models import ParserConfigReference
 
 MAX_CONFIG_BYTES = 65_536
@@ -55,6 +60,7 @@ class ConfigValidators:
         validators = cls()
         validators.register("structured", StructuredParserConfig)
         validators.register("text", TextParserConfig)
+        validators.register("key_value", KeyValueParserConfig)
         return validators
 
 

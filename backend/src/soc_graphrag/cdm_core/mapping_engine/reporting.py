@@ -146,6 +146,7 @@ class MappingExecutionResult:
     rule_trace: tuple[RuleTrace, ...]
     provenance: MappingProvenance
     required_targets: tuple[RequiredTarget, ...]
+    activity_token: str | None = field(default=None, repr=False)
 
     @property
     def committable(self) -> bool:

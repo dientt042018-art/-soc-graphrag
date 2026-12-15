@@ -1,12 +1,17 @@
 {
   "schema_version": 1,
   "config_id": "suricata.eve.flow",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "family": "structured",
   "record_kind": "physical_record",
   "rules": {
     "rule_id": "suricata.flow",
     "required_paths": [],
-    "equals": []
+    "equals": [
+      {
+        "pointer": "/event_type",
+        "value": "flow"
+      }
+    ]
   }
 }

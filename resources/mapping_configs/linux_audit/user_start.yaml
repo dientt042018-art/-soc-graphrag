@@ -1,0 +1,322 @@
+{
+  "identity": {
+    "mapping_id": "linux_audit.user_start",
+    "mapping_version": "0.1.0",
+    "config_format_version": 1,
+    "schema_version": "1.7.0",
+    "state": "draft"
+  },
+  "match": {
+    "producer_type": "linux_audit",
+    "original_event_type": "user_start",
+    "when": []
+  },
+  "target": {
+    "class_uid": 3002,
+    "activity_id": 1,
+    "profiles": [],
+    "product": {
+      "name": "Linux Audit"
+    }
+  },
+  "constants": [
+    {
+      "id": "L-C1",
+      "to": "severity_id",
+      "value": 0
+    }
+  ],
+  "field_rules": [
+    {
+      "id": "L1",
+      "inputs": [
+        "record#/timestamp_text"
+      ],
+      "to": "time",
+      "transforms": [
+        {
+          "name": "unix_decimal_seconds_to_ms"
+        }
+      ],
+      "on_issue": "block"
+    },
+    {
+      "id": "L2",
+      "inputs": [
+        "record#/message/acct"
+      ],
+      "to": "user.name",
+      "transforms": [
+        {
+          "name": "sentinel_to_missing",
+          "params": {
+            "values": [
+              "?",
+              "(unknown)",
+              ""
+            ],
+            "source_scope": {
+              "producer_type": "linux_audit",
+              "field": "record#/message/acct"
+            }
+          }
+        },
+        {
+          "name": "to_string",
+          "params": {
+            "accept": [
+              "string"
+            ],
+            "non_empty": true
+          }
+        }
+      ],
+      "on_issue": "block"
+    },
+    {
+      "id": "L3",
+      "inputs": [
+        "record#/message/res"
+      ],
+      "to": "status_id",
+      "transforms": [
+        {
+          "name": "enum_lookup",
+          "params": {
+            "table": {
+              "success": 1,
+              "failed": 2,
+              "failure": 2
+            }
+          }
+        }
+      ],
+      "on_issue": "block"
+    },
+    {
+      "id": "L4",
+      "inputs": [
+        "record#/message/addr"
+      ],
+      "to": "src_endpoint.ip",
+      "transforms": [
+        {
+          "name": "sentinel_to_missing",
+          "params": {
+            "values": [
+              "?",
+              "(unknown)",
+              ""
+            ],
+            "source_scope": {
+              "producer_type": "linux_audit",
+              "field": "record#/message/addr"
+            }
+          }
+        },
+        {
+          "name": "normalize_ip"
+        }
+      ]
+    },
+    {
+      "id": "L5",
+      "inputs": [
+        "record#/message/terminal"
+      ],
+      "to": "session.terminal",
+      "transforms": [
+        {
+          "name": "sentinel_to_missing",
+          "params": {
+            "values": [
+              "?",
+              "(none)",
+              ""
+            ],
+            "source_scope": {
+              "producer_type": "linux_audit",
+              "field": "record#/message/terminal"
+            }
+          }
+        },
+        {
+          "name": "to_string",
+          "params": {
+            "accept": [
+              "string"
+            ],
+            "non_empty": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "L6",
+      "inputs": [
+        "record#/ses"
+      ],
+      "to": "session.uid",
+      "transforms": [
+        {
+          "name": "sentinel_to_missing",
+          "params": {
+            "values": [
+              "4294967295",
+              "-1",
+              "?"
+            ],
+            "source_scope": {
+              "producer_type": "linux_audit",
+              "field": "record#/ses"
+            }
+          }
+        },
+        {
+          "name": "to_string",
+          "params": {
+            "accept": [
+              "string"
+            ],
+            "non_empty": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "L7",
+      "inputs": [
+        "record#/pid"
+      ],
+      "to": "actor.process.pid",
+      "transforms": [
+        {
+          "name": "to_integer",
+          "params": {
+            "accept": [
+              "string"
+            ],
+            "min": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "L8",
+      "inputs": [
+        "record#/message/exe"
+      ],
+      "to": "actor.process.path",
+      "transforms": [
+        {
+          "name": "sentinel_to_missing",
+          "params": {
+            "values": [
+              "?",
+              ""
+            ],
+            "source_scope": {
+              "producer_type": "linux_audit",
+              "field": "record#/message/exe"
+            }
+          }
+        },
+        {
+          "name": "to_string",
+          "params": {
+            "accept": [
+              "string"
+            ],
+            "non_empty": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "L11",
+      "inputs": [
+        "record#/message/exe"
+      ],
+      "to": "service.name",
+      "transforms": [
+        {
+          "name": "enum_lookup",
+          "params": {
+            "table": {
+              "/usr/sbin/cron": "cron",
+              "/usr/sbin/sshd": "sshd",
+              "/usr/lib/dovecot/auth": "dovecot/auth",
+              "/bin/su": "su",
+              "/usr/bin/su": "su",
+              "/usr/bin/sudo": "sudo",
+              "/bin/sudo": "sudo"
+            }
+          }
+        }
+      ],
+      "on_issue": "block"
+    },
+    {
+      "id": "L10",
+      "inputs": [
+        "record#/timestamp_text"
+      ],
+      "to": "session.created_time",
+      "transforms": [
+        {
+          "name": "unix_decimal_seconds_to_ms"
+        }
+      ],
+      "when": [
+        {
+          "ref": "record#/message/res",
+          "op": "eq",
+          "value": "success"
+        }
+      ]
+    }
+  ],
+  "quality_policy": {
+    "required_targets": [
+      "time",
+      "user.name",
+      "status_id",
+      "service.name"
+    ]
+  },
+  "unmapped_policy": {
+    "default": "raw_only",
+    "allow": [
+      {
+        "id": "L-U1",
+        "from": "record#/serial",
+        "key": "audit_serial"
+      },
+      {
+        "id": "L-U2",
+        "from": "record#/uid",
+        "key": "audit_uid"
+      },
+      {
+        "id": "L-U3",
+        "from": "record#/auid",
+        "key": "audit_auid"
+      },
+      {
+        "id": "L-U4",
+        "from": "record#/type",
+        "key": "audit_type"
+      },
+      {
+        "id": "L-U5",
+        "from": "record#/message/hostname",
+        "key": "audit_hostname"
+      },
+      {
+        "id": "L-U6",
+        "from": "record#/message/op",
+        "key": "audit_operation"
+      }
+    ]
+  }
+}

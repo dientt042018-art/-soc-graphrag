@@ -100,6 +100,22 @@ def unix_seconds_to_ms(inputs, params, context):
     return _bounded_ms(slot.value * 1000, params, slot)
 
 
+def unix_decimal_seconds_to_ms(inputs, params, context):
+    slot = inputs[0]
+    match = re.fullmatch(r"([+-]?)([0-9]+)(?:\.([0-9]+))?", slot.value)
+    if match is None:
+        return _invalid_timestamp(slot)
+    sign, whole, fraction = match.groups()
+    whole = whole.lstrip("0") or "0"
+    if len(whole) > 16:
+        return _bounded_ms(INT64_MIN - 1 if sign == "-" else INT64_MAX + 1, params, slot)
+    fraction = fraction or ""
+    value = int(whole) * 1000 + int((fraction + "000")[:3])
+    if sign == "-":
+        value = -value - int(any(ch != "0" for ch in fraction[3:]))
+    return _bounded_ms(value, params, slot)
+
+
 def unix_ms_validate(inputs, params, context):
     slot = inputs[0]
     return _bounded_ms(slot.value, params, slot)

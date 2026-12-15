@@ -86,7 +86,10 @@ def reserve(writers: dict[TargetPath, str], path: TargetPath, rule_id: str) -> N
 
 
 class SchemaChecks:
-    def __init__(self, registry: SchemaRegistry, config: MappingConfig):
+    def __init__(
+        self, registry: SchemaRegistry, config: MappingConfig, *,
+        activity_id: int | None = None,
+    ):
         self.registry = registry
         self.uid = config.target.class_uid
         self.profiles = set(config.target.profiles)
@@ -96,20 +99,26 @@ class SchemaChecks:
             raise ConfigurationError(
                 "UNKNOWN_CLASS", "target.class_uid", str(error)
             ) from error
-        activity = config.target.activity_id
-        if str(activity) not in registry.get_enum(self.uid, "activity_id"):
+        allowed = config.target.activity_ids
+        for activity in allowed:
+            if str(activity) not in registry.get_enum(self.uid, "activity_id"):
+                raise ConfigurationError(
+                    "UNKNOWN_ACTIVITY", "target.activity_id",
+                    f"Activity {activity} is not in class {self.uid}",
+                )
+            if str(self.uid * 100 + activity) not in registry.get_enum(
+                self.uid, "type_uid"
+            ):
+                raise ConfigurationError(
+                    "UNKNOWN_TYPE_UID", "target.activity_id",
+                    f"Type UID {self.uid * 100 + activity} is missing",
+                )
+        if activity_id is not None and activity_id not in allowed:
             raise ConfigurationError(
-                "UNKNOWN_ACTIVITY",
-                "target.activity_id",
-                f"Activity {activity} is not in class {self.uid}",
+                "UNKNOWN_ACTIVITY", "target.activity_id",
+                "Activity is outside the configured plan",
             )
-        self.type_uid = self.uid * 100 + activity
-        if str(self.type_uid) not in registry.get_enum(self.uid, "type_uid"):
-            raise ConfigurationError(
-                "UNKNOWN_TYPE_UID",
-                "target.activity_id",
-                f"Type UID {self.type_uid} is missing",
-            )
+        self.type_uid = self.uid * 100 + (allowed[0] if activity_id is None else activity_id)
         unsupported = self.profiles - set(registry.get_class_profiles(self.uid))
         if unsupported or len(self.profiles) != len(config.target.profiles):
             raise ConfigurationError(

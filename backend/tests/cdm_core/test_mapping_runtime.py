@@ -204,7 +204,7 @@ class MappingRuntimeExamples(MappingRuntimeCase):
             byte_write.transform_provenance[0].transform_id, "sum_integers"
         )
         self.assertEqual(result.mapping_issues, ())
-        self.assertEqual(len(result.provenance.transform_revisions), 16)
+        self.assertEqual(len(result.provenance.transform_revisions), 19)
 
     def test_suricata_skips_both_ports_for_icmp(self):
         result = self.execute(flow(proto="ICMP", src_port="wrong", dest_port="wrong"))

@@ -70,7 +70,7 @@ class MappingRegistry:
 
     @property
     def references(self) -> tuple[MappingReference, ...]:
-        return tuple(mapping.reference for mapping in self.mappings)
+        return tuple(ref for mapping in self.mappings for ref in mapping.references)
 
     def get_prepared(self, reference: MappingReference) -> PreparedMapping | None:
         return self._index.get_prepared(reference)

@@ -72,11 +72,22 @@ class Product(Contract):
         return value
 
 
+class ActivitySelector(Contract):
+    ref: NonBlank
+    table: Annotated[dict[NonBlank, int], Field(min_length=1)]
+
+
 class Target(Contract):
     class_uid: int
-    activity_id: int
+    activity_id: int | ActivitySelector
     profiles: list[NonBlank]
     product: Product
+
+    @property
+    def activity_ids(self) -> tuple[int, ...]:
+        if isinstance(self.activity_id, ActivitySelector):
+            return tuple(sorted(set(self.activity_id.table.values())))
+        return (self.activity_id,)
 
 
 class Constant(Contract):
@@ -105,6 +116,7 @@ class FieldRule(Contract):
 class ArrayRule(Contract):
     id: NonBlank
     for_each: NonBlank
+    singleton: bool = False
     to: NonBlank
     fields: Annotated[list[FieldRule], Field(min_length=1)]
     when: list[Condition] = Field(default_factory=list)

@@ -31,6 +31,54 @@ _DEFAULT_ROUTES = (
         "eve_json",
     ),
     ParserRoute(
+        "suricata",
+        "alert",
+        PayloadKind.JSON_OBJECT,
+        "structured",
+        "suricata.eve.alert",
+        "eve_json",
+    ),
+    ParserRoute(
+        "suricata",
+        "dns",
+        PayloadKind.JSON_OBJECT,
+        "structured",
+        "suricata.eve.dns",
+        "eve_json",
+    ),
+    ParserRoute(
+        "linux_audit",
+        "user_auth",
+        PayloadKind.TEXT,
+        "key_value",
+        "linux.audit.pam",
+        "audit_text",
+    ),
+    ParserRoute(
+        "linux_audit",
+        "user_acct",
+        PayloadKind.TEXT,
+        "key_value",
+        "linux.audit.pam",
+        "audit_text",
+    ),
+    ParserRoute(
+        "linux_audit",
+        "user_start",
+        PayloadKind.TEXT,
+        "key_value",
+        "linux.audit.pam",
+        "audit_text",
+    ),
+    ParserRoute(
+        "apache_access",
+        "http_request",
+        PayloadKind.TEXT,
+        "text",
+        "apache.access.request",
+        "apache_access_text",
+    ),
+    ParserRoute(
         "openssh",
         "ssh_login_accepted",
         PayloadKind.TEXT,
@@ -163,6 +211,14 @@ class ParserService:
             return ParseResult(ParseStatus.REJECTED, error_code=outcome.code)
         if not isinstance(outcome, ParserOutput):
             raise TypeError("Parser must return ParserOutput or ParserFailure")
+        if (
+            outcome.original_event_type is not None
+            and outcome.original_event_type != route.log_type
+        ):
+            return ParseResult(
+                ParseStatus.REJECTED,
+                error_code=ParseErrorCode.UNSUPPORTED_RECORD_TYPE,
+            )
         if config is not None and outcome.kind is not config.record_kind:
             raise ValueError("Parser output record kind does not match the config")
         try:

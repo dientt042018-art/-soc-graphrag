@@ -4,6 +4,7 @@ from typing import Self
 
 from ..decoder.models import PayloadKind
 from .base import Parser
+from .handlers.key_value_parser import KeyValueParser
 from .handlers.structured_parser import StructuredParser
 from .handlers.text_parser import TextParser
 from .models import ParserReference
@@ -63,6 +64,14 @@ class ParserRegistry:
             "text",
             TextParser(),
             implementation_id="text.generic",
+            version="1.0.0",
+            payload_kinds=(PayloadKind.TEXT,),
+            requires_config=True,
+        )
+        registry.register(
+            "key_value",
+            KeyValueParser(),
+            implementation_id="key_value.audit",
             version="1.0.0",
             payload_kinds=(PayloadKind.TEXT,),
             requires_config=True,

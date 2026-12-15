@@ -2,6 +2,7 @@
 
 import re
 from ipaddress import ip_address
+from urllib.parse import urlsplit
 
 from .conditions import same_scalar
 from .transform_catalog import _boolean_token_groups
@@ -219,3 +220,47 @@ def coalesce(inputs, params, context):
     if selected.state is InputState.VALUE:
         return TransformResult.success(selected.value, selected)
     return TransformResult.from_unavailable_input(selected)
+
+
+def _request_target_component(slot, component):
+    text = slot.value
+    if not text or any(ord(ch) <= 32 or ord(ch) == 127 for ch in text) or "#" in text:
+        return _invalid("INVALID_REQUEST_TARGET", "Invalid HTTP request target", slot)
+    if text == "*":
+        value = None
+    elif text.startswith("/"):
+        path, sep, query = text.partition("?")
+        value = path if component == "path" else query if sep else None
+    else:
+        try:
+            parsed = urlsplit(text)
+            if (
+                parsed.scheme not in {"http", "https"}
+                or not parsed.hostname
+                or parsed.username is not None
+                or parsed.password is not None
+            ):
+                raise ValueError("Unsupported target form")
+            _ = parsed.port
+        except ValueError:
+            return _invalid(
+                "INVALID_REQUEST_TARGET", "Unsupported or invalid HTTP request target", slot
+            )
+        if component == "path":
+            value = parsed.path or None
+        else:
+            value = parsed.query if "?" in text else None
+    if value is None:
+        return TransformResult.failure(
+            TransformStatus.MISSING, "URL_COMPONENT_MISSING",
+            "Requested URL component is absent", slot,
+        )
+    return TransformResult.success(value)
+
+
+def http_target_path(inputs, params, context):
+    return _request_target_component(inputs[0], "path")
+
+
+def http_target_query(inputs, params, context):
+    return _request_target_component(inputs[0], "query")

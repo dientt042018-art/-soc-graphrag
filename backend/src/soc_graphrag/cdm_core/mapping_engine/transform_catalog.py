@@ -79,6 +79,9 @@ TRANSFORM_CATALOG = MappingProxyType(
         "unix_seconds_to_ms": _metadata(
             "integer", "integer", min_ms=Int64, max_ms=Int64
         ),
+        "unix_decimal_seconds_to_ms": _metadata("integer", "string", min_ms=Int64, max_ms=Int64),
+        "http_target_path": _metadata("string", "string"),
+        "http_target_query": _metadata("string", "string"),
         "unix_ms_validate": _metadata("integer", "integer", min_ms=Int64, max_ms=Int64),
         "syslog_to_epoch_ms": _metadata("integer", "string", "object"),
         "apache_to_epoch_ms": _metadata("integer", "string"),

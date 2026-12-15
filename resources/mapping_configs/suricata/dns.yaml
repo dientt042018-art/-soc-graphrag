@@ -1,0 +1,363 @@
+{
+  "identity": {
+    "mapping_id": "suricata.dns",
+    "mapping_version": "0.1.0",
+    "config_format_version": 1,
+    "schema_version": "1.7.0",
+    "state": "draft"
+  },
+  "match": {
+    "producer_type": "suricata",
+    "original_event_type": "dns",
+    "when": []
+  },
+  "target": {
+    "class_uid": 4003,
+    "activity_id": {
+      "ref": "record#/dns/type",
+      "table": {
+        "query": 1,
+        "answer": 2
+      }
+    },
+    "profiles": [],
+    "product": {
+      "name": "Suricata"
+    }
+  },
+  "constants": [
+    {
+      "id": "D-C1",
+      "to": "severity_id",
+      "value": 0
+    },
+    {
+      "id": "D-C2",
+      "to": "connection_info.direction_id",
+      "value": 0
+    }
+  ],
+  "field_rules": [
+    {
+      "id": "D1",
+      "inputs": [
+        "record#/timestamp"
+      ],
+      "to": "time",
+      "transforms": [
+        {
+          "name": "iso_to_epoch_ms"
+        }
+      ],
+      "on_issue": "block"
+    },
+    {
+      "id": "D2",
+      "inputs": [
+        "record#/src_ip"
+      ],
+      "to": "src_endpoint.ip",
+      "transforms": [
+        {
+          "name": "normalize_ip"
+        }
+      ],
+      "on_issue": "block"
+    },
+    {
+      "id": "D3",
+      "inputs": [
+        "record#/dest_ip"
+      ],
+      "to": "dst_endpoint.ip",
+      "transforms": [
+        {
+          "name": "normalize_ip"
+        }
+      ],
+      "on_issue": "block"
+    },
+    {
+      "id": "D4",
+      "inputs": [
+        "record#/src_port"
+      ],
+      "to": "src_endpoint.port",
+      "transforms": [
+        {
+          "name": "validate_port"
+        }
+      ]
+    },
+    {
+      "id": "D5",
+      "inputs": [
+        "record#/dest_port"
+      ],
+      "to": "dst_endpoint.port",
+      "transforms": [
+        {
+          "name": "validate_port"
+        }
+      ]
+    },
+    {
+      "id": "D6",
+      "inputs": [
+        "record#/proto"
+      ],
+      "to": "connection_info.protocol_num",
+      "transforms": [
+        {
+          "name": "enum_lookup",
+          "params": {
+            "case": "ascii_insensitive",
+            "table": {
+              "icmp": 1,
+              "tcp": 6,
+              "udp": 17,
+              "icmpv6": 58,
+              "ipv6-icmp": 58,
+              "sctp": 132
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "D7",
+      "inputs": [
+        "record#/dns/id"
+      ],
+      "to": "query.packet_uid",
+      "transforms": [
+        {
+          "name": "to_integer",
+          "params": {
+            "accept": [
+              "integer"
+            ],
+            "min": 0,
+            "max": 65535
+          }
+        }
+      ]
+    },
+    {
+      "id": "D8",
+      "inputs": [
+        "record#/dns/rrname"
+      ],
+      "to": "query.hostname",
+      "transforms": [
+        {
+          "name": "to_string",
+          "params": {
+            "accept": [
+              "string"
+            ],
+            "non_empty": true
+          }
+        }
+      ],
+      "on_issue": "block"
+    },
+    {
+      "id": "D9",
+      "inputs": [
+        "record#/dns/rrtype"
+      ],
+      "to": "query.type",
+      "transforms": [
+        {
+          "name": "to_string",
+          "params": {
+            "accept": [
+              "string"
+            ],
+            "non_empty": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "D10",
+      "inputs": [
+        "record#/dns/rcode"
+      ],
+      "to": "rcode",
+      "transforms": [
+        {
+          "name": "to_string",
+          "params": {
+            "accept": [
+              "string"
+            ],
+            "non_empty": true
+          }
+        }
+      ],
+      "when": [
+        {
+          "ref": "record#/dns/rcode",
+          "op": "present"
+        }
+      ]
+    },
+    {
+      "id": "D11",
+      "inputs": [
+        "record#/dns/rcode"
+      ],
+      "to": "rcode_id",
+      "transforms": [
+        {
+          "name": "enum_lookup",
+          "params": {
+            "table": {
+              "NOERROR": 0,
+              "FORMERR": 1,
+              "SERVFAIL": 2,
+              "NXDOMAIN": 3,
+              "NOTIMP": 4,
+              "REFUSED": 5,
+              "YXDOMAIN": 6,
+              "YXRRSET": 7,
+              "NXRRSET": 8,
+              "NOTAUTH": 9,
+              "NOTZONE": 10,
+              "DSOTYPENI": 11,
+              "BADSIG": 16,
+              "BADVERS": 16,
+              "BADKEY": 17,
+              "BADTIME": 18,
+              "BADMODE": 19,
+              "BADNAME": 20,
+              "BADALG": 21,
+              "BADTRUNC": 22,
+              "BADCOOKIE": 23
+            }
+          }
+        }
+      ],
+      "when": [
+        {
+          "ref": "record#/dns/rcode",
+          "op": "present"
+        }
+      ]
+    },
+    {
+      "id": "D12",
+      "for_each": "record#/dns/answers",
+      "to": "answers",
+      "when": [
+        {
+          "ref": "record#/dns/answers",
+          "op": "present"
+        }
+      ],
+      "on_issue": "block",
+      "fields": [
+        {
+          "id": "D12-rdata",
+          "inputs": [
+            "item#/rdata"
+          ],
+          "to": "rdata",
+          "transforms": [
+            {
+              "name": "to_string",
+              "params": {
+                "accept": [
+                  "string"
+                ],
+                "non_empty": true
+              }
+            }
+          ],
+          "on_issue": "block"
+        },
+        {
+          "id": "D12-type",
+          "inputs": [
+            "item#/rrtype"
+          ],
+          "to": "type",
+          "transforms": [
+            {
+              "name": "to_string",
+              "params": {
+                "accept": [
+                  "string"
+                ],
+                "non_empty": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "D12-ttl",
+          "inputs": [
+            "item#/ttl"
+          ],
+          "to": "ttl",
+          "transforms": [
+            {
+              "name": "to_integer",
+              "params": {
+                "accept": [
+                  "integer"
+                ],
+                "min": 0
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "quality_policy": {
+    "required_targets": [
+      "time",
+      "src_endpoint.ip",
+      "dst_endpoint.ip",
+      "query.hostname"
+    ]
+  },
+  "unmapped_policy": {
+    "default": "raw_only",
+    "allow": [
+      {
+        "id": "D-U1",
+        "from": "record#/flow_id",
+        "key": "suricata_flow_id",
+        "transforms": [
+          {
+            "name": "to_string",
+            "params": {
+              "accept": [
+                "integer"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "D-U2",
+        "from": "record#/dns/type",
+        "key": "suricata_dns_type"
+      },
+      {
+        "id": "D-U3",
+        "from": "record#/dns/flags",
+        "key": "suricata_dns_flags"
+      },
+      {
+        "id": "D-U4",
+        "from": "record#/dns/tx_id",
+        "key": "suricata_dns_tx_id"
+      }
+    ]
+  }
+}

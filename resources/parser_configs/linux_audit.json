@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "config_id": "linux.audit.pam",
+  "version": "1.0.0",
+  "family": "key_value",
+  "record_kind": "physical_record",
+  "rule_id": "linux.audit.pam",
+  "event_types": [
+    "user_auth",
+    "user_acct",
+    "user_start"
+  ]
+}

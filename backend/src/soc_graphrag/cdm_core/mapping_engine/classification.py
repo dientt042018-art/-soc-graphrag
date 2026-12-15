@@ -55,9 +55,14 @@ class RuleIndex:
     def get_prepared(self, reference: MappingReference) -> PreparedMapping | None:
         """Retrieve the mapping only if the reference matches the indexed configuration."""
         mapping = self._by_id.get(reference.mapping_id)
-        return (
-            mapping if mapping is not None and mapping.reference == reference else None
-        )
+        if mapping is None:
+            return None
+        if mapping.reference == reference:
+            return mapping
+        try:
+            return mapping if reference in mapping.references else None
+        except ValueError:
+            return None
 
 
 class ClassificationEngine:
@@ -117,9 +122,18 @@ class ClassificationEngine:
                 **details,
             )
         selected = matched[0]
+        try:
+            reference = selected.select_reference(event)
+        except ConfigurationError as error:
+            return ClassificationResult(
+                status="INPUT_INVALID",
+                decision_reason="Cannot resolve configured activity",
+                issues=(error.issue,),
+                **details,
+            )
         return ClassificationResult(
             status="CLASSIFIED",
-            selected_mapping_ref=selected.reference,
+            selected_mapping_ref=reference,
             mapping_version=selected.reference.mapping_version,
             decision_reason="Exactly one mapping matched",
             issues=selected.warnings,

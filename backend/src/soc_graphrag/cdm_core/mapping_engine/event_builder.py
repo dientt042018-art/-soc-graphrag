@@ -12,6 +12,7 @@ from ..schema_registry import SchemaRegistry
 from .classification import RuleIndex
 from .config import SCHEMA_VERSION
 from .models import (
+    ActivitySelector,
     ArrayRule,
     ConfigurationError,
     FieldRule,
@@ -446,7 +447,7 @@ class EventBuilder:
                 "The reference violates the mapping reference contract",
             ) from error
         prepared = self.index.get_prepared(ref)
-        if prepared is None or prepared.reference != ref:
+        if prepared is None:
             raise _BuildFailure(
                 "MAPPING_REFERENCE_MISMATCH",
                 "The complete reference is absent from the index",
@@ -466,7 +467,11 @@ class EventBuilder:
                 identity.config_format_version,
                 identity.schema_version,
                 config.target.class_uid,
-                config.target.activity_id,
+                (
+                    ref.activity_id
+                    if isinstance(config.target.activity_id, ActivitySelector)
+                    else config.target.activity_id
+                ),
                 identity.state,
             )
             != (
@@ -486,7 +491,24 @@ class EventBuilder:
                 "The prepared snapshot differs from the reference or contract",
             )
 
-        checks = SchemaChecks(self.registry, config)
+        selector = config.target.activity_id
+        if isinstance(selector, ActivitySelector):
+            if (
+                type(result.activity_token) is not str
+                or selector.table.get(result.activity_token) != ref.activity_id
+            ):
+                raise _BuildFailure(
+                    "ACTIVITY_REFERENCE_MISMATCH",
+                    "The resolved activity token does not match the mapping reference",
+                    "activity_id",
+                )
+        elif result.activity_token is not None:
+            raise _BuildFailure(
+                "ACTIVITY_REFERENCE_MISMATCH",
+                "Static mapping cannot have a resolved activity token",
+                "activity_id",
+            )
+        checks = SchemaChecks(self.registry, config, activity_id=ref.activity_id)
         if checks.type_uid != ref.type_uid:
             raise _BuildFailure(
                 "TYPE_UID_MISMATCH",

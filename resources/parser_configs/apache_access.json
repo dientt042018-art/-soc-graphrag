@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "config_id": "apache.access.request",
+  "version": "1.0.0",
+  "family": "text",
+  "record_kind": "physical_record",
+  "rules": [
+    {
+      "rule_id": "apache.access.combined",
+      "pattern": "(?P<remote_addr>[^\\s]+) (?P<ident>[^\\s]+) (?P<remote_user>[^\\s]+) \\[(?P<timestamp_text>[^\\]\\r\\n]+)\\] \"(?P<method>[A-Za-z!#$%&\\x27*+.^_`|~-]+) (?P<request_target>[^\\s\"\\r\\n]+) HTTP/(?P<http_version>[0-9]+(?:\\.[0-9]+)?)\" (?P<status_code>[0-9]{3}) (?P<response_bytes>[0-9]+|-) \"(?P<referrer>(?:[^\"\\\\\\r\\n]|\\\\[^\\r\\n])*)\" \"(?P<user_agent>(?:[^\"\\\\\\r\\n]|\\\\[^\\r\\n])*)\"(?:\\r?\\n)?",
+      "captures": [
+        {
+          "group": "remote_addr",
+          "output_field": "remote_addr",
+          "value_type": "string"
+        },
+        {
+          "group": "ident",
+          "output_field": "ident",
+          "value_type": "string"
+        },
+        {
+          "group": "remote_user",
+          "output_field": "remote_user",
+          "value_type": "string"
+        },
+        {
+          "group": "timestamp_text",
+          "output_field": "timestamp_text",
+          "value_type": "string"
+        },
+        {
+          "group": "method",
+          "output_field": "method",
+          "value_type": "string"
+        },
+        {
+          "group": "request_target",
+          "output_field": "request_target",
+          "value_type": "string"
+        },
+        {
+          "group": "http_version",
+          "output_field": "http_version",
+          "value_type": "string"
+        },
+        {
+          "group": "status_code",
+          "output_field": "status_code",
+          "value_type": "integer"
+        },
+        {
+          "group": "response_bytes",
+          "output_field": "response_bytes",
+          "value_type": "string"
+        },
+        {
+          "group": "referrer",
+          "output_field": "referrer",
+          "value_type": "string"
+        },
+        {
+          "group": "user_agent",
+          "output_field": "user_agent",
+          "value_type": "string"
+        }
+      ],
+      "required_groups": [
+        "remote_addr",
+        "ident",
+        "remote_user",
+        "timestamp_text",
+        "method",
+        "request_target",
+        "http_version",
+        "status_code",
+        "response_bytes",
+        "referrer",
+        "user_agent"
+      ],
+      "original_event_type": "http_request"
+    },
+    {
+      "rule_id": "apache.access.vhost_combined",
+      "pattern": "(?P<vhost>[^\\s]+) (?P<remote_addr>[^\\s]+) (?P<ident>[^\\s]+) (?P<remote_user>[^\\s]+) \\[(?P<timestamp_text>[^\\]\\r\\n]+)\\] \"(?P<method>[A-Za-z!#$%&\\x27*+.^_`|~-]+) (?P<request_target>[^\\s\"\\r\\n]+) HTTP/(?P<http_version>[0-9]+(?:\\.[0-9]+)?)\" (?P<status_code>[0-9]{3}) (?P<response_bytes>[0-9]+|-) \"(?P<referrer>(?:[^\"\\\\\\r\\n]|\\\\[^\\r\\n])*)\" \"(?P<user_agent>(?:[^\"\\\\\\r\\n]|\\\\[^\\r\\n])*)\"(?:\\r?\\n)?",
+      "captures": [
+        {
+          "group": "vhost",
+          "output_field": "vhost",
+          "value_type": "string"
+        },
+        {
+          "group": "remote_addr",
+          "output_field": "remote_addr",
+          "value_type": "string"
+        },
+        {
+          "group": "ident",
+          "output_field": "ident",
+          "value_type": "string"
+        },
+        {
+          "group": "remote_user",
+          "output_field": "remote_user",
+          "value_type": "string"
+        },
+        {
+          "group": "timestamp_text",
+          "output_field": "timestamp_text",
+          "value_type": "string"
+        },
+        {
+          "group": "method",
+          "output_field": "method",
+          "value_type": "string"
+        },
+        {
+          "group": "request_target",
+          "output_field": "request_target",
+          "value_type": "string"
+        },
+        {
+          "group": "http_version",
+          "output_field": "http_version",
+          "value_type": "string"
+        },
+        {
+          "group": "status_code",
+          "output_field": "status_code",
+          "value_type": "integer"
+        },
+        {
+          "group": "response_bytes",
+          "output_field": "response_bytes",
+          "value_type": "string"
+        },
+        {
+          "group": "referrer",
+          "output_field": "referrer",
+          "value_type": "string"
+        },
+        {
+          "group": "user_agent",
+          "output_field": "user_agent",
+          "value_type": "string"
+        }
+      ],
+      "required_groups": [
+        "vhost",
+        "remote_addr",
+        "ident",
+        "remote_user",
+        "timestamp_text",
+        "method",
+        "request_target",
+        "http_version",
+        "status_code",
+        "response_bytes",
+        "referrer",
+        "user_agent"
+      ],
+      "original_event_type": "http_request"
+    }
+  ]
+}

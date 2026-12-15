@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "config_id": "suricata.eve.dns",
+  "version": "1.0.0",
+  "family": "structured",
+  "record_kind": "physical_record",
+  "rules": {
+    "rule_id": "suricata.dns",
+    "equals": [
+      {
+        "pointer": "/event_type",
+        "value": "dns"
+      }
+    ]
+  }
+}

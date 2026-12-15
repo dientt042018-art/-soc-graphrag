@@ -125,7 +125,7 @@ class ConfigValidatorTests(unittest.TestCase):
                 self.assert_rejected(config, expected)
 
     def test_catalog_arity_and_parameter_types(self):
-        self.assertEqual(len(TRANSFORM_CATALOG), 16)
+        self.assertEqual(len(TRANSFORM_CATALOG), 19)
         for name, arity in {
             "sum_integers": (2, None),
             "coalesce": (2, None),

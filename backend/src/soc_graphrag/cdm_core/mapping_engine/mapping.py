@@ -10,6 +10,7 @@ from .classification import RuleIndex
 from .conditions import CompiledCondition, evaluate_conditions
 from .config import SCHEMA_VERSION
 from .models import (
+    ActivitySelector,
     ArrayRule,
     ClassificationResult,
     ConfigurationError,
@@ -17,7 +18,7 @@ from .models import (
     MappingConfig,
     MappingInput,
 )
-from .references import ReferenceStatus, SourceReference
+from .references import ReferenceStatus, SourceReference, raw_record_uid
 from .reporting import (
     MappingExecutionResult,
     MappingIssue,
@@ -285,7 +286,7 @@ class MappingRuntime:
             return run.finish()
 
         prepared = self.index.get_prepared(reference)
-        if prepared is None or prepared.reference != reference:
+        if prepared is None:
             run.contract_error(
                 "MAPPING_REFERENCE_MISMATCH",
                 "The complete mapping reference is absent from the index",
@@ -311,7 +312,11 @@ class MappingRuntime:
                 identity.config_format_version,
                 identity.schema_version,
                 config.target.class_uid,
-                config.target.activity_id,
+                (
+                    reference.activity_id
+                    if isinstance(config.target.activity_id, ActivitySelector)
+                    else config.target.activity_id
+                ),
                 identity.state,
                 config.match.producer_type,
                 config.match.original_event_type,
@@ -332,7 +337,11 @@ class MappingRuntime:
                 or reference.config_format_version != 1
             ):
                 raise ValueError("Schema or format mismatch")
-            checks = SchemaChecks(self.registry, config)
+            if prepared.select_reference(event) != reference:
+                raise ValueError("Resolved activity reference mismatch")
+            checks = SchemaChecks(
+                self.registry, config, activity_id=reference.activity_id
+            )
             if checks.type_uid != reference.type_uid:
                 raise ValueError("Type UID mismatch")
         except ValueError:
@@ -342,6 +351,12 @@ class MappingRuntime:
             )
             return run.finish()
 
+        if isinstance(config.target.activity_id, ActivitySelector):
+            selector = config.target.activity_id
+            run.activity_token = SourceReference.parse(selector.ref).resolve(
+                run.record, {}
+            ).value
+            run.tracker.note(selector.ref, "classify")
         run.execute(config, _Staging(checks))
         return run.finish()
 
@@ -358,6 +373,12 @@ class _Execution:
         self.reference = classification.selected_mapping_ref
         self.record = event.parsed_record.data
         self.context = event.source_context.model_dump(exclude_unset=True)
+        uid = raw_record_uid(
+            event.provenance.raw_refs,
+            event.source_context.environment_id,
+            event.source_context.source_id,
+        )
+        self.provenance_context = {"record_uid": uid} if uid is not None else {}
         self.tracker = UnmappedTracker(self.record)
         self.trace: list[RuleTrace] = []
         self.issues: list[MappingIssue] = []
@@ -366,6 +387,8 @@ class _Execution:
         self.entries: list[UnmappedEntry] = []
         self.required: list[RequiredTarget] = []
         self.stage: _Staging | None = None
+        self.activity_token: str | None = None
+        self.singleton_sources: dict[str, str] = {}
         self.tracker.note("context#/producer_type", "classify")
         self.tracker.note("context#/original_event_type", "classify")
 
@@ -377,6 +400,14 @@ class _Execution:
         self.tracker.note(
             ref, action, item.owner if item else None, item.index if item else None
         )
+        if (
+            item is not None
+            and ref.startswith("item#")
+            and item.owner in self.singleton_sources
+        ):
+            self.tracker.note(
+                self.singleton_sources[item.owner] + ref.removeprefix("item#"), action
+            )
 
     def _issue(
         self,
@@ -421,7 +452,8 @@ class _Execution:
         for condition in conditions:
             self._note(condition.reference.text, "read", item)
         matches, issues = evaluate_conditions(
-            conditions, self.record, self.context, **scope
+            conditions, self.record, self.context,
+            provenance=self.provenance_context, **scope
         )
         refs = tuple(condition.reference.text for condition in conditions)
         for issue in issues:
@@ -443,7 +475,9 @@ class _Execution:
         self._note(text, "read", item)
         reference = SourceReference.parse(text, allow_item=item is not None)
         scope = {} if item is None else {"item": item.value}
-        return reference.resolve(self.record, self.context, **scope)
+        return reference.resolve(
+            self.record, self.context, provenance=self.provenance_context, **scope
+        )
 
     def _transform(
         self,
@@ -736,11 +770,11 @@ class _Execution:
                 "Array source is null",
                 rule.to,
             )
-        elif not isinstance(resolved.value, list):
+        elif not isinstance(resolved.value, dict if rule.singleton else list):
             source_problem = _Problem(
                 MappingStatus.INVALID_DATA,
                 "INVALID_ARRAY_SOURCE",
-                "Expected a source array",
+                "Expected a source object" if rule.singleton else "Expected a source array",
                 rule.to,
             )
 
@@ -761,6 +795,10 @@ class _Execution:
         reserve(staging.writers.copy(), owner, rule.id)
         definition = staging.owner_definition(rule.to, rule.id)
         primitive = not definition["is_object"]
+        if rule.singleton and primitive:
+            raise ConfigurationError(
+                "INVALID_ARRAY_TARGET", rule.id, "singleton requires an object array target"
+            )
         if primitive and (len(rule.fields) != 1 or rule.fields[0].to != "."):
             raise ConfigurationError(
                 "INVALID_ARRAY_TARGET",
@@ -771,7 +809,10 @@ class _Execution:
         consumed = []
         failures = []
         trace_start = len(self.trace)
-        for index, value in enumerate(resolved.value):
+        source_items = [resolved.value] if rule.singleton else resolved.value
+        if rule.singleton and source.namespace == "record":
+            self.singleton_sources[rule.id] = source.text
+        for index, value in enumerate(source_items):
             item = _ArrayItem(rule.id, index, value)
             self.tracker.inventory_item(
                 value, rule.id, index, from_record=source.namespace == "record"
@@ -802,7 +843,8 @@ class _Execution:
             )
             status = self._stage(staging, batch, "array", block, array=True)
         if status is MappingStatus.MAPPED:
-            self._note(source.text, "consume", None)
+            if not rule.singleton:
+                self._note(source.text, "consume", None)
             for ref, item in consumed:
                 self._note(ref, "consume", item)
         else:
@@ -1044,4 +1086,5 @@ class _Execution:
                 revisions,
             ),
             tuple(self.required),
+            activity_token=self.activity_token,
         )

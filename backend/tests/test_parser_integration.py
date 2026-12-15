@@ -65,7 +65,11 @@ def test_preflight_resolves_all_versioned_routes(setup):
     }
     assert {entry.reference.config_id for entry in configs.configs} == {
         "ansible.facts.host",
+        "apache.access.request",
+        "linux.audit.pam",
         "openssh.auth.accepted",
+        "suricata.eve.alert",
+        "suricata.eve.dns",
         "suricata.eve.flow",
     }
 
@@ -359,7 +363,7 @@ def test_new_source_reuses_registered_handler_using_config_only(setup, tmp_path)
                         {"pointer": "/details/count", "value_type": "integer"}
                     ],
                     "equals": [{"pointer": "/state", "value": "stored"}],
-                    "original_event_type": "fixture-stored",
+                    "original_event_type": "fixture-observed",
                 },
             }
         ),

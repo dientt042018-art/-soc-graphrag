@@ -1,0 +1,327 @@
+{
+  "identity": {
+    "mapping_id": "suricata.alert",
+    "mapping_version": "0.1.0",
+    "config_format_version": 1,
+    "schema_version": "1.7.0",
+    "state": "draft"
+  },
+  "match": {
+    "producer_type": "suricata",
+    "original_event_type": "alert",
+    "when": []
+  },
+  "target": {
+    "class_uid": 2004,
+    "activity_id": 1,
+    "profiles": [],
+    "product": {
+      "name": "Suricata"
+    }
+  },
+  "constants": [
+    {
+      "id": "A-C1",
+      "to": "finding_info.analytic.type_id",
+      "value": 1
+    }
+  ],
+  "field_rules": [
+    {
+      "id": "A1",
+      "inputs": [
+        "record#/timestamp"
+      ],
+      "to": "time",
+      "transforms": [
+        {
+          "name": "iso_to_epoch_ms"
+        }
+      ],
+      "on_issue": "block"
+    },
+    {
+      "id": "A2",
+      "inputs": [
+        "provenance#/record_uid"
+      ],
+      "to": "finding_info.uid",
+      "on_issue": "block"
+    },
+    {
+      "id": "A3",
+      "inputs": [
+        "record#/alert/signature"
+      ],
+      "to": "finding_info.title",
+      "transforms": [
+        {
+          "name": "to_string",
+          "params": {
+            "accept": [
+              "string"
+            ],
+            "non_empty": true
+          }
+        }
+      ],
+      "on_issue": "block"
+    },
+    {
+      "id": "A4",
+      "inputs": [
+        "record#/alert/signature"
+      ],
+      "to": "finding_info.analytic.name",
+      "transforms": [
+        {
+          "name": "to_string",
+          "params": {
+            "accept": [
+              "string"
+            ],
+            "non_empty": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "A5",
+      "inputs": [
+        "record#/alert/signature_id"
+      ],
+      "to": "finding_info.analytic.uid",
+      "transforms": [
+        {
+          "name": "to_string",
+          "params": {
+            "accept": [
+              "integer"
+            ],
+            "non_empty": true
+          }
+        }
+      ],
+      "on_issue": "block"
+    },
+    {
+      "id": "A6",
+      "inputs": [
+        "record#/alert/category"
+      ],
+      "to": "finding_info.analytic.category",
+      "transforms": [
+        {
+          "name": "to_string",
+          "params": {
+            "accept": [
+              "string"
+            ],
+            "non_empty": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "A7",
+      "inputs": [
+        "record#/alert/severity"
+      ],
+      "to": "severity_id",
+      "transforms": [
+        {
+          "name": "enum_lookup",
+          "params": {
+            "table": {
+              "1": 4,
+              "2": 3,
+              "3": 2,
+              "4": 1
+            }
+          }
+        }
+      ],
+      "on_issue": "block"
+    },
+    {
+      "id": "A8",
+      "for_each": "record#",
+      "singleton": true,
+      "to": "evidences",
+      "on_issue": "block",
+      "fields": [
+        {
+          "id": "A8-src",
+          "inputs": [
+            "item#/src_ip"
+          ],
+          "to": "src_endpoint.ip",
+          "transforms": [
+            {
+              "name": "normalize_ip"
+            }
+          ],
+          "on_issue": "block"
+        },
+        {
+          "id": "A8-dst",
+          "inputs": [
+            "item#/dest_ip"
+          ],
+          "to": "dst_endpoint.ip",
+          "transforms": [
+            {
+              "name": "normalize_ip"
+            }
+          ],
+          "on_issue": "block"
+        },
+        {
+          "id": "A8-sp",
+          "inputs": [
+            "item#/src_port"
+          ],
+          "to": "src_endpoint.port",
+          "transforms": [
+            {
+              "name": "validate_port"
+            }
+          ]
+        },
+        {
+          "id": "A8-dp",
+          "inputs": [
+            "item#/dest_port"
+          ],
+          "to": "dst_endpoint.port",
+          "transforms": [
+            {
+              "name": "validate_port"
+            }
+          ]
+        },
+        {
+          "id": "A8-host",
+          "inputs": [
+            "item#/http/hostname"
+          ],
+          "to": "http_request.url.hostname",
+          "transforms": [
+            {
+              "name": "to_string",
+              "params": {
+                "accept": [
+                  "string"
+                ],
+                "non_empty": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "A8-http-path",
+          "inputs": [
+            "item#/http/url"
+          ],
+          "to": "http_request.url.path",
+          "transforms": [
+            {
+              "name": "http_target_path"
+            }
+          ]
+        },
+        {
+          "id": "A8-http-query",
+          "inputs": [
+            "item#/http/url"
+          ],
+          "to": "http_request.url.query_string",
+          "transforms": [
+            {
+              "name": "http_target_query"
+            }
+          ]
+        },
+        {
+          "id": "A8-http-method",
+          "inputs": [
+            "item#/http/http_method"
+          ],
+          "to": "http_request.http_method",
+          "transforms": [
+            {
+              "name": "to_string",
+              "params": {
+                "accept": [
+                  "string"
+                ],
+                "non_empty": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "quality_policy": {
+    "required_targets": [
+      "time",
+      "severity_id",
+      "finding_info.uid",
+      "finding_info.title",
+      "finding_info.analytic.uid",
+      "evidences.src_endpoint.ip",
+      "evidences.dst_endpoint.ip"
+    ]
+  },
+  "unmapped_policy": {
+    "default": "raw_only",
+    "allow": [
+      {
+        "id": "A-U1",
+        "from": "record#/flow_id",
+        "key": "suricata_flow_id",
+        "transforms": [
+          {
+            "name": "to_string",
+            "params": {
+              "accept": [
+                "integer"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "A-U2",
+        "from": "record#/alert/action",
+        "key": "suricata_alert_action"
+      },
+      {
+        "id": "A-U3",
+        "from": "record#/alert/severity",
+        "key": "suricata_alert_severity"
+      },
+      {
+        "id": "A-U4",
+        "from": "record#/alert/gid",
+        "key": "suricata_alert_gid"
+      },
+      {
+        "id": "A-U5",
+        "from": "record#/alert/rev",
+        "key": "suricata_alert_rev"
+      },
+      {
+        "id": "A-U6",
+        "from": "record#/tx_id",
+        "key": "suricata_tx_id"
+      },
+      {
+        "id": "A-U7",
+        "from": "record#/proto",
+        "key": "suricata_proto"
+      }
+    ]
+  }
+}

@@ -1,0 +1,334 @@
+{
+  "identity": {
+    "mapping_id": "apache_access.http_request",
+    "mapping_version": "0.1.0",
+    "config_format_version": 1,
+    "schema_version": "1.7.0",
+    "state": "draft"
+  },
+  "match": {
+    "producer_type": "apache_access",
+    "original_event_type": "http_request",
+    "when": []
+  },
+  "target": {
+    "class_uid": 4002,
+    "activity_id": {
+      "ref": "record#/method",
+      "table": {
+        "CONNECT": 1,
+        "DELETE": 2,
+        "GET": 3,
+        "HEAD": 4,
+        "OPTIONS": 5,
+        "POST": 6,
+        "PUT": 7,
+        "TRACE": 8,
+        "PATCH": 9
+      }
+    },
+    "profiles": [],
+    "product": {
+      "name": "Apache HTTP Server"
+    }
+  },
+  "constants": [
+    {
+      "id": "H-C1",
+      "to": "severity_id",
+      "value": 0
+    }
+  ],
+  "field_rules": [
+    {
+      "id": "H1",
+      "inputs": [
+        "record#/timestamp_text"
+      ],
+      "to": "time",
+      "transforms": [
+        {
+          "name": "apache_to_epoch_ms"
+        }
+      ],
+      "on_issue": "block"
+    },
+    {
+      "id": "H2",
+      "inputs": [
+        "record#/remote_addr"
+      ],
+      "to": "src_endpoint.ip",
+      "transforms": [
+        {
+          "name": "normalize_ip"
+        }
+      ],
+      "on_issue": "block"
+    },
+    {
+      "id": "H3",
+      "inputs": [
+        "record#/method"
+      ],
+      "to": "http_request.http_method",
+      "transforms": [
+        {
+          "name": "to_string",
+          "params": {
+            "accept": [
+              "string"
+            ],
+            "non_empty": true
+          }
+        }
+      ],
+      "on_issue": "block"
+    },
+    {
+      "id": "H4",
+      "inputs": [
+        "record#/request_target"
+      ],
+      "to": "http_request.url.path",
+      "transforms": [
+        {
+          "name": "http_target_path"
+        }
+      ],
+      "when": [
+        {
+          "ref": "record#/method",
+          "op": "in",
+          "values": [
+            "GET",
+            "HEAD",
+            "OPTIONS",
+            "POST",
+            "PUT",
+            "DELETE",
+            "TRACE",
+            "PATCH"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "H5",
+      "inputs": [
+        "record#/request_target"
+      ],
+      "to": "http_request.url.query_string",
+      "transforms": [
+        {
+          "name": "http_target_query"
+        }
+      ],
+      "when": [
+        {
+          "ref": "record#/method",
+          "op": "in",
+          "values": [
+            "GET",
+            "HEAD",
+            "OPTIONS",
+            "POST",
+            "PUT",
+            "DELETE",
+            "TRACE",
+            "PATCH"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "H6",
+      "inputs": [
+        "record#/http_version"
+      ],
+      "to": "http_request.version",
+      "transforms": [
+        {
+          "name": "to_string",
+          "params": {
+            "accept": [
+              "string"
+            ],
+            "non_empty": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "H7",
+      "inputs": [
+        "record#/status_code"
+      ],
+      "to": "http_response.code",
+      "transforms": [
+        {
+          "name": "to_integer",
+          "params": {
+            "accept": [
+              "integer"
+            ],
+            "min": 100,
+            "max": 599
+          }
+        }
+      ],
+      "on_issue": "block"
+    },
+    {
+      "id": "H8",
+      "inputs": [
+        "record#/response_bytes"
+      ],
+      "to": "http_response.body_length",
+      "transforms": [
+        {
+          "name": "sentinel_to_missing",
+          "params": {
+            "values": [
+              "-"
+            ],
+            "source_scope": {
+              "producer_type": "apache_access",
+              "field": "record#/response_bytes"
+            }
+          }
+        },
+        {
+          "name": "to_integer",
+          "params": {
+            "accept": [
+              "string"
+            ],
+            "min": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "H9",
+      "inputs": [
+        "record#/referrer"
+      ],
+      "to": "http_request.referrer",
+      "transforms": [
+        {
+          "name": "sentinel_to_missing",
+          "params": {
+            "values": [
+              "-"
+            ],
+            "source_scope": {
+              "producer_type": "apache_access",
+              "field": "record#/referrer"
+            }
+          }
+        },
+        {
+          "name": "to_string",
+          "params": {
+            "accept": [
+              "string"
+            ],
+            "non_empty": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "H10",
+      "inputs": [
+        "record#/user_agent"
+      ],
+      "to": "http_request.user_agent",
+      "transforms": [
+        {
+          "name": "sentinel_to_missing",
+          "params": {
+            "values": [
+              "-"
+            ],
+            "source_scope": {
+              "producer_type": "apache_access",
+              "field": "record#/user_agent"
+            }
+          }
+        },
+        {
+          "name": "to_string",
+          "params": {
+            "accept": [
+              "string"
+            ],
+            "non_empty": true
+          }
+        }
+      ]
+    }
+  ],
+  "quality_policy": {
+    "required_targets": [
+      "time",
+      "src_endpoint.ip",
+      "http_request.http_method",
+      "http_response.code"
+    ]
+  },
+  "unmapped_policy": {
+    "default": "raw_only",
+    "allow": [
+      {
+        "id": "H-U1",
+        "from": "record#/request_target",
+        "key": "apache_request_target"
+      },
+      {
+        "id": "H-U2",
+        "from": "record#/vhost",
+        "key": "apache_vhost"
+      },
+      {
+        "id": "H-U3",
+        "from": "record#/remote_user",
+        "key": "apache_remote_user",
+        "transforms": [
+          {
+            "name": "sentinel_to_missing",
+            "params": {
+              "values": [
+                "-"
+              ],
+              "source_scope": {
+                "producer_type": "apache_access",
+                "field": "record#/remote_user"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "H-U4",
+        "from": "record#/ident",
+        "key": "apache_ident",
+        "transforms": [
+          {
+            "name": "sentinel_to_missing",
+            "params": {
+              "values": [
+                "-"
+              ],
+              "source_scope": {
+                "producer_type": "apache_access",
+                "field": "record#/ident"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
