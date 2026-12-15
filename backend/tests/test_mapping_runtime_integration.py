@@ -13,30 +13,25 @@ from test_mapping_input_builder import (
     producer_evidence,
     scope,
     time_evidence,
+    without_recognized_producer,
 )
 
 from soc_graphrag.cdm_core.contracts import MappingExecutionResult, RuleIndex
 from soc_graphrag.cdm_core.resources import WORKSPACE_ROOT
 from soc_graphrag.cdm_core.schema_snapshot import load_schema
+from soc_graphrag.modules.normalization.decoder.models import PayloadKind
 from soc_graphrag.modules.normalization.mapping import MappingRegistry, MappingService
 from soc_graphrag.modules.normalization.mapping.registry import MAPPING_DIRECTORY
 from soc_graphrag.modules.normalization.mapping_input import (
     BuildStatus,
     MappingInputBuilder,
 )
-from soc_graphrag.modules.normalization.mapping_input import (
-    source_context as channel_policy,
-)
 from soc_graphrag.modules.normalization.parsers import (
     ParserConfigRegistry,
     ParserRegistry,
     ParserService,
 )
-from soc_graphrag.modules.normalization.source_adapter.models import (
-    AdaptResult,
-    AdaptStage,
-    AdaptStatus,
-)
+from soc_graphrag.modules.normalization.parsers.models import ParserRoute
 
 parser_fixture = pipeline
 VERIFY = runpy.run_path(str(WORKSPACE_ROOT / "scripts/verify-mapping-runtime.py"))
@@ -48,9 +43,7 @@ def registry():
 
 
 def built_for(parsed, **values):
-    build = MappingInputBuilder().build(
-        parsed, context(producer=producer_evidence(parsed.parsed_record), **values)
-    )
+    build = MappingInputBuilder().build(parsed, context(**values))
     assert build.status is BuildStatus.BUILT
     return build
 
@@ -177,6 +170,13 @@ def test_ssh_maps_attested_fields_and_never_guesses_time(
             "INPUT_MISSING",
             "REQUIRED_TARGET_MISSING",
         }
+        assert {
+            field.target_path: field.state for field in result.required_targets
+        } == {
+            "time": "MISSING",
+            "user.name": "PRESENT",
+            "src_endpoint.ip": "PRESENT",
+        }
         assert any(
             issue.code == "TRUSTED_SYSLOG_TIME_MISSING"
             for issue in outcome.input_issues
@@ -188,7 +188,7 @@ def test_ssh_maps_attested_fields_and_never_guesses_time(
     assert build.mapping_input.parsed_record.data["timestamp_text"] == "Jan  7 13:02:09"
 
 
-def test_ansible_uses_alias_trace_and_stages_inventory(
+def test_ansible_maps_native_fields_and_stages_inventory(
     registry,
     parser_fixture,
 ):
@@ -210,14 +210,9 @@ def test_ansible_uses_alias_trace_and_stages_inventory(
         "device.os.type_id": 200,
         "device.os.version": "1",
     }
-    assert outcome.preparation.alias_reference.sha256
-    assert any(
-        alias.source_pointer == "/default_ipv4/macaddress"
-        and alias.destination_pointer == "/ansible_default_ipv4/macaddress"
-        for alias in outcome.preparation.aliases
-    )
+    assert built.mapping_input.parsed_record.data == facts
     mac = next(trace for trace in result.rule_trace if trace.rule_id == "A4")
-    assert "record#/ansible_default_ipv4/macaddress" in mac.source_refs
+    assert "record#/default_ipv4/macaddress" in mac.source_refs
     assert parsed.parsed_record.data == facts
 
 
@@ -242,7 +237,9 @@ def test_nonclassified_never_invokes_runtime(
     built = built_for(parsed)
     doc = config()
     if mode == "no-evidence":
-        built = MappingInputBuilder().build(parsed, context())
+        built = MappingInputBuilder().build(
+            without_recognized_producer(parsed), context()
+        )
     elif mode == "no-match":
         doc["match"]["when"][0]["value"] = "other"
     elif mode == "ambiguous":
@@ -331,6 +328,63 @@ def test_producer_requires_archived_binding(registry, parser_fixture):
     assert outcome.execution is None
 
 
+@pytest.mark.parametrize(
+    ("producer", "class_uid"),
+    [("suricata", 4001), ("openssh", 3002), ("ansible", 5001)],
+)
+def test_maps_recognized_source_without_independent_attestation(
+    registry, parser_fixture, producer, class_uid
+):
+    built = MappingInputBuilder().build(parser_fixture(producer), context())
+    result = MappingService(registry).map(built)
+    assert result.classification.status == "CLASSIFIED"
+    assert result.execution.mapping_ref.class_uid == class_uid
+    assert result.execution.committable == (producer != "openssh")
+    assert (
+        result.preparation.producer_attestation is None
+        and result.source_evidence.attribution_refs == ()
+    )
+    if producer == "openssh":
+        assert "time" not in writes(result.execution)
+
+
+@pytest.mark.parametrize(
+    ("change", "expected"),
+    [
+        ("parser", "PRODUCER_EVIDENCE_REQUIRED"),
+        ("semantic", "PRODUCER_EVIDENCE_REQUIRED"),
+        ("raw-ref", "RAW_PROVENANCE_MISMATCH"),
+        ("digest", "MAPPING_INPUT_CHANGED"),
+    ],
+)
+def test_recognized_source_keeps_integrity_guards(
+    registry, parser_fixture, change, expected
+):
+    built = MappingInputBuilder().build(parser_fixture("openssh"), context())
+    trace = built.trace
+    if change == "parser":
+        trace = replace(
+            trace,
+            parser_reference=trace.parser_reference.model_copy(
+                update={"implementation_id": "fixture.other"}
+            ),
+        )
+    elif change == "semantic":
+        trace = replace(
+            trace, parsing_evidence=replace(trace.parsing_evidence, matched_rules=())
+        )
+    elif change == "raw-ref":
+        trace = replace(
+            trace, raw_reference={**trace.raw_reference, "sha256": "0" * 64}
+        )
+    else:
+        built.mapping_input.parsed_record.data["user"] = "changed"
+    result = MappingService(registry).map(replace(built, trace=trace))
+    assert result.classification.status == "INPUT_INVALID"
+    assert result.classification.issues[0].code == expected
+    assert result.execution is None
+
+
 def test_missing_run_reference_keeps_classification_and_never_falls_back(
     registry,
     parser_fixture,
@@ -413,7 +467,6 @@ def test_one_producer_selects_two_event_mappings(
     registry,
     parser_fixture,
     tmp_path,
-    monkeypatch,
 ):
     first = parser_fixture("suricata")
     ordinary = built_for(first)
@@ -426,32 +479,25 @@ def test_one_producer_selects_two_event_mappings(
         tmp_path, schema=registry.schema, allow_draft=True
     )
 
-    config_dir = tmp_path / "parser"
-    config_dir.mkdir()
-    parse_config = json.loads(
-        (WORKSPACE_ROOT / "resources/parser_configs/suricata_eve.json").read_bytes()
-    )
-    parse_config["rules"]["original_event_type"] = "flow_summary"
-    parse_config["rules"]["rule_id"] = "fixture.summary"
-    save(config_dir, parse_config, "summary.json")
-    channel = channel_policy._CHANNELS["suricata.eve"]
-    monkeypatch.setitem(
-        channel_policy._CHANNELS,
-        "suricata.eve",
-        replace(
-            channel,
-            event_type="flow_summary",
-            semantic_rules=frozenset({"fixture.summary"}),
+    parser = ParserService(
+        ParserRegistry.defaults(),
+        ParserConfigRegistry.from_directory(
+            WORKSPACE_ROOT / "resources/parser_configs"
+        ),
+        routes=(
+            ParserRoute(
+                "suricata",
+                "flow_summary",
+                PayloadKind.JSON_OBJECT,
+                "structured",
+                "suricata.eve.flow",
+                "eve_json",
+            ),
         ),
     )
-    parser = ParserService(
-        ParserRegistry.defaults(), ParserConfigRegistry.from_directory(config_dir)
-    )
-    summary = parser.parse(
-        AdaptResult(
-            AdaptStatus.ADAPTED, AdaptStage.ADAPTATION, first.parsed_record.adapted
-        )
-    )
+    decoded = first.parsed_record.decoded
+    declared = decoded.raw_record.model_copy(update={"log_type_hint": "flow_summary"})
+    summary = parser.parse(replace(decoded, raw_record=declared))
     service = MappingService(snapshot)
     results = [service.map(built) for built in (ordinary, built_for(summary))]
     assert [result.classification.producer_type for result in results] == [
@@ -535,11 +581,12 @@ def test_verified_real_archive_preserves_attribution_boundary(
     assert result["unchanged_pending"] == 137
     sources = result["sources"]
     assert sources["suricata-01"]["classification"] == {"CLASSIFIED": 100}
-    assert sources["suricata-01"]["pipeline"]["BASELINE_SOURCE_UNVERIFIED"] == 100
+    assert sources["suricata-01"]["pipeline"]["BASELINE_CLASSIFIED"] == 100
     assert sum(sources["suricata-01"]["execution"].values()) == 100
     assert sources["ansible-01"]["classification"] == {"CLASSIFIED": 2}
     assert sources["ansible-01"]["issues"]["INVALID_RECORD_STRUCTURE"] == 6
     assert sum(sources["ansible-01"]["execution"].values()) == 2
-    assert sources["linux-auth-01"]["classification"] == {"SOURCE_UNVERIFIED": 29}
-    assert not sources["linux-auth-01"]["execution"]
+    assert sources["linux-auth-01"]["classification"] == {"CLASSIFIED": 29}
+    assert sources["linux-auth-01"]["execution"] == {"MAPPED": 29}
+    assert sources["linux-auth-01"]["attribution"] == {"UNVERIFIED": 29}
     assert sources["linux-auth-01"]["issues"]["TRUSTED_SYSLOG_TIME_MISSING"] == 29

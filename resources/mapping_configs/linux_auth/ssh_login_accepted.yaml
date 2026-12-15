@@ -1,7 +1,7 @@
 {
   "identity": {
     "mapping_id": "linux_auth.ssh_login_accepted",
-    "mapping_version": "0.1.0",
+    "mapping_version": "0.1.2",
     "config_format_version": 1,
     "schema_version": "1.7.0",
     "state": "draft"

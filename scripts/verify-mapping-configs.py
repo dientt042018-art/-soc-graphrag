@@ -21,8 +21,8 @@ from soc_graphrag.modules.normalization.mapping import MappingRegistry
 
 EXPECTED = {
     "suricata.flow": ("0.2.0", 4001, 6),
-    "linux_auth.ssh_login_accepted": ("0.1.0", 3002, 1),
-    "ansible.host_facts": ("0.1.0", 5001, 2),
+    "linux_auth.ssh_login_accepted": ("0.1.2", 3002, 1),
+    "ansible.host_facts": ("0.1.1", 5001, 2),
 }
 TRANSPORTS_WITH_PORTS = frozenset({"tcp", "udp", "sctp"})
 MAC_ADDRESS = re.compile(r"(?:[0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}")
@@ -80,20 +80,22 @@ def check_sourced_values(envelope: MappingInput) -> None:
             for key in ("src_port", "dest_port"):
                 assert type(data[key]) is int and 0 <= data[key] <= 65535
     elif kind == "syslog_text":
-        assert envelope.source_context.trusted_time_context is None
+        assert (
+            envelope.source_context.trusted_time_context.year
+            and envelope.source_context.trusted_time_context.utc_offset
+        )
         assert all(data[key] for key in ("method", "user", "timestamp_text"))
         ip_address(data["address"])
         assert type(data["port"]) is int and 1 <= data["port"] <= 65535
     elif kind == "gathered_facts_json":
-        assert data["ansible_hostname"]
-        assert data["ansible_system"] == "Linux"
-        assert data["ansible_distribution"] and data["ansible_distribution_version"]
-        address = data["ansible_default_ipv4"]
+        assert data["hostname"]
+        assert data["system"] == "Linux"
+        assert data["distribution"] and data["distribution_version"]
+        address = data["default_ipv4"]
         ip_address(address["address"])
         assert address["interface"] and MAC_ADDRESS.fullmatch(address["macaddress"])
         assert (
-            datetime.fromisoformat(data["ansible_date_time"]["iso8601"]).utcoffset()
-            is not None
+            datetime.fromisoformat(data["date_time"]["iso8601"]).utcoffset() is not None
         )
 
 
@@ -122,8 +124,11 @@ def verify_source_inputs(
         event = envelope.source_context.original_event_type
         data = envelope.parsed_record.data
         context = envelope.source_context.model_dump(exclude_unset=True)
+        # FIX02 deliberately allows the six partial inventory objects.
+        # They do not exercise the full host snapshot mapping coverage.
+        if event == "host_facts_snapshot" and "hostname" not in data:
+            return
         allowed_missing = {
-            "ssh_login_accepted": {"context#/trusted_time_context"},
             "host_facts_snapshot": {
                 "context#/trusted_time_context/snapshot_time_iso8601"
             },
@@ -166,9 +171,11 @@ def verify_source_inputs(
     }
     for name, count in (("suricata", 100), ("openssh", 29), ("ansible", 2)):
         assert real[name]["BUILT"] == count
-        assert real[name]["classification"] == {"SOURCE_UNVERIFIED": count}
+        assert real[name]["classification"] == {"CLASSIFIED": count}
     fragments = pack["sources"]["ansible-01"]
-    assert fragments["errors"] == {"UPSTREAM_FAILED/INVALID_RECORD_STRUCTURE": 6}
+    assert fragments["BUILT"] == 6
+    assert fragments["classification"] == {"CLASSIFIED": 6}
+    assert not fragments["errors"]
     return {
         "sample_sha256": sample_digest,
         "source_results": {**real, "ansible_fragments": fragments},

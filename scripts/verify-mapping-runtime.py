@@ -7,7 +7,7 @@ import runpy
 from collections import Counter, defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import datetime, timedelta
 from hashlib import file_digest, sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -42,7 +42,7 @@ ROOT = WORKSPACE_ROOT
 PARSER = runpy.run_path(str(ROOT / "scripts/verify-parsers.py"))
 ARCHIVE = PARSER["ADAPTER_VERIFIER"]
 require = PARSER["require"]
-PACK_DIGEST = "8d8f4a6d22185f09a3ea24bd019bb99256707370eeb53278fb6f29c81c0c964a"
+PACK_DIGEST = "2830ab19389ea8c4bc483f91aaafb1c974c6271376ef819e743a7713ec5b10cd"
 ZIP_DIGEST = "51a03f51daea0fbbdcfe9b8abe0dbbe10633716f4f98074f861204a162ee1978"
 POLICY = "russellmitchell-archive-v1"
 EVE = "gather/mail/logs/suricata/eve.json"
@@ -258,6 +258,14 @@ def scoped_attestation(
     )
 
 
+def expected_syslog_time(raw: bytes, year: int, utc_offset: str) -> int:
+    stamp = raw[:15].decode("ascii")
+    instant = datetime.strptime(
+        f"{year:04d} {stamp} {utc_offset}", "%Y %b %d %H:%M:%S %z"
+    )
+    return int(instant.timestamp()) * 1000
+
+
 def _verify_execution(outcome, built, fixture) -> None:
     execution = outcome.execution
     envelope = built.mapping_input
@@ -292,11 +300,28 @@ def _verify_execution(outcome, built, fixture) -> None:
                 "ICMP emitted a port",
             )
     elif fixture.source == "ansible-01":
+        if "hostname" not in envelope.parsed_record.data:
+            require(
+                execution.status.value == "MISSING_DATA" and not execution.committable,
+                "Partial Ansible facts unexpectedly became a complete snapshot",
+            )
+            return
         require(
-            built.trace.aliases
-            and writes.get("device.hostname")
-            == envelope.parsed_record.data["ansible_hostname"],
-            "Ansible alias lost",
+            writes.get("device.hostname") == envelope.parsed_record.data["hostname"],
+            "Ansible native hostname differs",
+        )
+    elif fixture.source == "linux-auth-01":
+        require(
+            writes.get("user.name") == envelope.parsed_record.data["user"]
+            and "src_endpoint.ip" in writes
+            and fixture.time_context is not None
+            and writes.get("time")
+            == expected_syslog_time(
+                fixture.raw,
+                fixture.time_context["year"],
+                fixture.time_context["utc_offset"],
+            ),
+            "OpenSSH staged fields or timestamp differ from the archive",
         )
 
 
@@ -316,7 +341,7 @@ def verify_records(
     profiles = ProfileRegistry.from_directory(ROOT / "resources/source_profiles")
     configs = ParserConfigRegistry.from_directory(ROOT / "resources/parser_configs")
     parser = ParserService(ParserRegistry.defaults(), configs)
-    require(not parser.preflight(profiles), "Parser profile preflight failed")
+    require(not parser.preflight(), "Parser profile preflight failed")
     adapter = SourceAdapterService(profiles)
     decoder = PayloadDecoder()
     builder = MappingInputBuilder()
@@ -361,11 +386,13 @@ def verify_records(
         )
         baseline = service.map(no_evidence)
         require(
-            baseline.classification.status == "SOURCE_UNVERIFIED"
-            and baseline.execution is None,
-            "Missing evidence reached runtime",
+            baseline.classification.status == "CLASSIFIED"
+            and baseline.execution is not None
+            and not baseline.source_evidence.attribution_refs
+            and baseline.preparation.producer_attestation is None,
+            "Recognized source did not map without independent attribution",
         )
-        row["pipeline"]["BASELINE_SOURCE_UNVERIFIED"] += 1
+        row["pipeline"]["BASELINE_CLASSIFIED"] += 1
         attestation = (
             scoped_attestation(parsed.parsed_record, span)
             if allow_attribution

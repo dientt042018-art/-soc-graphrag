@@ -21,7 +21,6 @@ from soc_graphrag.modules.normalization.parsers import (
 )
 from soc_graphrag.modules.normalization.parsers.models import ParseStatus, RecordKind
 from soc_graphrag.modules.normalization.source_adapter import (
-    AdaptStatus,
     SourceAdapterService,
 )
 from soc_graphrag.modules.normalization.source_adapter.registry import ProfileRegistry
@@ -177,7 +176,7 @@ def verify_records(fixtures, database_path: Path) -> dict:
     profiles = ProfileRegistry.from_directory(PROFILE_DIR)
     configs = ParserConfigRegistry.from_directory(CONFIG_DIR)
     parser = ParserService(ParserRegistry.defaults(), configs)
-    require(not parser.preflight(profiles), "Production parser route preflight failed")
+    require(not parser.preflight(), "Production parser route preflight failed")
     decoder = PayloadDecoder()
     adapter = SourceAdapterService(profiles)
     stages = defaultdict(Counter)
@@ -195,7 +194,7 @@ def verify_records(fixtures, database_path: Path) -> dict:
         decoded = decoder.decode(raw)
         counts["DECODED"] += decoded.status is DecodeStatus.DECODED
         adapted = adapter.adapt(decoded)
-        counts["ADAPTED"] += adapted.status is AdaptStatus.ADAPTED
+        counts[adapted.status.value] += 1
         outcome = parser.parse(adapted)
         counts[outcome.status.value] += 1
         if outcome.status is not ParseStatus.PARSED:
@@ -208,23 +207,21 @@ def verify_records(fixtures, database_path: Path) -> dict:
             continue
 
         parsed = outcome.parsed_record
-        record = adapted.adapted_record
-        profile = profiles.get(record.profile_reference.profile_id)
-        loaded = configs.get(profile.profile.parser.parser_config_id)
+        loaded = configs.get(parsed.parser_config_reference.config_id)
         require(
             decoded.raw_record is raw
-            and parsed.adapted is record
+            and parsed.decoded is decoded
+            and parsed.adapted is None
             and parsed.raw_record is raw
             and parsed.raw_record_id == raw_id
             and parsed.raw_record.source is raw.source
             and parsed.provenance.payload_sha256
             == hashlib.sha256(fixture.raw).hexdigest()
             and parsed.provenance.payload_pointer == ""
-            and parsed.profile_reference is profile.reference
+            and parsed.adaptation_reference is None
             and parsed.parser_config_reference is loaded.reference
-            and parsed.parser_reference.family == profile.profile.parser.family
-            and parsed.producer_candidate == profile.profile.producer_candidate
-            and parsed.issues == record.issues
+            and parsed.parser_reference.family == loaded.config.family
+            and parsed.issues == decoded.warnings
             and parsed.kind is RecordKind.PHYSICAL_RECORD,
             "Parsed provenance or references differ from the archived record",
         )
@@ -237,6 +234,7 @@ def verify_records(fixtures, database_path: Path) -> dict:
     keys = (
         "ARCHIVED",
         "DECODED",
+        "BYPASSED",
         "ADAPTED",
         "PARSED",
         "REJECTED",
@@ -294,7 +292,7 @@ def main() -> int:
     for source, count in expected.items():
         totals = sample["sources"][source]
         require(
-            totals["ARCHIVED"] == totals["DECODED"] == totals["ADAPTED"],
+            totals["ARCHIVED"] == totals["DECODED"] == totals["BYPASSED"],
             "Unexpected upstream failure",
         )
         require(

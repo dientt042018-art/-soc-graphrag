@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "profile_id": "openssh.collector",
+  "version": "1.0.0",
+  "selector": {
+    "producer_hint": "openssh",
+    "payload_kind": "JSON_OBJECT",
+    "log_type_hint": "ssh_login_accepted"
+  },
+  "adaptation": {
+    "payload_pointer": "/message",
+    "output_kind": "TEXT"
+  }
+}

@@ -28,6 +28,9 @@ def _statements(script: str) -> Iterator[str]:
 
 
 def _authorize(action, arg1, arg2, db_name, trigger) -> int:
+    # SQLite runs this read-only check internally when adding a column to a STRICT table.
+    if action == sqlite3.SQLITE_PRAGMA and arg1 == "quick_check":
+        return sqlite3.SQLITE_OK
     if action in _PROTECTED or "schema_migrations" in (arg1, arg2):
         return sqlite3.SQLITE_DENY
     return sqlite3.SQLITE_OK

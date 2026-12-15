@@ -8,9 +8,7 @@ from .models import (
     AdaptedRecord,
     AdaptErrorCode,
     AdaptResult,
-    AdaptStage,
     AdaptStatus,
-    SelectionEvidence,
 )
 from .profile_loader import LoadedProfile
 
@@ -20,7 +18,6 @@ class GenericAdapter:
         self,
         decoded: DecodeResult,
         selected: LoadedProfile,
-        evidence: SelectionEvidence,
     ) -> AdaptResult:
         assert decoded.payload is not None
         profile = selected.profile
@@ -34,7 +31,6 @@ class GenericAdapter:
         if value is PointerResult.MISSING:
             return AdaptResult(
                 AdaptStatus.REJECTED,
-                AdaptStage.ADAPTATION,
                 error_code=AdaptErrorCode.PAYLOAD_PATH_NOT_FOUND,
             )
 
@@ -45,29 +41,22 @@ class GenericAdapter:
             if not value.strip() or "\x00" in value:
                 return AdaptResult(
                     AdaptStatus.REJECTED,
-                    AdaptStage.ADAPTATION,
                     error_code=AdaptErrorCode.INVALID_ADAPTED_TEXT,
                 )
             payload = value
         else:
             return AdaptResult(
                 AdaptStatus.REJECTED,
-                AdaptStage.ADAPTATION,
                 error_code=AdaptErrorCode.PAYLOAD_KIND_MISMATCH,
             )
 
         return AdaptResult(
             AdaptStatus.ADAPTED,
-            AdaptStage.ADAPTATION,
             adapted_record=AdaptedRecord(
                 decoded=decoded,
                 profile_reference=selected.reference,
                 payload=payload,
                 payload_kind=kind,
                 payload_pointer=pointer,
-                producer_candidate=profile.producer_candidate,
-                parser_route=profile.parser,
-                selection_evidence=evidence,
-                issues=decoded.warnings,
             ),
         )

@@ -40,7 +40,7 @@ class EvidenceQualityStatus(StrEnum):
 class TimeEvidence:
     """Upstream attestation about the context used for this processing unit."""
 
-    origin: Literal["adapter", "parser", "manifest", "collection_system"]
+    origin: Literal["adapter", "parser", "manifest", "collection_system", "ingestion_metadata"]
     context: TrustedTimeContext = field(repr=False)
     references: tuple[RawReference, ...] = field(repr=False)
     ambiguous_local_time: bool = False
@@ -116,9 +116,9 @@ class EvidencePolicy:
             "verified_source",
             "processing_identity",
             "mapping_reference",
-            "time",
+            *(name for name in ("time",) if name not in self.optional_criteria),
             "event_and_validation_lineage",
-            *source_specific,
+            *(name for name in source_specific if name not in self.optional_criteria),
             *(
                 item.target
                 for item in self.entities
@@ -133,7 +133,11 @@ class EvidencePolicy:
             if self.mapping_id == "ansible.host_facts"
             else ()
         )
-        return ("validation_evidence", *snapshot)
+        temporal = tuple(
+            name for name in ("time", "trusted_syslog_context")
+            if name in self.optional_criteria
+        )
+        return ("validation_evidence", *snapshot, *temporal)
 
     @property
     def blocking_severities(self) -> tuple[str, ...]:
@@ -144,7 +148,7 @@ P0_POLICIES: Mapping[str, EvidencePolicy] = MappingProxyType(
     {
         "suricata.flow": EvidencePolicy(
             "suricata.flow",
-            "1.0.0",
+            "1.1.0",
             "suricata",
             "flow",
             (
@@ -155,27 +159,28 @@ P0_POLICIES: Mapping[str, EvidencePolicy] = MappingProxyType(
         ),
         "linux_auth.ssh_login_accepted": EvidencePolicy(
             "linux_auth.ssh_login_accepted",
-            "1.0.0",
+            "1.2.0",
             "openssh",
             "ssh_login_accepted",
             (
                 Lineage("user.name", "record#/user", "to_string"),
                 Lineage("src_endpoint.ip", "record#/address", "normalize_ip"),
             ),
+            frozenset(),
         ),
         "ansible.host_facts": EvidencePolicy(
             "ansible.host_facts",
-            "1.0.0",
+            "1.1.1",
             "ansible",
             "host_facts_snapshot",
             (
-                Lineage("device.hostname", "record#/ansible_hostname", "to_string"),
+                Lineage("device.hostname", "record#/hostname", "to_string"),
                 Lineage(
-                    "device.ip", "record#/ansible_default_ipv4/address", "normalize_ip"
+                    "device.ip", "record#/default_ipv4/address", "normalize_ip"
                 ),
                 Lineage(
                     "device.mac",
-                    "record#/ansible_default_ipv4/macaddress",
+                    "record#/default_ipv4/macaddress",
                     "normalize_mac",
                 ),
             ),
@@ -230,7 +235,7 @@ _COMPLETE = frozenset(
 )
 _DIGEST = re.compile(r"[0-9a-f]{64}")
 _CODE = re.compile(r"[A-Z][A-Z0-9_]{0,95}")
-_FACT_TIME = "record#/ansible_date_time/iso8601"
+_FACT_TIME = "record#/date_time/iso8601"
 _SNAPSHOT_TIME = "context#/trusted_time_context/snapshot_time_iso8601"
 _SSH_TIME = ("record#/timestamp_text", "context#/trusted_time_context")
 _ABSENT = object()
@@ -325,7 +330,23 @@ def _source_criteria(unit: EvidenceInput, policy: EvidencePolicy):
         for key in fields
         if not _text(getattr(context, key, None))
     ]
-    if not source or not _references(source.attribution_refs):
+    recognized = (
+        source is not None
+        and not source.attribution_refs
+        and _references(source.provenance.raw_refs)
+        and any(
+            notice.code == "PRODUCER_EVIDENCE_MISSING"
+            and notice.kind == "WARNING"
+            and _equal_json(list(notice.references), list(source.provenance.raw_refs))
+            for notice in source.input_issues
+        )
+        and context.source_type == {
+            "suricata.flow": "eve_json",
+            "linux_auth.ssh_login_accepted": "syslog_text",
+            "ansible.host_facts": "gathered_facts_json",
+        }[policy.mapping_id]
+    )
+    if not recognized and (not source or not _references(source.attribution_refs)):
         issues.append(
             _missing(
                 "SOURCE_EVIDENCE_MISSING",
@@ -640,6 +661,7 @@ def _validation_criterion(toolkit: ToolkitProcessingResult):
                     if (
                         parsed.validation_status != validation.status
                         or parsed.findings != validation.findings
+                        or parsed.issues != validation.toolkit_issues
                     ):
                         issues.append(
                             _conflict(
@@ -987,7 +1009,7 @@ def _time_attestation(unit, *, snapshot=False):
     origins = (
         {"collection_system"}
         if snapshot
-        else {"adapter", "parser", "manifest", "collection_system"}
+        else {"adapter", "parser", "manifest", "collection_system", "ingestion_metadata"}
     )
     if (
         not evidence

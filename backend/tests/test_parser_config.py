@@ -7,9 +7,13 @@ from typing import Literal
 
 import pytest
 from pydantic import ValidationError
-from test_parser_foundation import adapted_result, assert_failure, register
-from test_payload_decoder import raw_record
-from test_source_profiles import write_profile
+from test_parser_foundation import (
+    adapted_result,
+    assert_failure,
+    fixture_raw,
+    fixture_route,
+    register,
+)
 
 from soc_graphrag.modules.normalization.decoder.models import PayloadKind
 from soc_graphrag.modules.normalization.decoder.service import PayloadDecoder
@@ -43,10 +47,6 @@ from soc_graphrag.modules.normalization.parsers.models import (
     ParserOutput,
     ParseStatus,
     RecordKind,
-)
-from soc_graphrag.modules.normalization.source_adapter.registry import ProfileRegistry
-from soc_graphrag.modules.normalization.source_adapter.service import (
-    SourceAdapterService,
 )
 
 
@@ -388,7 +388,7 @@ class CaptureParser:
 def test_parse_uses_validated_snapshot_without_reread_and_preserves_provenance(
     tmp_path, monkeypatch
 ):
-    original = adapted_result(tmp_path, config_id="fixture.structured")
+    original = adapted_result(tmp_path)
     directory = tmp_path / "configs"
     directory.mkdir()
     path = write_config(directory, structured(record_kind="logical_event"))
@@ -402,7 +402,9 @@ def test_parse_uses_validated_snapshot_without_reread_and_preserves_provenance(
     registry = ParserRegistry()
     handler = CaptureParser()
     register(registry, "structured", handler)
-    service = ParserService(registry, configs)
+    service = ParserService(
+        registry, configs, routes=(fixture_route(config_id="fixture.structured"),)
+    )
     before = deepcopy(original.adapted_record.payload)
     with monkeypatch.context() as patch:
         patch.setattr(Path, "open", unexpected_file_access)
@@ -418,7 +420,7 @@ def test_parse_uses_validated_snapshot_without_reread_and_preserves_provenance(
     assert all(config is loaded.config for _, config in handler.calls)
     assert parsed.data == {"nested": {"items": [1, 3]}}
     assert parsed.adapted is original.adapted_record
-    assert parsed.profile_reference is original.adapted_record.profile_reference
+    assert parsed.adaptation_reference is original.adapted_record.profile_reference
     assert parsed.raw_record is original.adapted_record.raw_record
     assert parsed.provenance.raw_record_id == original.adapted_record.raw_record_id
     assert parsed.provenance.payload_pointer == "/wrapper"
@@ -434,7 +436,7 @@ def test_parse_uses_validated_snapshot_without_reread_and_preserves_provenance(
     ],
 )
 def test_config_resolution_failures_do_not_dispatch(tmp_path, config_id, code):
-    adapted = adapted_result(tmp_path, config_id=config_id)
+    adapted = adapted_result(tmp_path)
     handler = CaptureParser()
     registry = ParserRegistry()
     register(registry, "structured", handler)
@@ -442,7 +444,9 @@ def test_config_resolution_failures_do_not_dispatch(tmp_path, config_id, code):
         [load_parser_config(write_config(tmp_path, text_config()))]
     )
     assert_failure(
-        ParserService(registry, configs).parse(adapted),
+        ParserService(
+            registry, configs, routes=(fixture_route(config_id=config_id),)
+        ).parse(adapted),
         ParseStatus.CONFIGURATION_ERROR,
         code,
     )
@@ -454,7 +458,7 @@ def test_configured_record_kind_mismatch_is_programming_error(tmp_path):
         def parse(self, payload, *, config):
             return ParserOutput(payload)
 
-    adapted = adapted_result(tmp_path, config_id="fixture.structured")
+    adapted = adapted_result(tmp_path)
     registry = ParserRegistry()
     register(registry, "structured", WrongKind())
     configs = ParserConfigRegistry(
@@ -465,27 +469,25 @@ def test_configured_record_kind_mismatch_is_programming_error(tmp_path):
         ]
     )
     with pytest.raises(ValueError, match="record kind does not match the config"):
-        ParserService(registry, configs).parse(adapted)
+        ParserService(
+            registry, configs, routes=(fixture_route(config_id="fixture.structured"),)
+        ).parse(adapted)
 
 
 def test_dispatch_passes_text_config_and_unchanged_line_to_fixture(tmp_path):
-    write_profile(
-        tmp_path,
-        selector={"producer_hint": "fixture-producer", "payload_kind": "TEXT"},
-        detection={},
-        adaptation={"payload_pointer": "", "output_kind": "TEXT"},
-        parser={"family": "text", "parser_config_id": "fixture.text"},
-    )
-    profiles = ProfileRegistry.from_directory(tmp_path)
-    raw = raw_record(b"  fixture line\r\n", "text/plain")
-    adapted = SourceAdapterService(profiles).adapt(PayloadDecoder().decode(raw))
+    raw = fixture_raw(b"  fixture line\r\n", "text/plain")
+    adapted = PayloadDecoder().decode(raw)
     loaded = load_parser_config(write_config(tmp_path, text_config()))
     registry = ParserRegistry()
     handler = CaptureParser()
     register(registry, "text", handler, PayloadKind.TEXT)
-    service = ParserService(registry, ParserConfigRegistry([loaded]))
+    service = ParserService(
+        registry,
+        ParserConfigRegistry([loaded]),
+        routes=(fixture_route("text", "fixture.text", PayloadKind.TEXT),),
+    )
 
-    assert service.preflight(profiles) == ()
+    assert service.preflight() == ()
     result = service.parse(adapted)
     assert result.status is ParseStatus.PARSED
     assert result.parsed_record.parser_config_reference is loaded.reference
@@ -515,13 +517,13 @@ def test_new_validator_and_handler_family_do_not_require_dispatch_changes(tmp_pa
     )
     profile_dir = tmp_path / "profiles"
     profile_dir.mkdir()
-    adapted = adapted_result(
-        profile_dir, family="fixture.custom", config_id="fixture.new"
-    )
+    adapted = adapted_result(profile_dir)
     registry = ParserRegistry()
     handler = CaptureParser()
     register(registry, "fixture.custom", handler)
-    result = ParserService(registry, configs).parse(adapted)
+    result = ParserService(
+        registry, configs, routes=(fixture_route("fixture.custom", "fixture.new"),)
+    ).parse(adapted)
     assert result.status is ParseStatus.PARSED
     assert result.parsed_record.parser_config_reference is loaded.reference
     assert handler.calls[0][1] is loaded.config
@@ -551,15 +553,10 @@ def test_preflight_checks_routes_against_adapter_output_kind(tmp_path):
         ("missing", "structured", "missing", "JSON_OBJECT"),
         ("other-family", "structured", "fixture.text", "JSON_OBJECT"),
     ]
-    for name, family, config_id, output in cases:
-        write_profile(
-            directory,
-            f"{name}.json",
-            profile_id=name,
-            parser={"family": family, "parser_config_id": config_id},
-            adaptation={"payload_pointer": "/wrapper", "output_kind": output},
-        )
-    profiles = ProfileRegistry.from_directory(directory)
+    routes = tuple(
+        fixture_route(family, config_id, PayloadKind(output), name)
+        for name, family, config_id, output in cases
+    )
     configs = ParserConfigRegistry(
         [
             load_parser_config(write_config(tmp_path, structured(), "structured.json")),
@@ -571,21 +568,13 @@ def test_preflight_checks_routes_against_adapter_output_kind(tmp_path):
     register(registry, "structured", handler)
     register(registry, "text", handler, PayloadKind.TEXT)
 
-    issues = ParserService(registry, configs).preflight(profiles)
+    issues = ParserService(registry, configs, routes=routes).preflight()
 
-    assert {
-        issue.profile_reference.profile_id: issue.error_code for issue in issues
-    } == {
+    assert {issue.route.log_type: issue.error_code for issue in issues} == {
         "unknown": ParseErrorCode.PARSER_NOT_FOUND,
         "wrong-kind": ParseErrorCode.PAYLOAD_KIND_MISMATCH,
         "missing": ParseErrorCode.PARSER_CONFIG_NOT_FOUND,
         "other-family": ParseErrorCode.PARSER_CONFIG_FAMILY_MISMATCH,
     }
-    for issue in issues:
-        profile = profiles.get(issue.profile_reference.profile_id)
-        assert issue.profile_reference is profile.reference
-        assert (issue.family, issue.parser_config_id) == (
-            profile.profile.parser.family,
-            profile.profile.parser.parser_config_id,
-        )
+    assert all(issue.route in routes for issue in issues)
     assert handler.calls == []

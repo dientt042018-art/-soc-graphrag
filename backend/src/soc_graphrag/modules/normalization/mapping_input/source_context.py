@@ -1,10 +1,15 @@
 from dataclasses import dataclass
 
 from ..decoder.models import PayloadKind
-from ..parsers.models import ParsedRecord, RecordKind
+from ..parsers.models import (
+    ParsedRecord,
+    ParserConfigReference,
+    ParserReference,
+    RecordKind,
+)
 
 SOURCE_TYPE_POLICY = "soc.source-channel"
-SOURCE_TYPE_POLICY_VERSION = "1.0.0"
+SOURCE_TYPE_POLICY_VERSION = "1.1.0"
 
 
 @dataclass(frozen=True, slots=True)
@@ -49,28 +54,58 @@ _CHANNELS = {
 }
 
 
+def approval_channel(
+    *,
+    source_type: str,
+    producer: str,
+    config: ParserConfigReference,
+    implementation: ParserReference,
+    semantic_rule: str,
+) -> bool:
+    return any(
+        channel.source_type == source_type
+        and channel.producer == producer
+        and channel.config_id == config.config_id
+        and config.version == "1.0.0"
+        and _matches_implementation(channel, implementation)
+        and semantic_rule in channel.semantic_rules
+        for channel in _CHANNELS.values()
+    )
+
+
+def _matches_implementation(
+    channel: SourceChannel, implementation: ParserReference
+) -> bool:
+    return (
+        implementation.family == channel.family
+        and implementation.implementation_id == f"{channel.family}.generic"
+        and implementation.version == "1.0.0"
+    )
+
+
 def match_channel(record: ParsedRecord) -> SourceChannel | None:
-    profile = record.profile_reference
     config = record.parser_config_reference
-    implementation = record.parser_reference
-    channel = _CHANNELS.get(profile.profile_id)
+    payload = record.decoded.payload
     if (
-        channel is None
-        or profile.version != "1.1.0"
-        or config is None
-        or config.config_id != channel.config_id
+        config is None
         or config.version != "1.0.0"
-        or implementation.family != channel.family
-        or implementation.implementation_id != f"{channel.family}.generic"
-        or implementation.version != "1.0.0"
-        or record.adapted.parser_route.family != channel.family
-        or record.adapted.parser_route.parser_config_id != config.config_id
-        or record.adapted.payload_kind is not channel.payload_kind
-        or record.adapted.payload_pointer != ""
         or record.kind is not RecordKind.PHYSICAL_RECORD
+        or record.adapted is not None
+        or payload is None
     ):
         return None
-    return channel
+    return next(
+        (
+            channel
+            for channel in _CHANNELS.values()
+            if config.config_id == channel.config_id
+            and payload.kind is channel.payload_kind
+            and record.mapping_source_type == channel.source_type
+            and record.raw_record.source.producer_hint == channel.producer
+            and _matches_implementation(channel, record.parser_reference)
+        ),
+        None,
+    )
 
 
 def event_type_for(record: ParsedRecord, channel: SourceChannel) -> str | None:

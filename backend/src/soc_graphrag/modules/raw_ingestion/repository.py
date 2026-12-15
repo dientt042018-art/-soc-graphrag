@@ -43,7 +43,7 @@ from .models import (
 )
 from .transport import decode_headers, encode_headers, record_fingerprint
 
-_IMMUTABLE_FIELDS = ("contract_version", "content_type", "log_type_hint", "payload_encoding",
+_IMMUTABLE_FIELDS = ("contract_version", "content_type", "log_type_hint", "time_context", "payload_encoding",
                      "payload_size_bytes", "payload_sha256")
 _IDENTITY_FIELDS = ("environment_id", "client_id", "source_id", "binding_id", "external_source_id")
 
@@ -92,6 +92,8 @@ def _raw_record(row: sqlite3.Row) -> RawRecord:
         values = dict(row)
         source = {name: values.pop(name) for name in SourceSnapshot.model_fields}
         source["source_config"] = json.loads(source["source_config"])
+        if values.get("time_context") is not None:
+            values["time_context"] = json.loads(values["time_context"])
         return RawRecord(**values, source=SourceSnapshot(**source))
 
 
@@ -189,7 +191,11 @@ class RawReader:
     def get_processing_state(self, raw_record_id: UUID) -> ProcessingState | None:
         row = self._one("SELECT * FROM raw_processing_state WHERE raw_record_id = ?", (str(raw_record_id),))
         with _stored_data():
-            return ProcessingState.model_validate(dict(row)) if row is not None else None
+            if row is None:
+                return None
+            values = dict(row)
+            values["diagnostics"] = json.loads(values.pop("diagnostics_json", "[]"))
+            return ProcessingState.model_validate(values)
 
     def list_pending(self, *, limit: int = MAX_PAGE_SIZE) -> list[RawRecord]:
         _page(limit)
@@ -301,6 +307,9 @@ class RawTransaction(RawReader):
         raw_id = uuid4()
         fields = metadata.model_dump(mode="json", exclude={"envelope_version", "source_config", "received_at",
                                                             "authorized_at"})
+        time_context = fields.pop("time_context")
+        if time_context is not None:
+            fields["time_context"] = _json(time_context)
         self._insert("raw_records", {
             "raw_record_id": str(raw_id), **fields, "raw_payload": raw, "source_config": _json(metadata.source_config),
             "received_at": _timestamp(metadata.received_at), "authorized_at": _timestamp(metadata.authorized_at),

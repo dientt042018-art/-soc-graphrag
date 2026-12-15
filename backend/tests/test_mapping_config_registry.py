@@ -21,11 +21,11 @@ CASES = {
     FLOW: ("suricata.flow", "0.2.0", 4001, 6),
     "linux_auth/ssh_login_accepted.yaml": (
         "linux_auth.ssh_login_accepted",
-        "0.1.0",
+        "0.1.2",
         3002,
         1,
     ),
-    "ansible/host_facts.yaml": ("ansible.host_facts", "0.1.0", 5001, 2),
+    "ansible/host_facts.yaml": ("ansible.host_facts", "0.1.1", 5001, 2),
 }
 
 
@@ -256,10 +256,10 @@ def test_ambiguous_mappings_never_select_by_order(
             "ansible",
             (5001, 2),
             (
-                "record#/ansible_hostname",
-                "record#/ansible_default_ipv4/address",
-                "record#/ansible_distribution",
-                "record#/ansible_date_time/iso8601",
+                "record#/hostname",
+                "record#/default_ipv4/address",
+                "record#/distribution",
+                "record#/date_time/iso8601",
             ),
         ),
     ],
@@ -283,8 +283,9 @@ def test_classification_and_references_match_builder(
     unverified = builder_fixture.build(parsed, context())
     assert (
         engine.classify(unverified.mapping_input.model_dump(exclude_unset=True)).status
-        == "SOURCE_UNVERIFIED"
+        == "CLASSIFIED"
     )
+    assert unverified.source_evidence.attribution_refs == ()
     envelope = builder_fixture.build(
         parsed, context(producer=evidence, time=attestation)
     ).mapping_input
@@ -308,7 +309,11 @@ def test_classification_and_references_match_builder(
     if producer == "openssh":
         missing = unverified.mapping_input.source_context.model_dump(exclude_unset=True)
         assert "trusted_time_context" not in missing
-        assert "time" in config.quality_policy.required_targets
+        assert set(config.quality_policy.required_targets) == {
+            "time",
+            "user.name",
+            "src_endpoint.ip",
+        }
     if producer == "ansible":
-        assert data["hostname"] == data["ansible_hostname"]
-        assert "ansible_hostname" not in parsed.parsed_record.data
+        assert data == parsed.parsed_record.data
+        assert "ansible_hostname" not in data

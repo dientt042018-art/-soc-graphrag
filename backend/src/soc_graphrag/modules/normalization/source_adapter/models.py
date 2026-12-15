@@ -1,8 +1,6 @@
-from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum
 from math import isfinite
-from types import MappingProxyType
 from typing import Annotated, Literal, Self
 from unicodedata import category
 from uuid import UUID
@@ -11,11 +9,9 @@ from pydantic import (
     AfterValidator,
     BaseModel,
     ConfigDict,
-    Field,
     JsonValue,
     PlainValidator,
     StringConstraints,
-    field_serializer,
     field_validator,
     model_validator,
 )
@@ -23,10 +19,8 @@ from pydantic_core import PydanticCustomError
 
 from soc_graphrag.modules.raw_ingestion.models import RawRecord
 
-from ..decoder.models import DecodeResult, DecodeWarning, PayloadKind
+from ..decoder.models import DecodeResult, PayloadKind
 from .json_pointer import MAX_POINTER_CHARS, parse_pointer
-
-MAX_DETECTION_RULES = 64
 
 ProfileId = Annotated[
     str,
@@ -95,48 +89,21 @@ class ProfileReference(_ProfileModel):
 
 
 class ProfileSelectorConfig(_ProfileModel):
-    producer_hint: SourceHint | None = None
+    producer_hint: SourceHint
     source_type_hint: SourceHint | None = None
-    payload_kind: PayloadKind
-
-    @model_validator(mode="after")
-    def require_source_hint(self) -> Self:
-        if self.producer_hint is None and self.source_type_hint is None:
-            raise ValueError("At least one source hint is required")
-        return self
-
-
-class DetectionConfig(_ProfileModel):
-    required_paths: tuple[Pointer, ...] = Field(
-        default=(), max_length=MAX_DETECTION_RULES
-    )
-    equals: Annotated[
-        Mapping[Pointer, Scalar],
-        Field(max_length=MAX_DETECTION_RULES),
-        AfterValidator(MappingProxyType),
-    ] = Field(default_factory=lambda: MappingProxyType({}))
-
-    @model_validator(mode="after")
-    def limit_rules(self) -> Self:
-        if len(self.required_paths) + len(self.equals) > MAX_DETECTION_RULES:
-            raise ValueError("Too many detection rules")
-        return self
-
-    @field_serializer("equals")
-    def serialize_equals(
-        self, rules: Mapping[str, JsonScalar]
-    ) -> dict[str, JsonScalar]:
-        return dict(rules)
+    payload_kind: Literal[PayloadKind.JSON_OBJECT]
+    log_type_hint: SourceHint | None = None
 
 
 class AdaptationConfig(_ProfileModel):
     payload_pointer: Pointer
     output_kind: PayloadKind
 
-
-class ParserRoute(_ProfileModel):
-    family: ProfileId
-    parser_config_id: ProfileId | None = None
+    @model_validator(mode="after")
+    def require_extraction(self) -> Self:
+        if not self.payload_pointer:
+            raise ValueError("Adaptation requires a non-root payload pointer")
+        return self
 
 
 class SourceProfile(_ProfileModel):
@@ -144,10 +111,7 @@ class SourceProfile(_ProfileModel):
     profile_id: ProfileId
     version: ProfileVersion
     selector: ProfileSelectorConfig
-    detection: DetectionConfig = Field(default_factory=DetectionConfig)
     adaptation: AdaptationConfig
-    producer_candidate: SourceHint
-    parser: ParserRoute
 
     @field_validator("schema_version", mode="before")
     @classmethod
@@ -158,58 +122,17 @@ class SourceProfile(_ProfileModel):
             )
         return value
 
-    @model_validator(mode="after")
-    def validate_text_profile(self) -> Self:
-        if self.selector.payload_kind is PayloadKind.TEXT:
-            if self.detection.required_paths or self.detection.equals:
-                raise ValueError("TEXT profiles cannot use JSON detection")
-            if (
-                self.adaptation.payload_pointer
-                or self.adaptation.output_kind is not PayloadKind.TEXT
-            ):
-                raise ValueError("TEXT profiles must use root TEXT adaptation")
-        return self
-
-
-class ProfileSelectionStatus(StrEnum):
-    SELECTED = "SELECTED"
-    UPSTREAM_DECODE_FAILED = "UPSTREAM_DECODE_FAILED"
-    PROFILE_NOT_FOUND = "PROFILE_NOT_FOUND"
-    PAYLOAD_KIND_MISMATCH = "PAYLOAD_KIND_MISMATCH"
-    STRUCTURE_MISMATCH = "STRUCTURE_MISMATCH"
-    PROFILE_AMBIGUOUS = "PROFILE_AMBIGUOUS"
-
-
-@dataclass(frozen=True, slots=True)
-class SelectionEvidence:
-    metadata_fields: tuple[Literal["producer_hint", "source_type_hint"], ...]
-    payload_kind: PayloadKind
-    required_paths_matched: int
-    equals_matched: int
-
-
-@dataclass(frozen=True, slots=True)
-class ProfileSelectionResult:
-    status: ProfileSelectionStatus
-    profile_reference: ProfileReference | None = None
-    evidence: SelectionEvidence | None = None
-
-    @property
-    def reason_code(self) -> ProfileSelectionStatus:
-        return self.status
-
 
 class AdaptStatus(StrEnum):
+    BYPASSED = "BYPASSED"
     ADAPTED = "ADAPTED"
     REJECTED = "REJECTED"
-
-
-class AdaptStage(StrEnum):
-    SELECTION = "SELECTION"
-    ADAPTATION = "ADAPTATION"
+    CONFIGURATION_ERROR = "CONFIGURATION_ERROR"
 
 
 class AdaptErrorCode(StrEnum):
+    UPSTREAM_DECODE_FAILED = "UPSTREAM_DECODE_FAILED"
+    PROFILE_AMBIGUOUS = "PROFILE_AMBIGUOUS"
     PAYLOAD_PATH_NOT_FOUND = "PAYLOAD_PATH_NOT_FOUND"
     PAYLOAD_KIND_MISMATCH = "PAYLOAD_KIND_MISMATCH"
     INVALID_ADAPTED_TEXT = "INVALID_ADAPTED_TEXT"
@@ -222,10 +145,6 @@ class AdaptedRecord:
     payload: dict[str, JsonValue] | str = field(repr=False)
     payload_kind: PayloadKind
     payload_pointer: str = field(repr=False)
-    producer_candidate: str = field(repr=False)
-    parser_route: ParserRoute
-    selection_evidence: SelectionEvidence
-    issues: tuple[DecodeWarning, ...] = ()
 
     @property
     def raw_record(self) -> RawRecord:
@@ -239,17 +158,29 @@ class AdaptedRecord:
 @dataclass(frozen=True, slots=True)
 class AdaptResult:
     status: AdaptStatus
-    stage: AdaptStage
     adapted_record: AdaptedRecord | None = None
-    error_code: ProfileSelectionStatus | AdaptErrorCode | None = None
+    error_code: AdaptErrorCode | None = None
+    decoded: DecodeResult | None = field(default=None, repr=False)
 
     def __post_init__(self) -> None:
-        if self.status is AdaptStatus.ADAPTED:
+        if self.status is AdaptStatus.BYPASSED:
             if (
-                self.stage is not AdaptStage.ADAPTATION
-                or self.adapted_record is None
+                self.decoded is None
+                or self.decoded.payload is None
+                or self.adapted_record is not None
+                or self.error_code is not None
+            ):
+                raise ValueError("Bypass requires the unchanged successful decode")
+        elif self.status is AdaptStatus.ADAPTED:
+            if (
+                self.adapted_record is None
+                or self.decoded is not None
                 or self.error_code is not None
             ):
                 raise ValueError("Successful adaptation requires a complete record")
-        elif self.adapted_record is not None or self.error_code is None:
-            raise ValueError("Failed adaptation requires an error code and no record")
+        elif (
+            self.adapted_record is not None
+            or self.decoded is not None
+            or self.error_code is None
+        ):
+            raise ValueError("Failed adaptation requires only an error code")

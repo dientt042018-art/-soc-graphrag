@@ -25,8 +25,9 @@ def test_fixture_attribution_allows_classification(
     no_evidence = builder_fixture.build(parsed, context())
     assert (
         engine.classify(no_evidence.mapping_input.model_dump(exclude_unset=True)).status
-        == "SOURCE_UNVERIFIED"
+        == "CLASSIFIED"
     )
+    assert no_evidence.source_evidence.attribution_refs == ()
     trusted = builder_fixture.build(
         parsed, context(producer=producer_evidence(parsed.parsed_record))
     )
@@ -35,10 +36,12 @@ def test_fixture_attribution_allows_classification(
     assert result.selected_mapping_ref.class_uid == class_uid
 
 
-def test_sample_archive_pipeline_leaves_records_unverified(tmp_path, russell_sample):
+def test_sample_archive_pipeline_classifies_recognized_producers(
+    tmp_path, russell_sample
+):
     path = russell_sample
     fixtures, digest = VERIFY["ARCHIVE_VERIFIER"]["read_sample"](path)
-    assert digest == "8d8f4a6d22185f09a3ea24bd019bb99256707370eeb53278fb6f29c81c0c964a"
+    assert digest == "2830ab19389ea8c4bc483f91aaafb1c974c6271376ef819e743a7713ec5b10cd"
     summary = VERIFY["verify_records"](
         fixtures, tmp_path / "sample.sqlite3", "fixture-pack"
     )
@@ -46,18 +49,16 @@ def test_sample_archive_pipeline_leaves_records_unverified(tmp_path, russell_sam
     for source, count, built in (
         ("suricata-01", 100, 100),
         ("linux-auth-01", 29, 29),
-        ("ansible-01", 6, 0),
+        ("ansible-01", 6, 6),
     ):
         row = summary["sources"][source]
         assert row["ARCHIVED"] == row["DECODED"] == row["ADAPTED"] == count
         assert row["PARSED"] == row["BUILT"] == built
-        assert row["classification"] == ({"SOURCE_UNVERIFIED": built} if built else {})
-    assert summary["sources"]["ansible-01"]["errors"] == {
-        "UPSTREAM_FAILED/INVALID_RECORD_STRUCTURE": 6
-    }
+        assert row["classification"] == ({"CLASSIFIED": built} if built else {})
+    assert summary["sources"]["ansible-01"]["errors"] == {}
     assert (
-        summary["sources"]["linux-auth-01"]["issues"]["TRUSTED_SYSLOG_TIME_MISSING"]
-        == 29
+        "TRUSTED_SYSLOG_TIME_MISSING"
+        not in summary["sources"]["linux-auth-01"]["issues"]
     )
 
 
@@ -81,6 +82,6 @@ def test_read_only_archive_facts_build_without_evidence(tmp_path, russell_archiv
         "PARSED": 2,
         "BUILT": 2,
         "errors": {},
-        "classification": {"SOURCE_UNVERIFIED": 2},
+        "classification": {"CLASSIFIED": 2},
         "issues": {"PRODUCER_EVIDENCE_MISSING": 2},
     }

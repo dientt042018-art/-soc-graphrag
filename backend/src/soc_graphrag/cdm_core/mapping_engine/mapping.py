@@ -366,20 +366,8 @@ class _Execution:
         self.entries: list[UnmappedEntry] = []
         self.required: list[RequiredTarget] = []
         self.stage: _Staging | None = None
-        producer, event_type = (
-            classification.producer_type,
-            classification.original_event_type,
-        )
         self.tracker.note("context#/producer_type", "classify")
         self.tracker.note("context#/original_event_type", "classify")
-        if producer is not None and event_type is not None:
-            for candidate in runtime.index.candidates(producer, event_type):
-                if (
-                    candidate.reference.mapping_id
-                    in classification.candidate_mapping_ids
-                ):
-                    for condition in candidate.conditions:
-                        self.tracker.note(condition.reference.text, "classify")
 
     def contract_error(self, code: str, reason: str):
         self.issues.append(MappingIssue(code, "mapping", reason, "error"))

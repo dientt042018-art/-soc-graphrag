@@ -75,7 +75,11 @@ class EvidencePolicyUnitTests(unittest.TestCase):
         self.assertEqual(len(P0_POLICIES), 3)
         self.assertTrue(
             all(
-                not policy.allowed_warning_codes and policy.version == "1.0.0"
+                not policy.allowed_warning_codes
+                and policy.version == {
+                    "suricata.flow": "1.1.0", "ansible.host_facts": "1.1.1",
+                    "linux_auth.ssh_login_accepted": "1.2.0",
+                }[policy.mapping_id]
                 for policy in P0_POLICIES.values()
             )
         )
@@ -188,7 +192,7 @@ class CommonEvidenceTests(DecisionCase):
         self.assertEqual(result.event_build_status, "BUILT")
         self.assertEqual(result.mapping_status, "MAPPED")
         self.assertEqual(result.classification_status, "CLASSIFIED")
-        self.assertEqual(result.evidence_quality.policy_version, "1.0.0")
+        self.assertEqual(result.evidence_quality.policy_version, "1.1.0")
         self.assertEqual(
             {c.dimension for c in result.evidence_quality.criteria},
             set(P0_POLICIES["suricata.flow"].required_dimensions),
@@ -543,7 +547,7 @@ class SourcePolicyTests(DecisionCase):
         direct = self.build_input(facts())
         fallback = self.build_input(facts(fact_time=False))
         for unit, expected in (
-            (direct, "record#/ansible_date_time/iso8601"),
+            (direct, "record#/date_time/iso8601"),
             (fallback, "context#/trusted_time_context/snapshot_time_iso8601"),
         ):
             with self.subTest(expected=expected):
@@ -562,7 +566,7 @@ class SourcePolicyTests(DecisionCase):
 
     def test_ansible_non_linux_optional_network_identity_and_missing_hostname(self):
         payload = facts(fact_time=False, system="Darwin")
-        payload["parsed_record"]["data"].pop("ansible_default_ipv4")
+        payload["parsed_record"]["data"].pop("default_ipv4")
         unit = self.build_input(payload)
         r = self.decide(unit, Decision.READY, Quality.SATISFIED)
         self.assertNotIn("os", r.final_candidate_event["device"])

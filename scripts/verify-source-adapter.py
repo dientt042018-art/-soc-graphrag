@@ -2,11 +2,11 @@
 
 import argparse
 import base64
-import binascii
 import hashlib
 import json
 import tempfile
 from collections import Counter
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 from uuid import UUID
@@ -22,20 +22,14 @@ from soc_graphrag.modules.acquisition.contracts import (
 )
 from soc_graphrag.modules.normalization.decoder.models import DecodeStatus
 from soc_graphrag.modules.normalization.decoder.service import PayloadDecoder
+from soc_graphrag.modules.normalization.mapping_input.attribution import (
+    ApprovedSourceConfiguration,
+)
 from soc_graphrag.modules.normalization.source_adapter import (
-    AdaptErrorCode,
-    AdaptStage,
     AdaptStatus,
     SourceAdapterService,
 )
-from soc_graphrag.modules.normalization.source_adapter.models import (
-    ProfileSelectionStatus,
-)
-from soc_graphrag.modules.normalization.source_adapter.profile_loader import (
-    load_profile,
-)
 from soc_graphrag.modules.normalization.source_adapter.registry import ProfileRegistry
-from soc_graphrag.modules.normalization.source_adapter.selector import ProfileSelector
 from soc_graphrag.modules.raw_ingestion.models import (
     KafkaStreamIdentity,
     PersistenceStatus,
@@ -43,6 +37,7 @@ from soc_graphrag.modules.raw_ingestion.models import (
 from soc_graphrag.modules.raw_ingestion.repository import RawRepository
 from soc_graphrag.modules.source_registry.models import SourceMetadata
 from soc_graphrag.modules.source_registry.provisioning import (
+    apply_producer_approval,
     load_config,
     provision_sources,
 )
@@ -69,6 +64,7 @@ class FixtureRecord:
     content_type: str
     log_type_hint: str | None
     raw: bytes = field(repr=False)
+    time_context: dict | None = None
 
 
 def check(condition: bool, detail: str) -> None:
@@ -101,6 +97,7 @@ def read_sample(path: Path) -> tuple[list[FixtureRecord], str]:
                 item["content_type"],
                 item["log_type_hint"],
                 raw,
+                item.get("time_context"),
             )
         )
     check(
@@ -112,20 +109,29 @@ def read_sample(path: Path) -> tuple[list[FixtureRecord], str]:
 
 
 def open_temporary_archive(
-    path: Path, extra_hints: dict[str, str] | None = None
+    path: Path,
+    extra_hints: dict[str, str] | None = None,
+    *,
+    approvals: Iterable[ApprovedSourceConfiguration] = (),
 ) -> tuple[RawRepository, dict[str, AuthorizedSourceContext]]:
     check(not path.exists(), "Verifier requires a new temporary database")
     config = load_config(ROOT / "resources/source_registry/development.json")
     database = SQLiteDatabase(path)
     with database.connect(immediate=True) as connection:
         check(
-            apply_migrations(connection) == (1, 2), "Expected migrations 0001 and 0002"
+            apply_migrations(connection) == (1, 2, 3, 4, 5, 6, 7, 8, 9),
+            "Expected migrations 0001Ã¢â‚¬â€œ0008",
         )
         repository = SourceRepository(connection)
         check(
             provision_sources(repository, config).created == 8,
             "Development fixture provisioning failed",
         )
+        for approval in approvals:
+            check(
+                apply_producer_approval(repository, approval),
+                "Fixture approval was not applied",
+            )
         for external_id, producer_hint in (extra_hints or {}).items():
             environment_id = config.environment.environment_id
             source = repository.create_source(
@@ -158,9 +164,11 @@ def archive(
     repository: RawRepository,
     fixtures: list[FixtureRecord],
     contexts: dict[str, AuthorizedSourceContext],
+    *,
+    start_offset: int = 0,
 ) -> list[UUID]:
     ids = []
-    for offset, fixture in enumerate(fixtures):
+    for offset, fixture in enumerate(fixtures, start_offset):
         context = contexts[fixture.source]
         message = validate_external_message(
             {
@@ -171,6 +179,7 @@ def archive(
                 "content_type": fixture.content_type,
                 "payload_encoding": "base64",
                 "payload": base64.b64encode(fixture.raw).decode("ascii"),
+                "time_context": fixture.time_context,
             }
         )
         envelope = build_envelope(message, context, received_at=context.authorized_at)
@@ -214,6 +223,10 @@ def check_record(raw, state, receipts, raw_id, fixture, context, offset):
     )
     check(
         raw.raw_payload == fixture.raw
+        and (
+            raw.time_context.model_dump(exclude_none=True) if raw.time_context else None
+        )
+        == fixture.time_context
         and raw.payload_size_bytes == len(fixture.raw)
         and raw.payload_sha256 == hashlib.sha256(fixture.raw).hexdigest(),
         f"Fixture {offset} raw bytes or digest mismatch",
@@ -248,292 +261,51 @@ def check_record(raw, state, receipts, raw_id, fixture, context, offset):
     )
 
 
-@dataclass(slots=True)
-class SourceCounts:
-    archived: int = 0
-    decoded: int = 0
-    selected: int = 0
-    adapted: int = 0
-    decode_errors: Counter[str] = field(default_factory=Counter)
-    selection_errors: Counter[str] = field(default_factory=Counter)
-    adaptation_errors: Counter[str] = field(default_factory=Counter)
-
-    def summary(self) -> dict:
-        return {
-            "archived": self.archived,
-            "DECODED": self.decoded,
-            "SELECTED": self.selected,
-            "ADAPTED": self.adapted,
-            "decode_errors": dict(self.decode_errors),
-            "selection_errors": dict(self.selection_errors),
-            "adaptation_errors": dict(self.adaptation_errors),
-        }
-
-
 def verify_sample(path: Path, temporary: Path) -> dict:
     fixtures, digest = read_sample(path)
-    registry = ProfileRegistry.from_directory(PROFILE_DIRECTORY)
-    selector = ProfileSelector(registry)
-    service = SourceAdapterService(registry)
-    decoder = PayloadDecoder()
-    repository, contexts = open_temporary_archive(temporary / "source-sample.sqlite3")
+    return {"sample_sha256": digest, **verify_records(fixtures, temporary)}
+
+
+def verify_records(fixtures: list[FixtureRecord], temporary: Path) -> dict:
+    repository, contexts = open_temporary_archive(temporary / "sample.sqlite3")
     ids = archive(repository, fixtures, contexts)
     before = read_snapshot(repository, ids)
-    counts = {source: SourceCounts() for source in PROFILES}
-
-    for offset, (fixture, raw_id, snapshot) in enumerate(
+    adapter = SourceAdapterService(ProfileRegistry.from_directory(PROFILE_DIRECTORY))
+    decoder = PayloadDecoder()
+    counts = {source: Counter() for source in PROFILES}
+    for index, (fixture, raw_id, snapshot) in enumerate(
         zip(fixtures, ids, before, strict=True)
     ):
         raw, state, receipts = snapshot
         check_record(
-            raw, state, receipts, raw_id, fixture, contexts[fixture.source], offset
+            raw, state, receipts, raw_id, fixture, contexts[fixture.source], index
         )
-        count = counts[fixture.source]
-        count.archived += 1
         decoded = decoder.decode(raw)
-        selection = selector.select(decoded)
-        outcome = service.adapt(decoded)
-        check(decoded.raw_record is raw, f"Fixture {offset} lost Decoder provenance")
-        if decoded.status is DecodeStatus.DECODED:
-            count.decoded += 1
-        else:
-            count.decode_errors[decoded.error_code.value] += 1
-        if selection.status is ProfileSelectionStatus.SELECTED:
-            count.selected += 1
-        else:
-            count.selection_errors[selection.reason_code.value] += 1
-        if outcome.status is AdaptStatus.REJECTED:
-            check(
-                outcome.adapted_record is None,
-                f"Fixture {offset} returned a partial record",
-            )
-            if outcome.stage is AdaptStage.ADAPTATION:
-                count.adaptation_errors[outcome.error_code.value] += 1
-            else:
-                check(
-                    outcome.error_code is selection.reason_code,
-                    f"Fixture {offset} lost selection error",
-                )
-            continue
-
-        count.adapted += 1
-        adapted = outcome.adapted_record
-        profile_id = PROFILES[fixture.source][0]
-        expected = registry.get(profile_id)
+        outcome = adapter.adapt(decoded)
+        check(decoded.status is DecodeStatus.DECODED, "Expected decoded payload")
         check(
-            adapted.decoded is decoded
-            and adapted.raw_record is raw
-            and adapted.raw_record_id == raw_id,
-            f"Fixture {offset} lost adapter provenance",
+            outcome.status is AdaptStatus.BYPASSED and outcome.decoded is decoded,
+            "Direct sources must preserve the decoded object",
         )
-        check(
-            adapted.profile_reference is expected.reference
-            and adapted.profile_reference is selection.profile_reference
-            and adapted.selection_evidence == selection.evidence
-            and adapted.profile_reference.version == "1.1.0"
-            and adapted.payload_pointer == ""
-            and adapted.payload_kind is decoded.payload.kind
-            and adapted.producer_candidate == expected.profile.producer_candidate
-            and adapted.parser_route == expected.profile.parser
-            and adapted.payload == decoded.payload.value,
-            f"Fixture {offset} selected an unexpected projection or profile",
-        )
-    check(
-        read_snapshot(repository, ids) == before,
-        "Normalization changed raw records, receipts, or processing state",
-    )
+        counts[fixture.source].update({"archived": 1, "DECODED": 1, "BYPASSED": 1})
+    check(read_snapshot(repository, ids) == before, "Adaptation changed the archive")
     return {
-        "sample_sha256": digest,
-        "sources": {
-            source: count.summary() for source, count in sorted(counts.items())
-        },
         "unchanged_pending": len(ids),
-    }
-
-
-def verify_extensibility(temporary: Path) -> dict[str, str]:
-    source_id = "fixture-wrapper"
-    other_id = "fixture-unmatched"
-    repository, contexts = open_temporary_archive(
-        temporary / "source-extension.sqlite3",
-        {source_id: "fixture-json", other_id: "fixture-unmatched"},
-    )
-    primary = {
-        "schema_version": 1,
-        "profile_id": "fixture.wrapper",
-        "version": "1.0.0",
-        "selector": {
-            "producer_hint": "fixture-json",
-            "source_type_hint": "fixture-container",
-            "payload_kind": "JSON_OBJECT",
-        },
-        "detection": {"equals": {"/format": "fixture-v1"}},
-        "adaptation": {
-            "payload_pointer": "/wrapper/payload",
-            "output_kind": "JSON_OBJECT",
-        },
-        "producer_candidate": "fixture-json",
-        "parser": {"family": "structured"},
-    }
-    fixture_dir = temporary / "extension-profiles"
-    fixture_dir.mkdir()
-    path = fixture_dir / "wrapper.json"
-    profile_wire = json.dumps(primary).encode("utf-8")
-    path.write_bytes(profile_wire)
-    loaded = load_profile(path)
-    production = ProfileRegistry.from_directory(PROFILE_DIRECTORY)
-    registry = ProfileRegistry((*production.profiles, loaded))
-    service = SourceAdapterService(registry)
-    path.write_text(
-        json.dumps({**primary, "profile_id": "fixture.ambiguous"}), encoding="utf-8"
-    )
-    ambiguous = SourceAdapterService(
-        ProfileRegistry((*registry.profiles, load_profile(path)))
-    )
-
-    document = {
-        "format": "fixture-v1",
-        "wrapper": {"payload": {"array": [1, 2]}, "metadata": "keep"},
-    }
-    valid = json.dumps(document).encode("utf-8")
-    fixtures = [
-        FixtureRecord(source_id, "application/json", None, valid),
-        FixtureRecord(other_id, "application/json", None, valid),
-        FixtureRecord(source_id, "text/plain", None, b"fixture text\r\n"),
-        FixtureRecord(source_id, "application/json", None, b'{"format":"different"}'),
-        FixtureRecord(
-            source_id, "application/json", None, b'{"format":"fixture-v1","wrapper":{}}'
-        ),
-    ]
-    ids = archive(repository, fixtures, contexts)
-    before = read_snapshot(repository, ids)
-    decoder = PayloadDecoder()
-    decoded = []
-    for offset, (fixture, raw_id, snapshot) in enumerate(
-        zip(fixtures, ids, before, strict=True)
-    ):
-        raw, state, receipts = snapshot
-        check_record(
-            raw, state, receipts, raw_id, fixture, contexts[fixture.source], offset
-        )
-        result = decoder.decode(raw)
-        check(
-            result.status is DecodeStatus.DECODED,
-            f"Extension fixture {offset} failed to decode",
-        )
-        decoded.append(result)
-
-    checks = (
-        (
-            "before_profile",
-            SourceAdapterService(production).adapt(decoded[0]),
-            AdaptStage.SELECTION,
-            ProfileSelectionStatus.PROFILE_NOT_FOUND,
-        ),
-        (
-            "unexpected_source_hint",
-            service.adapt(decoded[1]),
-            AdaptStage.SELECTION,
-            ProfileSelectionStatus.PROFILE_NOT_FOUND,
-        ),
-        (
-            "wrong_payload_kind",
-            service.adapt(decoded[2]),
-            AdaptStage.SELECTION,
-            ProfileSelectionStatus.PAYLOAD_KIND_MISMATCH,
-        ),
-        (
-            "detection_mismatch",
-            service.adapt(decoded[3]),
-            AdaptStage.SELECTION,
-            ProfileSelectionStatus.STRUCTURE_MISMATCH,
-        ),
-        (
-            "profile_ambiguity",
-            ambiguous.adapt(decoded[0]),
-            AdaptStage.SELECTION,
-            ProfileSelectionStatus.PROFILE_AMBIGUOUS,
-        ),
-        (
-            "missing_payload_pointer",
-            service.adapt(decoded[4]),
-            AdaptStage.ADAPTATION,
-            AdaptErrorCode.PAYLOAD_PATH_NOT_FOUND,
-        ),
-    )
-    summaries = {}
-    for name, outcome, stage, code in checks:
-        check(
-            outcome.status is AdaptStatus.REJECTED
-            and outcome.stage is stage
-            and outcome.error_code is code
-            and outcome.adapted_record is None,
-            f"Extension case {name} returned an unexpected result",
-        )
-        summaries[name] = f"{stage.value}/{code.value}"
-
-    success = service.adapt(decoded[0])
-    adapted = success.adapted_record
-    check(
-        success.status is AdaptStatus.ADAPTED
-        and adapted.raw_record is before[0][0]
-        and adapted.decoded is decoded[0]
-        and adapted.profile_reference is loaded.reference
-        and adapted.profile_reference.sha256 == hashlib.sha256(profile_wire).hexdigest()
-        and adapted.payload_pointer == "/wrapper/payload"
-        and adapted.payload == {"array": [1, 2]},
-        "Extension did not select the nested payload from the registry snapshot",
-    )
-    adapted.payload["array"].append(3)
-    check(
-        decoded[0].payload.value == document,
-        "Editing the adapted object changed the decoded wrapper",
-    )
-    check(
-        read_snapshot(repository, ids) == before,
-        "Extension changed raw records, receipts, or processing state",
-    )
-    return {
-        **summaries,
-        "new_profile": success.status.value,
-        "wrapper_and_raw": "UNCHANGED",
-        "processing": "5 PENDING unchanged",
+        "sources": {source: dict(count) for source, count in counts.items()},
     }
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--sample",
-        type=Path,
-        required=True,
-        help="Read-only 135-record JSONL sample",
-    )
+    parser.add_argument("--sample", required=True, type=Path)
     args = parser.parse_args()
     try:
         with tempfile.TemporaryDirectory(prefix="soc-source-adapter-") as directory:
-            temporary = Path(directory)
-            sample = verify_sample(args.sample, temporary)
-            extension = verify_extensibility(temporary)
-        print(
-            json.dumps(
-                {"sample": sample, "extension": extension}, indent=2, sort_keys=True
-            )
-        )
-        return int(
-            any(
-                counts["ADAPTED"] != counts["archived"]
-                for counts in sample["sources"].values()
-            )
-        )
-    except (
-        OSError,
-        AssertionError,
-        json.JSONDecodeError,
-        UnicodeDecodeError,
-        binascii.Error,
-    ) as error:
+            report = verify_sample(args.sample, Path(directory))
+        print(json.dumps({"sample": report}, indent=2))
+    except (OSError, AssertionError, ValueError) as error:
         parser.exit(1, f"Verification failed ({type(error).__name__})\n")
+    return 0
 
 
 if __name__ == "__main__":

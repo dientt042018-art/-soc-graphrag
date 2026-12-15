@@ -66,6 +66,8 @@ class ProducerAttestation(_TrustedInput):
 
 
 class TemporalAttestation(_TrustedInput):
+    """Explicit internal evidence for IANA/fold or collection snapshot callers."""
+
     scope: EvidenceScope
     origin: Literal["adapter", "parser", "manifest", "collection_system"]
     references: EvidenceRefs = Field(repr=False)
@@ -97,19 +99,10 @@ class BuildStatus(StrEnum):
 
 
 @dataclass(frozen=True, slots=True)
-class AliasTrace:
-    source_pointer: str
-    destination_pointer: str
-    alias_reference: ParserConfigReference
-    raw_reference: dict[str, str] = field(repr=False)
-    action: Literal["copied", "matched"] = "copied"
-
-
-@dataclass(frozen=True, slots=True)
 class PreparationTrace:
     source_type_policy: str
     source_type_policy_version: str
-    profile_reference: ProfileReference
+    adaptation_reference: ProfileReference | None
     parser_reference: ParserReference
     parser_config_reference: ParserConfigReference
     parsing_evidence: ParsingEvidence = field(repr=False)
@@ -118,8 +111,6 @@ class PreparationTrace:
     source_received_at: datetime = field(repr=False)
     input_sha256: str = field(repr=False)
     producer_attestation: ProducerAttestation | None = field(default=None, repr=False)
-    aliases: tuple[AliasTrace, ...] = ()
-    alias_reference: ParserConfigReference | None = None
 
 
 @dataclass(frozen=True, slots=True)

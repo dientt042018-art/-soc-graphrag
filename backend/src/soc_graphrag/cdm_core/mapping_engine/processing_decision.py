@@ -15,7 +15,7 @@ from .reporting import MappingStatus
 from .toolkit_adapter import ToolkitProcessingResult
 from .toolkit_reports import SchemaValidationStatus
 
-DECISION_POLICY_VERSION = "1.0.0"
+DECISION_POLICY_VERSION = "1.2.0"
 
 
 class ProcessingStatus(StrEnum):
@@ -203,9 +203,7 @@ class ProcessingDecisionEngine:
 
         if validation.status is SchemaValidationStatus.INVALID:
             blockers.append(
-                DecisionIssue(
-                    "SCHEMA_INVALID", "Toolkit reported OCSF validation errors."
-                )
+                DecisionIssue("SCHEMA_INVALID", "Toolkit reported OCSF validation errors.")
             )
         elif validation.status is SchemaValidationStatus.NOT_RUN:
             blockers.append(

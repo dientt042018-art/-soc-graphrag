@@ -1,9 +1,8 @@
-from ..decoder.models import DecodeResult
+from ..decoder.models import DecodeResult, DecodeStatus
 from .base import Adapter
 from .generic_adapter import GenericAdapter
-from .models import AdaptResult, AdaptStage, AdaptStatus, ProfileSelectionStatus
+from .models import AdaptErrorCode, AdaptResult, AdaptStatus
 from .registry import ProfileRegistry
-from .selector import ProfileSelector
 
 
 class SourceAdapterService:
@@ -11,29 +10,37 @@ class SourceAdapterService:
         self, registry: ProfileRegistry, *, adapter: Adapter | None = None
     ) -> None:
         self._registry = registry
-        self._selector = ProfileSelector(registry)
         self._adapter = adapter if adapter is not None else GenericAdapter()
 
     def adapt(self, decoded: DecodeResult) -> AdaptResult:
-        selection = self._selector.select(decoded)
-        if selection.status is not ProfileSelectionStatus.SELECTED:
+        if decoded.status is not DecodeStatus.DECODED:
             return AdaptResult(
-                AdaptStatus.REJECTED,
-                AdaptStage.SELECTION,
-                error_code=selection.reason_code,
+                AdaptStatus.REJECTED, error_code=AdaptErrorCode.UPSTREAM_DECODE_FAILED
             )
-
-        reference = selection.profile_reference
-        evidence = selection.evidence
-        if reference is None or evidence is None:
-            raise RuntimeError(
-                "Successful profile selection must include reference and evidence"
+        payload = decoded.payload
+        assert payload is not None
+        raw = decoded.raw_record
+        matches = []
+        for loaded in self._registry.profiles:
+            selector = loaded.profile.selector
+            if (
+                selector.producer_hint == raw.source.producer_hint
+                and selector.payload_kind is payload.kind
+                and (
+                    selector.log_type_hint is None
+                    or selector.log_type_hint == raw.log_type_hint
+                )
+                and (
+                    selector.source_type_hint is None
+                    or selector.source_type_hint == raw.source.source_type_hint
+                )
+            ):
+                matches.append(loaded)
+        if not matches:
+            return AdaptResult(AdaptStatus.BYPASSED, decoded=decoded)
+        if len(matches) > 1:
+            return AdaptResult(
+                AdaptStatus.CONFIGURATION_ERROR,
+                error_code=AdaptErrorCode.PROFILE_AMBIGUOUS,
             )
-
-        selected = self._registry.get(reference.profile_id)
-        if selected is None or selected.reference != reference:
-            raise RuntimeError(
-                "Selected profile reference does not match the registry snapshot"
-            )
-
-        return self._adapter.adapt(decoded, selected, evidence)
+        return self._adapter.adapt(decoded, matches[0])

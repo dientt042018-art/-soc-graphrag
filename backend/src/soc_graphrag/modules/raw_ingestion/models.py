@@ -12,6 +12,7 @@ from soc_graphrag.modules.acquisition.contracts import (
     LogTypeHint,
     MessageId,
     PayloadDigest,
+    TimeContext,
     UtcTimestamp,
     Version,
 )
@@ -88,6 +89,7 @@ class ReceiptMetadata(SourceSnapshot):
     payload_encoding: Literal["base64"]
     payload_size_bytes: int = Field(gt=0, le=MAX_RAW_PAYLOAD_BYTES)
     payload_sha256: PayloadDigest
+    time_context: TimeContext | None = None
 
 
 class RawRecord(_Model):
@@ -100,6 +102,7 @@ class RawRecord(_Model):
     raw_payload: bytes = Field(strict=True, repr=False)
     payload_size_bytes: int = Field(gt=0, le=MAX_RAW_PAYLOAD_BYTES)
     payload_sha256: PayloadDigest
+    time_context: TimeContext | None = None
     source: SourceSnapshot
     archived_at: UtcTimestamp
 
@@ -128,9 +131,18 @@ class QuarantinedRecord(_Model):
 
 class ProcessingState(_Model):
     raw_record_id: UUID4
-    status: Literal["PENDING"]
+    status: Literal["PENDING", "PROCESSING", "COMPLETED", "RETRY_WAIT", "FAILED"]
     created_at: UtcTimestamp
     updated_at: UtcTimestamp
+    processing_run_id: str | None = None
+    processing_unit_id: str | None = None
+    snapshot_sha256: PayloadDigest | None = None
+    attempt_count: int = Field(default=0, ge=0)
+    next_retry_at: UtcTimestamp | None = None
+    stage: str | None = None
+    diagnostics: tuple[str, ...] = ()
+    quality_decision: Literal["NOT_EVALUATED", "READY", "HOLD", "RETRY"] = "NOT_EVALUATED"
+    normalized_event_id: UUID | None = None
 
 
 @dataclass(frozen=True, slots=True)

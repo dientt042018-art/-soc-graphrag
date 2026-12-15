@@ -17,6 +17,6 @@ class CustomBuildHook(BuildHookInterface):
             if self.target_name == "sdist"
             else package_resources
         )
-        for name in ("ocsf", "mapping_configs"):
+        for name in ("ocsf", "mapping_configs", "source_profiles", "parser_configs"):
             resource = root.parent / "resources" / name
             build_data["force_include"][str(resource)] = f"{destination}/{name}"

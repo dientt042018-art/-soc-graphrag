@@ -7,22 +7,31 @@ from soc_graphrag.infrastructure.sqlite import SQLiteDatabase
 from soc_graphrag.infrastructure.sqlite_backup import backup_database
 from soc_graphrag.modules.source_registry.errors import Conflict, SourcePersistenceError
 from soc_graphrag.modules.source_registry.provisioning import (
+    apply_producer_approval,
     load_config,
+    load_producer_approval,
     provision_sources,
 )
 from soc_graphrag.modules.source_registry.repository import SourceRepository
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Provision the development Source Registry explicitly")
-    parser.add_argument("--config", type=Path, default=PROJECT_ROOT / "resources/source_registry/development.json")
+    parser = argparse.ArgumentParser(description="Provision sources or apply an explicit producer approval")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--config", type=Path)
+    mode.add_argument("--producer-approval", type=Path, help="Operator-approved producer policy JSON")
     parser.add_argument("--expect-database", type=Path, required=True)
     parser.add_argument("--backup", type=Path, help="New SQLite backup file, required when applying")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 
     try:
-        config = load_config(args.config)
+        approval = load_producer_approval(args.producer_approval) if args.producer_approval else None
+        config = (
+            load_config(args.config or PROJECT_ROOT / "resources/source_registry/development.json")
+            if approval is None
+            else None
+        )
     except (OSError, ValueError):
         parser.error("Invalid or unreadable provisioning configuration")
     path = Settings().sqlite_database
@@ -35,6 +44,18 @@ def main() -> int:
 
     database = SQLiteDatabase(path)
     try:
+        if approval is not None:
+            manager = database.read_only() if args.dry_run else database.connect(immediate=True)
+            with manager as connection:
+                repository = SourceRepository(connection)
+                changed = apply_producer_approval(repository, approval, dry_run=True)
+                if changed and not args.dry_run:
+                    backup_database(path, args.backup.resolve())
+                    apply_producer_approval(repository, approval)
+            label = "would_update" if args.dry_run else "updated"
+            print(f"SQLite: {path}\n{label}={int(changed)} policy={approval.policy_id} revision={approval.revision}")
+            return 0
+
         if args.dry_run:
             with database.read_only() as connection:
                 result = provision_sources(SourceRepository(connection), config, dry_run=True)

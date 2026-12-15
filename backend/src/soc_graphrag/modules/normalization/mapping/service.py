@@ -65,28 +65,8 @@ def _evidence_issue(
     ):
         return "SOURCE_EVIDENCE_MISMATCH"
 
-    proof = trace.producer_attestation
-    if proof is None:
-        if context.producer_type is not None or evidence.attribution_refs:
-            return "PRODUCER_EVIDENCE_REQUIRED"
-    elif (
-        context.producer_type != proof.producer_type
-        or context.original_event_type != proof.original_event_type
-        or evidence.attribution_refs != proof.references
-        or proof.parser_config_reference != trace.parser_config_reference
-        or proof.semantic_rule != trace.parsing_evidence.original_event_type_rule
-        or proof.semantic_rule not in trace.parsing_evidence.matched_rules
-        or not trace.parsing_evidence.field_refs
-        or ref.get("raw_record_id") != str(proof.scope.raw_record_id)
-        or ref.get("sha256") != proof.scope.payload_sha256
-        or context.environment_id != str(proof.scope.environment_id)
-        or context.source_id != str(proof.scope.source_id)
-        or proof.scope.binding_id != trace.source_binding_id
-        or not proof.scope.valid_from
-        <= trace.source_received_at
-        < proof.scope.valid_until
-    ):
-        return "PRODUCER_EVIDENCE_MISMATCH"
+    if not context.producer_type or not context.original_event_type:
+        return "SOURCE_METADATA_MISSING"
 
     time = evidence.time
     if (time.context if time else None) != context.trusted_time_context or (

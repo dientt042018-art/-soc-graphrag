@@ -1,5 +1,6 @@
 /CDM5/
 /tools/ocsf-toolkit/bin/
+*.normalization.lock
 
 .env
 .env.*

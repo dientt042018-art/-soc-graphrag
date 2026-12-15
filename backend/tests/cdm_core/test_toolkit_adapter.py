@@ -433,7 +433,9 @@ class ToolkitAdapterTests(EventBuilderCase):
         self.assertEqual(v.operational_errors[0].code, "TOOLKIT_VERSION_MISMATCH")
 
     def test_blocked_or_already_validated_input_does_not_launch_toolkit(self):
-        rejected = self.build(ssh(trusted_time=False))
+        payload = ssh(trusted_time=False)
+        del payload["parsed_record"]["data"]["user"]
+        rejected = self.build(payload)
         already_processed = self.build(flow())
         object.__setattr__(already_processed, "schema_validation_status", "VALID")
         (first, second), fake = self.run_fake(

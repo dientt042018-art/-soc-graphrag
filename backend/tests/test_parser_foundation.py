@@ -15,6 +15,7 @@ from soc_graphrag.modules.normalization.parsers.models import (
     ParseResult,
     ParserFailure,
     ParserOutput,
+    ParserRoute,
     ParseStatus,
     ParsingEvidence,
     RecordKind,
@@ -56,14 +57,29 @@ def register(registry, family, handler, kind=PayloadKind.JSON_OBJECT):
     )
 
 
-def adapted_result(tmp_path, *, family="structured", config_id=None):
+def fixture_route(
+    family="structured",
+    config_id=None,
+    kind=PayloadKind.JSON_OBJECT,
+    log_type="fixture-observed",
+):
+    return ParserRoute(
+        "fixture-producer", log_type, kind, family, config_id, "fixture-type"
+    )
+
+
+def fixture_raw(payload, content_type="application/json"):
+    return raw_record(payload, content_type).model_copy(
+        update={"log_type_hint": "fixture-observed"}
+    )
+
+
+def adapted_result(tmp_path):
     write_profile(
         tmp_path,
-        detection={},
         adaptation={"payload_pointer": "/wrapper", "output_kind": "JSON_OBJECT"},
-        parser={"family": family, "parser_config_id": config_id},
     )
-    raw = raw_record(
+    raw = fixture_raw(
         b'\xef\xbb\xbf{"wrapper":{"nested":{"items":[1]}},"outside":"fixture"}'
     )
     return SourceAdapterService(ProfileRegistry.from_directory(tmp_path)).adapt(
@@ -97,7 +113,7 @@ def test_dispatches_only_requested_family_and_keeps_provenance(tmp_path):
     register(registry, "text", unused)
     register(registry, "structured", parser)
 
-    result = ParserService(registry).parse(adapted)
+    result = ParserService(registry, routes=(fixture_route(),)).parse(adapted)
     assert result.status is ParseStatus.PARSED and result.error_code is None
     parsed = result.parsed_record
     assert parser.inputs == [original.payload]
@@ -106,7 +122,7 @@ def test_dispatches_only_requested_family_and_keeps_provenance(tmp_path):
     assert parsed.raw_record is original.raw_record
     assert parsed.raw_record.source is original.raw_record.source
     assert parsed.raw_record_id == original.raw_record_id
-    assert parsed.profile_reference is original.profile_reference
+    assert parsed.adaptation_reference is original.profile_reference
     assert parsed.parser_reference is registry.get("structured").reference
     assert (
         parsed.parser_reference.implementation_id,
@@ -121,7 +137,7 @@ def test_dispatches_only_requested_family_and_keeps_provenance(tmp_path):
     assert parsed.original_event_type == "fixture-observed"
     assert parsed.evidence == evidence
     assert parsed.issues == (DecodeWarning.UTF8_BOM_REMOVED, issue)
-    assert parsed.producer_candidate == original.producer_candidate == "fixture-log"
+    assert parsed.raw_record.source.producer_hint == "fixture-producer"
     assert not hasattr(parsed, "producer_type")
     assert not hasattr(parsed, "processing_unit_id")
     assert not hasattr(parsed, "quality_status")
@@ -143,7 +159,7 @@ def test_upstream_failure_does_not_lookup_registry_or_dispatch(tmp_path, monkeyp
 
     monkeypatch.setattr(registry, "get", unexpected_lookup)
     assert_failure(
-        ParserService(registry).parse(adapted),
+        ParserService(registry, routes=(fixture_route(),)).parse(adapted),
         ParseStatus.REJECTED,
         ParseErrorCode.UPSTREAM_ADAPTATION_FAILED,
     )
@@ -176,14 +192,20 @@ def test_upstream_failure_does_not_lookup_registry_or_dispatch(tmp_path, monkeyp
 def test_rejects_unavailable_route_before_dispatch(
     tmp_path, family, config_id, status, error_code
 ):
-    adapted = adapted_result(tmp_path, family=family, config_id=config_id)
+    adapted = adapted_result(tmp_path)
     registry = ParserRegistry()
     text = FixtureParser()
     structured = FixtureParser()
     register(registry, "fixture-text", text, PayloadKind.TEXT)
     register(registry, "fixture-json", structured)
 
-    assert_failure(ParserService(registry).parse(adapted), status, error_code)
+    assert_failure(
+        ParserService(registry, routes=(fixture_route(family, config_id),)).parse(
+            adapted
+        ),
+        status,
+        error_code,
+    )
     assert text.inputs == []
     assert structured.inputs == []
 
@@ -226,10 +248,9 @@ def test_registration_requires_payload_kind_enums(kinds):
 
 def test_registering_new_family_dispatches_without_service_change(tmp_path):
     family = "fixture.custom-v2"
-    adapted = adapted_result(tmp_path, family=family)
-    assert load_profile(tmp_path / "fixture.json").profile.parser.family == family
+    adapted = adapted_result(tmp_path)
     registry = ParserRegistry()
-    service = ParserService(registry)
+    service = ParserService(registry, routes=(fixture_route(family),))
     assert_failure(
         service.parse(adapted),
         ParseStatus.CONFIGURATION_ERROR,
@@ -244,7 +265,7 @@ def test_registering_new_family_dispatches_without_service_change(tmp_path):
     assert result.status is ParseStatus.PARSED
     assert result.parsed_record.kind.value == "logical_event"
     assert result.parsed_record.parser_reference.family == family
-    assert result.parsed_record.original_event_type is None
+    assert result.parsed_record.original_event_type == "fixture-observed"
     assert len(handler.inputs) == 1
 
 
@@ -262,7 +283,7 @@ def test_parsing_is_deterministic_and_isolated_from_nested_input(tmp_path):
     before_raw = original.raw_record.model_dump()
     registry = ParserRegistry()
     register(registry, "structured", MutatingFixture())
-    service = ParserService(registry)
+    service = ParserService(registry, routes=(fixture_route(),))
 
     result = service.parse(adapted)
     assert result == service.parse(adapted)
@@ -289,7 +310,7 @@ def test_data_failure_returns_no_partial_record_or_fallback(tmp_path, code, capl
     fallback = FixtureParser()
     register(registry, "structured", handler)
     register(registry, "fixture-fallback", fallback)
-    result = ParserService(registry).parse(adapted)
+    result = ParserService(registry, routes=(fixture_route(),)).parse(adapted)
     assert_failure(result, ParseStatus.REJECTED, code)
     assert len(handler.inputs) == 1 and fallback.inputs == []
     assert "fixture" not in repr(result)
@@ -305,7 +326,9 @@ def test_programming_failure_is_not_converted_to_parse_failed(tmp_path):
     registry = ParserRegistry()
     register(registry, "structured", BrokenFixture())
     with pytest.raises(RuntimeError, match="fixture bug"):
-        ParserService(registry).parse(adapted_result(tmp_path))
+        ParserService(registry, routes=(fixture_route(),)).parse(
+            adapted_result(tmp_path)
+        )
 
 
 @pytest.mark.parametrize("data", [[], {"hidden": object()}, {"number": float("inf")}])
@@ -313,7 +336,9 @@ def test_parser_returning_non_json_object_is_programming_error(tmp_path, data):
     registry = ParserRegistry()
     register(registry, "structured", FixtureParser(ParserOutput(data)))
     with pytest.raises(ValueError, match="^Parser output must contain a JSON object$"):
-        ParserService(registry).parse(adapted_result(tmp_path))
+        ParserService(registry, routes=(fixture_route(),)).parse(
+            adapted_result(tmp_path)
+        )
 
 
 def test_event_type_requires_a_matched_rule():
@@ -338,7 +363,9 @@ def test_parse_result_rejects_partial_or_contradictory_state(tmp_path):
     adapted = adapted_result(tmp_path)
     registry = ParserRegistry()
     register(registry, "structured", FixtureParser())
-    parsed = ParserService(registry).parse(adapted).parsed_record
+    parsed = (
+        ParserService(registry, routes=(fixture_route(),)).parse(adapted).parsed_record
+    )
     assert isinstance(parsed, ParsedRecord)
     with pytest.raises(ValueError, match="requires a complete record"):
         ParseResult(ParseStatus.PARSED)
@@ -347,14 +374,14 @@ def test_parse_result_rejects_partial_or_contradictory_state(tmp_path):
 
 
 @pytest.mark.parametrize(
-    ("producer", "hint", "content_type", "raw", "expected_profile", "kind", "family"),
+    ("producer", "hint", "content_type", "raw", "expected_config_id", "kind", "family"),
     [
         (
             "suricata",
             "network-flow",
             "application/json",
             b'{"event_type":"flow","flow":{}}',
-            "suricata.eve",
+            "suricata.eve.flow",
             PayloadKind.JSON_OBJECT,
             "structured",
         ),
@@ -363,7 +390,7 @@ def test_parse_result_rejects_partial_or_contradictory_state(tmp_path):
             "authentication",
             "text/plain",
             b"fixture opaque line",
-            "openssh.auth",
+            "openssh.auth.accepted",
             PayloadKind.TEXT,
             "text",
         ),
@@ -372,21 +399,26 @@ def test_parse_result_rejects_partial_or_contradictory_state(tmp_path):
             "host-inventory",
             "application/json",
             b'{"fixture":true}',
-            "ansible.facts",
+            "ansible.facts.host",
             PayloadKind.JSON_OBJECT,
             "structured",
         ),
     ],
 )
 def test_production_profile_routes_dispatch_to_fixtures(
-    producer, hint, content_type, raw, expected_profile, kind, family
+    producer, hint, content_type, raw, expected_config_id, kind, family
 ):
     profiles = ProfileRegistry.from_directory(ROOT / "resources/source_profiles")
     record = raw_record(raw, content_type)
     source = record.source.model_copy(
         update={"producer_hint": producer, "source_type_hint": hint}
     )
-    record = record.model_copy(update={"source": source})
+    event_type = {
+        "suricata": "flow",
+        "openssh": "ssh_login_accepted",
+        "ansible": "host_facts_snapshot",
+    }[producer]
+    record = record.model_copy(update={"source": source, "log_type_hint": event_type})
     adapted = SourceAdapterService(profiles).adapt(PayloadDecoder().decode(record))
     registry = ParserRegistry()
 
@@ -402,16 +434,13 @@ def test_production_profile_routes_dispatch_to_fixtures(
     result = ParserService(registry, configs).parse(adapted)
     assert result.status is ParseStatus.PARSED
     parsed = result.parsed_record
-    assert parsed.profile_reference.profile_id == expected_profile
+    assert parsed.adaptation_reference is None
     assert parsed.parser_reference.family == family
-    assert (
-        handler.config
-        is configs.get(adapted.adapted_record.parser_route.parser_config_id).config
-    )
+    assert handler.config is configs.get(expected_config_id).config
     assert (
         parsed.parser_config_reference
         is configs.get(handler.config.config_id).reference
     )
     assert parsed.raw_record is record and len(handler.inputs) == 1
-    assert parsed.producer_candidate == producer
-    assert parsed.original_event_type is None
+    assert parsed.raw_record.source.producer_hint == producer
+    assert parsed.original_event_type == event_type

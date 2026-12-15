@@ -6,14 +6,14 @@ from soc_graphrag.cdm_core.contracts import (
     InputEvidenceIssue,
     MappingInput,
     SourceEvidence,
+    TimeEvidence,
+    TrustedTimeContext,
 )
 
 from ..parsers.models import ParseResult, ParseStatus
-from .aliases import AliasConflict, Aliases
 from .evidence import (
     InvalidTimeEvidence,
     TimeEvidenceConflict,
-    scope_matches,
     trusted_time,
     upstream_issues,
 )
@@ -22,16 +22,11 @@ from .provenance import input_digest, make_provenance, make_raw_reference
 from .source_context import (
     SOURCE_TYPE_POLICY,
     SOURCE_TYPE_POLICY_VERSION,
-    event_type_for,
-    match_channel,
 )
 
 
 class MappingInputBuilder:
     """Build CDM5 contracts using one parsed record and caller-supplied evidence."""
-
-    def __init__(self) -> None:
-        self._aliases = Aliases.load()
 
     def build(self, parsed: ParseResult, context: BuildContext) -> BuildResult:
         if parsed.status is not ParseStatus.PARSED:
@@ -56,80 +51,61 @@ class MappingInputBuilder:
                 status, issues=(*upstream, InputEvidenceIssue(code, kind, (raw_ref,)))
             )
 
-        channel = match_channel(record)
-        if channel is None:
-            return failure(
-                BuildStatus.CONFIGURATION_ERROR, "SOURCE_CHANNEL_NOT_CONFIGURED"
-            )
+        producer = source.producer_hint
+        event_type = record.original_event_type
+        source_type = record.mapping_source_type
+        if not producer or not event_type or not source_type:
+            return failure(BuildStatus.INVALID_INPUT, "SOURCE_METADATA_MISSING")
         config_ref = record.parser_config_reference
-        assert config_ref is not None
-        event_type = event_type_for(record, channel)
+        if config_ref is None:
+            return failure(BuildStatus.CONFIGURATION_ERROR, "PARSER_CONFIG_NOT_FOUND")
         issues = list(upstream)
         context_data = {
             "environment_id": str(source.environment_id),
             "source_id": str(source.source_id),
-            "source_type": channel.source_type,
+            "source_type": source_type,
+            "producer_type": producer,
+            "original_event_type": event_type,
         }
-        if event_type is None:
-            issues.append(
-                InputEvidenceIssue(
-                    "EVENT_TYPE_EVIDENCE_MISSING", "INSUFFICIENT", (raw_ref,)
-                )
-            )
-        else:
-            context_data["original_event_type"] = event_type
+        # Compatibility with the existing quality gate. This warning is not
+        # a request for an approval and does not block mapping.
+        issues.append(
+            InputEvidenceIssue("PRODUCER_EVIDENCE_MISSING", "WARNING", (raw_ref,))
+        )
 
-        attribution = context.producer
-        if attribution is None:
-            issues.append(
-                InputEvidenceIssue(
-                    "PRODUCER_EVIDENCE_MISSING", "INSUFFICIENT", (raw_ref,)
-                )
-            )
-        elif (
-            not scope_matches(attribution.scope, record)
-            or attribution.scope.binding_id != source.binding_id
-            or attribution.producer_type != channel.producer
-            or attribution.producer_type != record.producer_candidate
-            or attribution.original_event_type != event_type
-            or attribution.semantic_rule != record.evidence.original_event_type_rule
-            or attribution.parser_config_reference != config_ref
-        ):
-            return failure(BuildStatus.EVIDENCE_CONFLICT, "PRODUCER_EVIDENCE_CONFLICT")
-        else:
-            context_data["producer_type"] = attribution.producer_type
-
+        raw_time = record.raw_record.time_context
         time = None
+        if source_type == "syslog_text" and raw_time is not None:
+            references = (raw_ref,)
+            if raw_time.source_ref is not None:
+                references += (
+                    {
+                        "source_ref": raw_time.source_ref,
+                        "raw_record_id": str(record.raw_record_id),
+                    },
+                )
+            time = TimeEvidence(
+                "ingestion_metadata",
+                TrustedTimeContext(year=raw_time.year, utc_offset=raw_time.utc_offset),
+                references,
+            )
         if context.time is not None:
             try:
-                time = trusted_time(record, channel.source_type, context.time)
+                supplied = trusted_time(record, source_type, context.time)
             except TimeEvidenceConflict:
                 return failure(BuildStatus.EVIDENCE_CONFLICT, "TIME_EVIDENCE_CONFLICT")
             except InvalidTimeEvidence:
                 return failure(BuildStatus.INVALID_INPUT, "INVALID_TIME_EVIDENCE")
-        elif channel.source_type == "syslog_text":
+            if time is not None and supplied.context != time.context:
+                return failure(BuildStatus.EVIDENCE_CONFLICT, "TIME_EVIDENCE_CONFLICT")
+            if time is None:
+                time = supplied
+        if time is None and source_type == "syslog_text":
             issues.append(
-                InputEvidenceIssue(
-                    "TRUSTED_SYSLOG_TIME_MISSING", "INSUFFICIENT", (raw_ref,)
-                )
+                InputEvidenceIssue("TRUSTED_SYSLOG_TIME_MISSING", "WARNING", (raw_ref,))
             )
 
         data = deepcopy(record.data)
-        alias_reference = None
-        aliases = ()
-        if channel.source_type == "gathered_facts_json":
-            if not self._aliases.applies(record):
-                return failure(
-                    BuildStatus.CONFIGURATION_ERROR, "ANSIBLE_ALIAS_SCOPE_MISMATCH"
-                )
-            try:
-                aliases = self._aliases.apply(data, raw_ref)
-            except AliasConflict:
-                return failure(
-                    BuildStatus.EVIDENCE_CONFLICT, "ANSIBLE_FACT_ALIAS_CONFLICT"
-                )
-            alias_reference = self._aliases.reference
-
         try:
             mapping_input = MappingInput.model_validate(
                 {
@@ -154,16 +130,14 @@ class MappingInputBuilder:
             source_evidence=SourceEvidence(
                 context=mapping_input.source_context,
                 provenance=mapping_input.provenance,
-                attribution_refs=attribution.references
-                if attribution is not None
-                else (),
+                attribution_refs=(),
                 time=time,
                 input_issues=tuple(issues),
             ),
             trace=PreparationTrace(
                 SOURCE_TYPE_POLICY,
                 SOURCE_TYPE_POLICY_VERSION,
-                record.profile_reference,
+                record.adaptation_reference,
                 record.parser_reference,
                 config_ref,
                 record.evidence,
@@ -171,9 +145,6 @@ class MappingInputBuilder:
                 source_binding_id=source.binding_id,
                 source_received_at=source.received_at,
                 input_sha256=input_digest(mapping_input),
-                producer_attestation=attribution,
-                aliases=aliases,
-                alias_reference=alias_reference,
             ),
             issues=tuple(issues),
         )

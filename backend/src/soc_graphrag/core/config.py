@@ -47,12 +47,23 @@ class Settings(BaseSettings):
     raw_worker_identity_interval_s: float = Field(default=5.0, ge=0.2, le=30, allow_inf_nan=False)
     raw_worker_max_poll_interval_ms: int = Field(default=300_000, ge=30_000, le=900_000)
     raw_worker_shutdown_warning_s: float = Field(default=15.0, gt=0, le=300, allow_inf_nan=False)
+    normalization_batch_size: int = Field(default=50, ge=1, le=100)
+    normalization_idle_ms: int = Field(default=200, ge=1)
+    normalization_retry_limit: int = Field(default=5, ge=0, le=30)
+    normalization_initial_retry_s: float = Field(default=2, gt=0, allow_inf_nan=False)
+    normalization_max_retry_s: float = Field(default=60, gt=0, allow_inf_nan=False)
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
 
     @model_validator(mode="after")
     def _check_producer_capacity(self) -> "Settings":
         if self.kafka_producer_in_flight_capacity > self.kafka_producer_outstanding_capacity:
             raise ValueError("Kafka in-flight capacity cannot exceed outstanding capacity")
+        return self
+
+    @model_validator(mode="after")
+    def _check_normalization_retry_window(self) -> "Settings":
+        if self.normalization_initial_retry_s > self.normalization_max_retry_s:
+            raise ValueError("Normalization initial retry delay exceeds its maximum")
         return self
 
     @property

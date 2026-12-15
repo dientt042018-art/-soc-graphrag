@@ -137,7 +137,7 @@ def provision(path):
     database = SQLiteDatabase(path)
     config = load_config(PROJECT_ROOT / "resources/source_registry/development.json")
     with database.connect(immediate=True) as connection:
-        require(apply_migrations(connection) == (1, 2), "Temporary migration catalog differs from 0001–0002")
+        require(apply_migrations(connection) == (1, 2, 3, 4, 5, 6, 7, 8), "Temporary migration catalog differs from 0001–0008")
         require(provision_sources(SourceRepository(connection), config).created == 8, "Fixture provisioning failed")
     registry = SourceRegistryService(database)
     issued = registry.issue_credential(config.client.client_id)

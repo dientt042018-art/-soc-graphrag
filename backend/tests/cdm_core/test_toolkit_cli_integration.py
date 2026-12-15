@@ -72,20 +72,20 @@ class ToolkitCLIIntegrationTests(EventBuilderCase):
             (m1.candidate_event, m2.candidate_event, m3.candidate_event), before
         )
 
-    def test_missing_ssh_context_stays_at_mapping_and_m3_configured_profile_validates(
+    def test_missing_ssh_time_stops_before_cli_and_m3_configured_profile_validates(
         self,
     ):
-        rejected = self.build(ssh(trusted_time=False), unit_id="m2-no-time")
+        missing_time = self.build(ssh(trusted_time=False), unit_id="m2-no-time")
         config = draft(2)
         config["target"]["profiles"] = ["datetime"]
         m3 = self.build(
             facts(system="Darwin"), unit_id="m3-profile", prepared=self.prepare(config)
         )
-        denied, profile = self.adapter.validate_batch((rejected, m3))
+        denied, profile = self.adapter.validate_batch((missing_time, m3))
         self.assertEqual(denied.schema_validation_status, Status.NOT_RUN)
         self.assertIsNone(denied.validation.correlation_id)
         self.assertIsNone(denied.final_candidate_event)
-        self.assertEqual(denied.operational_errors[0].stage, "input")
+        self.assertEqual(denied.operational_errors[0].code, "EVENT_NOT_ELIGIBLE")
         self.assertEqual(profile.schema_validation_status, Status.VALID)
         self.assertEqual(
             profile.final_candidate_event["metadata"]["profiles"], ["datetime"]

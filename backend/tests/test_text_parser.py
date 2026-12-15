@@ -6,10 +6,9 @@ from pathlib import Path
 import pytest
 import regex
 from test_parser_config import assert_config_error, text_config, text_rule, write_config
-from test_parser_foundation import assert_failure
-from test_payload_decoder import raw_record
-from test_source_profiles import write_profile
+from test_parser_foundation import assert_failure, fixture_raw, fixture_route
 
+from soc_graphrag.modules.normalization.decoder.models import PayloadKind
 from soc_graphrag.modules.normalization.decoder.service import PayloadDecoder
 from soc_graphrag.modules.normalization.parsers import (
     ParserConfigRegistry,
@@ -34,10 +33,6 @@ from soc_graphrag.modules.normalization.parsers.models import (
     ParserFailure,
     ParseStatus,
     RecordKind,
-)
-from soc_graphrag.modules.normalization.source_adapter.registry import ProfileRegistry
-from soc_graphrag.modules.normalization.source_adapter.service import (
-    SourceAdapterService,
 )
 
 
@@ -94,7 +89,7 @@ def test_missing_required_capture_is_data_failure():
         ("-9223372036854775809", None),
         ("0" * 20, None),
         ("8.0", None),
-        ("١٢", None),
+        ("Ù¡Ù¢", None),
         ("", None),
     ],
 )
@@ -157,9 +152,9 @@ def test_multiple_patterns_and_ambiguity_are_about_syntax():
 
 def test_input_character_limit():
     parser = TextParser()
-    settings = config(literal_rule("fixture", r"é+"))
-    assert parser.parse("é" * MAX_TEXT_CHARS, config=settings).data == {}
-    assert parser.parse("é" * (MAX_TEXT_CHARS + 1), config=settings) == ParserFailure(
+    settings = config(literal_rule("fixture", r"Ã©+"))
+    assert parser.parse("Ã©" * MAX_TEXT_CHARS, config=settings).data == {}
+    assert parser.parse("Ã©" * (MAX_TEXT_CHARS + 1), config=settings) == ParserFailure(
         ParseErrorCode.TEXT_TOO_LARGE
     )
 
@@ -214,16 +209,8 @@ if result != ParserFailure(ParseErrorCode.PARSE_TIMEOUT):
 
 
 def test_snapshot_uses_same_compiled_engine_and_never_rereads(tmp_path, monkeypatch):
-    write_profile(
-        tmp_path,
-        selector={"producer_hint": "fixture-producer", "payload_kind": "TEXT"},
-        detection={},
-        adaptation={"payload_pointer": "", "output_kind": "TEXT"},
-        parser={"family": "text", "parser_config_id": "fixture.text"},
-    )
-    profiles = ProfileRegistry.from_directory(tmp_path)
-    raw = raw_record(b"alice\r\n", "text/plain")
-    adapted = SourceAdapterService(profiles).adapt(PayloadDecoder().decode(raw))
+    raw = fixture_raw(b"alice\r\n", "text/plain")
+    adapted = PayloadDecoder().decode(raw)
 
     path = write_config(
         tmp_path,
@@ -258,8 +245,12 @@ def test_snapshot_uses_same_compiled_engine_and_never_rereads(tmp_path, monkeypa
     monkeypatch.setattr(regex, "compile", unexpected)
     monkeypatch.setattr(Path, "open", unexpected)
     monkeypatch.setattr(Path, "iterdir", unexpected)
-    service = ParserService(ParserRegistry.defaults(), ParserConfigRegistry([loaded]))
-    assert service.preflight(profiles) == ()
+    service = ParserService(
+        ParserRegistry.defaults(),
+        ParserConfigRegistry([loaded]),
+        routes=(fixture_route("text", "fixture.text", PayloadKind.TEXT),),
+    )
+    assert service.preflight() == ()
     result = service.parse(adapted)
     assert result.status is ParseStatus.PARSED and result == service.parse(adapted)
     assert result.parsed_record.data == {"name": "alice"}
@@ -270,16 +261,9 @@ def test_snapshot_uses_same_compiled_engine_and_never_rereads(tmp_path, monkeypa
 
 
 def test_timeout_has_no_partial_record_even_after_earlier_match(tmp_path, monkeypatch):
-    write_profile(
-        tmp_path,
-        selector={"producer_hint": "fixture-producer", "payload_kind": "TEXT"},
-        detection={},
-        adaptation={"payload_pointer": "", "output_kind": "TEXT"},
-        parser={"family": "text", "parser_config_id": "fixture.text"},
-    )
-    adapted = SourceAdapterService(ProfileRegistry.from_directory(tmp_path)).adapt(
-        PayloadDecoder().decode(raw_record(b"line", "text/plain"))
-    )
+    raw = fixture_raw(b"line", "text/plain")
+    adapted = PayloadDecoder().decode(raw)
+
     loaded = load_parser_config(
         write_config(
             tmp_path,
@@ -303,7 +287,11 @@ def test_timeout_has_no_partial_record_even_after_earlier_match(tmp_path, monkey
             )
         ),
     )
-    service = ParserService(ParserRegistry.defaults(), ParserConfigRegistry([loaded]))
+    service = ParserService(
+        ParserRegistry.defaults(),
+        ParserConfigRegistry([loaded]),
+        routes=(fixture_route("text", "fixture.text", PayloadKind.TEXT),),
+    )
     result = service.parse(adapted)
     assert_failure(result, ParseStatus.REJECTED, ParseErrorCode.PARSE_TIMEOUT)
     assert "private fixture detail" not in repr(result)

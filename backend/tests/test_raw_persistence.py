@@ -118,7 +118,7 @@ def persist(repo, context, *, stream=STREAM, **kwargs):
 
 def test_rp01_fresh_catalog(tmp_path):
     database = SQLiteDatabase(tmp_path / "new.sqlite3")
-    assert migrate(database) == (1, 2)
+    assert migrate(database) == (1, 2, 3, 4, 5, 6, 7, 8)
     expected = hashlib.sha256((MIGRATIONS_DIR / "0002_raw_persistence.sql").read_bytes()).hexdigest()
     with database.connect(immediate=True) as connection:
         assert connection.execute("SELECT name, checksum FROM schema_migrations WHERE version=2").fetchone() == (
@@ -140,9 +140,9 @@ def test_rp02_upgrade_registry_without_changes(tmp_path):
     assert migrate(database, v1) == (1,)
     provision(database)
     before = snapshot(database, (*REGISTRY_TABLES, "schema_migrations"))
-    assert migrate(database) == (2,)
+    assert migrate(database) == (2, 3, 4, 5, 6, 7, 8)
     after = snapshot(database, (*REGISTRY_TABLES, "schema_migrations"))
-    assert after["schema_migrations"].pop()[0] == 2
+    assert [after["schema_migrations"].pop()[0] for _ in range(7)] == [8, 7, 6, 5, 4, 3, 2]
     assert after == before
     check_database(database)
 
@@ -153,6 +153,26 @@ def test_rp03_migration_rerun_preserves_database(database, repo, provisioned):
     before = snapshot(database, tables)
     assert migrate(database) == ()
     assert snapshot(database, tables) == before
+
+
+def test_time_context_round_trip_and_same_message_conflict(repo, provisioned):
+    context = provisioned[2]
+    time_context = {"year": 2022, "utc_offset": "+00:00", "source_ref": "gather/fixture/facts.json"}
+    inserted = persist(repo, context, time_context=time_context)
+    repeated = persist(repo, context, offset=1, time_context=time_context)
+    changed = persist(repo, context, offset=2, time_context={**time_context, "utc_offset": "+01:00"})
+    missing = persist(repo, context, offset=3)
+    assert (inserted.status, repeated.status, changed.status, missing.status) == (
+        PersistenceStatus.ARCHIVED, PersistenceStatus.DUPLICATE, PersistenceStatus.QUARANTINED,
+        PersistenceStatus.QUARANTINED,
+    )
+    raw_id = inserted.receipt.raw_record_id
+    with repo.read() as reader:
+        raw = reader.get_raw_record(raw_id)
+        assert raw.time_context.model_dump() == time_context
+        assert raw.raw_payload == RAW and raw.payload_sha256 == hashlib.sha256(RAW).hexdigest()
+        receipts = sorted(reader.list_receipts(raw_id), key=lambda receipt: receipt.coordinates.offset)
+        assert [receipt.metadata.time_context.utc_offset if receipt.metadata.time_context else None for receipt in receipts] == ["+00:00", "+00:00", "+01:00", None]
 
 
 def test_rp04_archive_is_atomic_and_initializes_pending(database, repo, provisioned):

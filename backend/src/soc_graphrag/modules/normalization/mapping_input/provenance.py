@@ -14,7 +14,7 @@ def make_raw_reference(record: ParsedRecord) -> dict[str, str]:
         "environment_id": str(raw.source.environment_id),
         "source_id": str(raw.source.source_id),
         "sha256": raw.payload_sha256,
-        "adaptation_pointer": record.adapted.payload_pointer,
+        "adaptation_pointer": record.provenance.payload_pointer,
     }
 
 

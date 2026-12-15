@@ -2,7 +2,7 @@ from copy import deepcopy
 
 import pytest
 from test_parser_config import structured, text_config, write_config
-from test_parser_foundation import adapted_result, assert_failure
+from test_parser_foundation import adapted_result, assert_failure, fixture_route
 
 from soc_graphrag.modules.normalization.parsers import (
     ParserConfigRegistry,
@@ -22,7 +22,6 @@ from soc_graphrag.modules.normalization.parsers.models import (
     ParseStatus,
     RecordKind,
 )
-from soc_graphrag.modules.normalization.source_adapter.registry import ProfileRegistry
 
 
 def config(*, required=(), equals=(), event_type=None, rule_id="fixture.rules"):
@@ -137,8 +136,7 @@ def test_same_handler_uses_multiple_fixture_configs():
 
 
 def test_default_registry_preserves_provenance_and_dispatches_config(tmp_path):
-    adapted = adapted_result(tmp_path, config_id="fixture.structured")
-    profiles = ProfileRegistry.from_directory(tmp_path)
+    adapted = adapted_result(tmp_path)
     configs = tmp_path / "configs"
     configs.mkdir()
     loaded = load_parser_config(
@@ -155,9 +153,13 @@ def test_default_registry_preserves_provenance_and_dispatches_config(tmp_path):
         )
     )
     registry = ParserRegistry.defaults()
-    service = ParserService(registry, ParserConfigRegistry([loaded]))
+    service = ParserService(
+        registry,
+        ParserConfigRegistry([loaded]),
+        routes=(fixture_route(config_id="fixture.structured"),),
+    )
     before = deepcopy(adapted.adapted_record.payload)
-    assert service.preflight(profiles) == ()
+    assert service.preflight() == ()
 
     outcome = service.parse(adapted)
     assert outcome.status is ParseStatus.PARSED
@@ -168,42 +170,46 @@ def test_default_registry_preserves_provenance_and_dispatches_config(tmp_path):
     assert parsed.parser_config_reference is loaded.reference
     assert parsed.adapted is adapted.adapted_record
     assert parsed.raw_record is adapted.adapted_record.raw_record
-    assert parsed.profile_reference is adapted.adapted_record.profile_reference
+    assert parsed.adaptation_reference is adapted.adapted_record.profile_reference
     assert parsed.provenance.payload_pointer == "/wrapper"
-    assert parsed.issues == adapted.adapted_record.issues
-    assert parsed.producer_candidate == adapted.adapted_record.producer_candidate
+    assert parsed.issues == adapted.adapted_record.decoded.warnings
+    assert parsed.raw_record.source.producer_hint == "fixture-producer"
     parsed.data["nested"]["items"].append(2)
     assert adapted.adapted_record.payload == before
 
 
 def test_default_parser_needs_config_in_both_parse_and_preflight(tmp_path):
     adaptation = adapted_result(tmp_path)
-    service = ParserService(ParserRegistry.defaults())
+    service = ParserService(ParserRegistry.defaults(), routes=(fixture_route(),))
     assert_failure(
         service.parse(adaptation),
         ParseStatus.CONFIGURATION_ERROR,
         ParseErrorCode.PARSER_CONFIG_NOT_FOUND,
     )
-    issues = service.preflight(ProfileRegistry.from_directory(tmp_path))
+    issues = service.preflight()
     assert [
-        (issue.family, issue.parser_config_id, issue.error_code) for issue in issues
+        (issue.route.family, issue.route.parser_config_id, issue.error_code)
+        for issue in issues
     ] == [("structured", None, ParseErrorCode.PARSER_CONFIG_NOT_FOUND)]
 
 
 def test_preflight_and_parse_reject_config_for_wrong_family(tmp_path):
-    adaptation = adapted_result(tmp_path, config_id="fixture.structured")
-    profiles = ProfileRegistry.from_directory(tmp_path)
+    adaptation = adapted_result(tmp_path)
     text = load_parser_config(
         write_config(
             tmp_path, text_config(config_id="fixture.structured"), "config.json"
         )
     )
-    service = ParserService(ParserRegistry.defaults(), ParserConfigRegistry([text]))
+    service = ParserService(
+        ParserRegistry.defaults(),
+        ParserConfigRegistry([text]),
+        routes=(fixture_route(config_id="fixture.structured"),),
+    )
     assert_failure(
         service.parse(adaptation),
         ParseStatus.CONFIGURATION_ERROR,
         ParseErrorCode.PARSER_CONFIG_FAMILY_MISMATCH,
     )
-    assert [issue.error_code for issue in service.preflight(profiles)] == [
+    assert [issue.error_code for issue in service.preflight()] == [
         ParseErrorCode.PARSER_CONFIG_FAMILY_MISMATCH
     ]

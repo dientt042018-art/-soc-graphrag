@@ -4,7 +4,13 @@ from copy import deepcopy
 from pathlib import Path
 
 import pytest
-from test_mapping_input_builder import FACTS, FLOW, pipeline, time_evidence
+from test_mapping_input_builder import (
+    FACTS,
+    FLOW,
+    pipeline,
+    time_evidence,
+    without_parsed_fields,
+)
 from test_mapping_runtime_integration import built_for, config, save
 
 from soc_graphrag.cdm_core.contracts import (
@@ -133,7 +139,7 @@ def test_three_candidate_classes_and_provenance(
         == execution.provenance.transform_revisions
     )
     if producer == "ansible":
-        assert result.mapping.preparation.aliases
+        assert build.mapping_input.parsed_record.data == parsed.parsed_record.data
     assert build.mapping_input.model_dump() == before
 
 
@@ -142,7 +148,7 @@ def test_actual_blocked_mapping_never_builds_candidate(
     snapshot, parser_fixture, tmp_path, status
 ):
     if status == "MISSING_DATA":
-        parsed = parser_fixture("openssh")
+        parsed = without_parsed_fields(parser_fixture("openssh"), "user")
     elif status == "INVALID_DATA":
         raw = json.loads(FLOW)
         raw["src_ip"] = "not-an-ip"
@@ -252,15 +258,30 @@ def test_archive_verification_in_both_modes(
     counts = {"suricata-01": 100, "linux-auth-01": 29, "ansible-01": 2}
     for source, row in outcome["sources"].items():
         count = counts[source]
-        assert row["pipeline"]["PARSED"] == row["pipeline"]["BUILT"] == count
-        if allow_attribution and source != "linux-auth-01":
-            assert row["classification"] == {"CLASSIFIED": count}
-            assert row["execution"] == {"MAPPED": count}
-            assert row["candidate"] == {"BUILT": count}
-            assert row["candidate_issues"] == {}
-        else:
-            assert row["classification"] == {"SOURCE_UNVERIFIED": count}
-            assert row["execution"] == {}
-            assert row["candidate"] == {"REJECTED": count}
-            assert row["candidate_issues"] == {"CLASSIFICATION_REQUIRED": count}
-    assert outcome["sources"]["ansible-01"]["issues"]["INVALID_RECORD_STRUCTURE"] == 6
+        fragments = 6 if source == "ansible-01" else 0
+        assert (
+            row["pipeline"]["PARSED"] == row["pipeline"]["BUILT"] == count + fragments
+        )
+        evidence = (
+            "ARCHIVE_SCOPED"
+            if allow_attribution and source != "linux-auth-01"
+            else "UNVERIFIED"
+        )
+        expected_attribution = {evidence: count}
+        if fragments:
+            expected_attribution["UNVERIFIED"] = (
+                expected_attribution.get("UNVERIFIED", 0) + fragments
+            )
+        assert row["attribution"] == expected_attribution
+        assert row["classification"] == {"CLASSIFIED": count + fragments}
+        assert row["execution"] == {
+            "MAPPED": count,
+            **({"MISSING_DATA": fragments} if fragments else {}),
+        }
+        assert row["candidate"] == {
+            "BUILT": count,
+            **({"REJECTED": fragments} if fragments else {}),
+        }
+        assert row["candidate_issues"] == (
+            {"MAPPING_NOT_COMMITTABLE": fragments} if fragments else {}
+        )

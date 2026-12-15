@@ -1,7 +1,7 @@
 from dataclasses import replace
 
 import pytest
-from test_mapping_input_builder import context, pipeline
+from test_mapping_input_builder import context, pipeline, without_recognized_producer
 from test_mapping_runtime_integration import built_for
 
 from soc_graphrag.cdm_core.contracts import Issue
@@ -115,7 +115,7 @@ def test_rejects_upstream_classification_without_losing_findings(
 ):
     parsed = parser_fixture("suricata")
     mapped = MappingService(snapshot).map(
-        MappingInputBuilder().build(parsed, context())
+        MappingInputBuilder().build(without_recognized_producer(parsed), context())
     )
     if status != "SOURCE_UNVERIFIED":
         decision = mapped.classification.model_copy(

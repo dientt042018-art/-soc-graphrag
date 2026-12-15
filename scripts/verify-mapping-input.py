@@ -27,7 +27,6 @@ from soc_graphrag.modules.normalization.parsers import (
 )
 from soc_graphrag.modules.normalization.parsers.models import ParseStatus
 from soc_graphrag.modules.normalization.source_adapter import (
-    AdaptStatus,
     SourceAdapterService,
 )
 from soc_graphrag.modules.normalization.source_adapter.registry import ProfileRegistry
@@ -60,7 +59,7 @@ def verify_records(
     profiles = ProfileRegistry.from_directory(ROOT / "resources/source_profiles")
     configs = ParserConfigRegistry.from_directory(ROOT / "resources/parser_configs")
     parser = ParserService(ParserRegistry.defaults(), configs)
-    require(not parser.preflight(profiles), "Parser profile preflight failed")
+    require(not parser.preflight(), "Parser profile preflight failed")
     adapter = SourceAdapterService(profiles)
     decoder = PayloadDecoder()
     builder = MappingInputBuilder()
@@ -82,7 +81,7 @@ def verify_records(
         decoded = decoder.decode(raw)
         counts[source]["DECODED"] += decoded.status is DecodeStatus.DECODED
         adapted = adapter.adapt(decoded)
-        counts[source]["ADAPTED"] += adapted.status is AdaptStatus.ADAPTED
+        counts[source][adapted.status.value] += 1
         parsed = parser.parse(adapted)
         counts[source]["PARSED"] += parsed.status is ParseStatus.PARSED
         context = BuildContext(
@@ -126,37 +125,27 @@ def verify_records(
                 "adaptation_pointer": "",
             }
             and len(value.provenance.raw_refs) == 1
-            and trace.profile_reference is parsed.parsed_record.profile_reference
+            and trace.adaptation_reference is parsed.parsed_record.adaptation_reference
             and trace.parser_config_reference
             is parsed.parsed_record.parser_config_reference
             and value.source_context.original_event_type
             == parsed.parsed_record.original_event_type
-            and value.source_context.producer_type is None
+            and value.source_context.producer_type
+            == parsed.parsed_record.raw_record.source.producer_hint
             and evidence.attribution_refs == (),
             "CDM5 contract or raw lineage mismatch",
         )
         upstream_data = parsed.parsed_record.data
-        if source == "ansible-01":
-            require(
-                value.parsed_record.data["ansible_hostname"]
-                == upstream_data["hostname"]
-                and value.parsed_record.data["ansible_date_time"]["iso8601"]
-                == upstream_data["date_time"]["iso8601"]
-                and "ansible_hostname" not in upstream_data
-                and len(trace.aliases) == 8,
-                "Ansible alias or input preservation mismatch",
-            )
-        else:
-            require(
-                value.parsed_record.data == upstream_data and not trace.aliases,
-                "Builder rewrote source data",
-            )
+        require(
+            value.parsed_record.data == upstream_data,
+            "Builder rewrote source data",
+        )
         if check_input is not None:
             check_input(value)
         decision = engine.classify(wire)
         require(
-            decision.status == "SOURCE_UNVERIFIED",
-            "Dataset records were classified without attribution",
+            decision.status == "CLASSIFIED",
+            "Recognized dataset producer and event did not classify",
         )
         classifications[source][decision.status] += 1
 
@@ -164,7 +153,7 @@ def verify_records(
         ARCHIVE_VERIFIER["read_snapshot"](archive, ids) == before,
         "Archive, receipts, or PENDING changed",
     )
-    columns = ("ARCHIVED", "DECODED", "ADAPTED", "PARSED", "BUILT")
+    columns = ("ARCHIVED", "DECODED", "BYPASSED", "ADAPTED", "PARSED", "BUILT")
     return {
         "sources": {
             source: {
@@ -216,9 +205,8 @@ def main() -> int:
     print(json.dumps(result, indent=2))
     built = {source: results["BUILT"] for source, results in sample["sources"].items()}
     return int(
-        built != {"suricata-01": 100, "linux-auth-01": 29, "ansible-01": 0}
+        built != {"suricata-01": 100, "linux-auth-01": 29, "ansible-01": 6}
         or sample["sources"]["ansible-01"]["errors"]
-        != {"UPSTREAM_FAILED/INVALID_RECORD_STRUCTURE": 6}
         or supplemental["sources"]["ansible-01"]["BUILT"] != 2
     )
 

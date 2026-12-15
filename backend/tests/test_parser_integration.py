@@ -4,6 +4,7 @@ from copy import deepcopy
 from pathlib import Path
 
 import pytest
+from test_parser_foundation import fixture_route
 from test_payload_decoder import raw_record
 from test_source_profiles import write_profile
 
@@ -36,7 +37,17 @@ def adapt(profiles, raw, content_type, producer, source_type):
     source = record.source.model_copy(
         update={"producer_hint": producer, "source_type_hint": source_type}
     )
-    record = record.model_copy(update={"source": source})
+    hints = {
+        "suricata": "flow",
+        "openssh": "ssh_login_accepted",
+        "ansible": "host_facts_snapshot",
+    }
+    record = record.model_copy(
+        update={
+            "source": source,
+            "log_type_hint": hints.get(producer, "fixture-observed"),
+        }
+    )
     return SourceAdapterService(profiles).adapt(PayloadDecoder().decode(record))
 
 
@@ -48,25 +59,21 @@ def assert_error(result, status, code):
 
 def test_preflight_resolves_all_versioned_routes(setup):
     profiles, configs, parser = setup
-    assert parser.preflight(profiles) == ()
-    assert {
-        entry.reference.profile_id: (
-            entry.reference.version,
-            entry.profile.parser.parser_config_id,
-        )
-        for entry in profiles.profiles
-    } == {
-        "ansible.facts": ("1.1.0", "ansible.facts.host"),
-        "openssh.auth": ("1.1.0", "openssh.auth.accepted"),
-        "suricata.eve": ("1.1.0", "suricata.eve.flow"),
+    assert parser.preflight() == ()
+    assert {entry.reference.profile_id for entry in profiles.profiles} == {
+        "openssh.collector"
     }
-    assert {entry.reference.version for entry in configs.configs} == {"1.0.0"}
+    assert {entry.reference.config_id for entry in configs.configs} == {
+        "ansible.facts.host",
+        "openssh.auth.accepted",
+        "suricata.eve.flow",
+    }
 
 
 def test_real_pack_stage_counts_and_raw_provenance(tmp_path, russell_sample):
     sample = russell_sample
     fixtures, digest = VERIFY["ADAPTER_VERIFIER"]["read_sample"](sample)
-    assert digest == "8d8f4a6d22185f09a3ea24bd019bb99256707370eeb53278fb6f29c81c0c964a"
+    assert digest == "2830ab19389ea8c4bc483f91aaafb1c974c6271376ef819e743a7713ec5b10cd"
     result = VERIFY["verify_records"](fixtures, tmp_path / "sample.sqlite3")
     assert result["unchanged_pending"] == 135
     for source, count, accepted in (
@@ -77,7 +84,8 @@ def test_real_pack_stage_counts_and_raw_provenance(tmp_path, russell_sample):
         assert result["sources"][source] == {
             "ARCHIVED": count,
             "DECODED": count,
-            "ADAPTED": count,
+            "BYPASSED": count,
+            "ADAPTED": 0,
             "PARSED": accepted,
             "REJECTED": count - accepted,
             "CONFIGURATION_ERROR": 0,
@@ -181,19 +189,22 @@ def test_flow_preserves_portless_eve_and_input(setup, flow):
         "suricata",
         "network-flow",
     )
-    original = adapted.adapted_record
+    original = adapted.decoded
     record_before = original.raw_record.model_dump()
     parsed = parser.parse(adapted).parsed_record
-    assert parsed.data == original.payload == flow
+    assert parsed.data == original.payload.value == flow
     assert parsed.original_event_type == "flow"
     assert parsed.parser_config_reference is configs.get("suricata.eve.flow").reference
-    assert parsed.profile_reference is original.profile_reference
-    assert parsed.raw_record is original.raw_record and parsed.adapted is original
+    assert parsed.adaptation_reference is None
+    assert parsed.raw_record is original.raw_record and parsed.adapted is None
     assert parsed.provenance.payload_sha256 == original.raw_record.payload_sha256
     parsed.data["flow"]["pkts_toserver"] = 8
-    assert original.payload == flow
+    assert original.payload.value == flow
     assert original.raw_record.model_dump() == record_before
-    assert "src_port" not in original.payload and "dest_port" not in original.payload
+    assert (
+        "src_port" not in original.payload.value
+        and "dest_port" not in original.payload.value
+    )
 
 
 @pytest.mark.parametrize(
@@ -298,15 +309,12 @@ def test_ansible_rejects_fragments_and_unrelated_objects(setup, data):
 def test_invalid_route_is_visible_in_preflight_and_parse(
     setup, tmp_path, family, config_id, code
 ):
-    _, _, parser = setup
-    write_profile(
-        tmp_path,
-        detection={},
-        adaptation={"payload_pointer": "", "output_kind": "JSON_OBJECT"},
-        parser={"family": family, "parser_config_id": config_id},
+    _, configs, _ = setup
+    profiles = ProfileRegistry()
+    parser = ParserService(
+        ParserRegistry.defaults(), configs, routes=(fixture_route(family, config_id),)
     )
-    profiles = ProfileRegistry.from_directory(tmp_path)
-    assert [issue.error_code for issue in parser.preflight(profiles)] == [code]
+    assert [issue.error_code for issue in parser.preflight()] == [code]
     adapted = adapt(
         profiles, b"{}", "application/json", "fixture-producer", "fixture-type"
     )
@@ -314,15 +322,14 @@ def test_invalid_route_is_visible_in_preflight_and_parse(
 
 
 def test_wrong_kind_route_is_visible_in_preflight_and_parse(setup, tmp_path):
-    _, _, parser = setup
-    write_profile(
-        tmp_path,
-        detection={},
-        adaptation={"payload_pointer": "", "output_kind": "JSON_OBJECT"},
-        parser={"family": "text", "parser_config_id": "openssh.auth.accepted"},
+    _, configs, _ = setup
+    profiles = ProfileRegistry()
+    parser = ParserService(
+        ParserRegistry.defaults(),
+        configs,
+        routes=(fixture_route("text", "openssh.auth.accepted"),),
     )
-    profiles = ProfileRegistry.from_directory(tmp_path)
-    assert [issue.error_code for issue in parser.preflight(profiles)] == [
+    assert [issue.error_code for issue in parser.preflight()] == [
         ParseErrorCode.PAYLOAD_KIND_MISMATCH
     ]
     adapted = adapt(
@@ -363,16 +370,15 @@ def test_new_source_reuses_registered_handler_using_config_only(setup, tmp_path)
     profiles_dir.mkdir()
     write_profile(
         profiles_dir,
-        detection={},
         adaptation={"payload_pointer": "/item", "output_kind": "JSON_OBJECT"},
-        parser={"family": "structured", "parser_config_id": "fixture.inbox"},
     )
     profiles = ProfileRegistry.from_directory(profiles_dir)
     service = ParserService(
         ParserRegistry.defaults(),
         ParserConfigRegistry((*configs.configs, *fixture_configs.configs)),
+        routes=(fixture_route(config_id="fixture.inbox"),),
     )
-    assert service.preflight(profiles) == ()
+    assert service.preflight() == ()
     wire = b'{"item":{"details":{"count":2},"state":"stored"},"wrapper":true}'
     adapted = adapt(
         profiles, wire, "application/json", "fixture-producer", "fixture-type"
@@ -380,7 +386,8 @@ def test_new_source_reuses_registered_handler_using_config_only(setup, tmp_path)
     before = deepcopy(adapted.adapted_record.decoded.payload.value)
     parsed = service.parse(adapted).parsed_record
     assert parsed.data == {"details": {"count": 2}, "state": "stored"}
-    assert parsed.original_event_type == "fixture-stored"
+    assert parsed.original_event_type == "fixture-observed"
+    assert parsed.evidence.original_event_type_rule == "fixture.inbox.stored"
     assert parsed.provenance.payload_pointer == "/item"
     assert (
         parsed.parser_config_reference is fixture_configs.get("fixture.inbox").reference

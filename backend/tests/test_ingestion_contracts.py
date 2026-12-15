@@ -77,6 +77,32 @@ def test_ac01_valid_external_message_preserves_exact_text():
     assert message.log_type_hint is None
 
 
+def test_time_context_round_trips_without_rewriting_payload(context):
+    raw = b"Jan  7 13:02:09 fixture sshd[1]: Accepted password\n"
+    calendar = {"year": 2022, "utc_offset": "+00:00", "source_ref": "gather/fixture/facts.json"}
+    message = parse_external_json(json.dumps(_request(raw, time_context=calendar)).encode())
+    envelope = build_envelope(message, context, received_at=RECEIVED_AT)
+    stored = deserialize_envelope(serialize_envelope(envelope))
+    assert stored.time_context.model_dump() == calendar
+    assert stored.validated_payload.raw == raw
+    assert stored.payload_sha256 == hashlib.sha256(raw).hexdigest()
+    legacy = serialize_envelope(_envelope(context))
+    assert "time_context" not in json.loads(legacy)
+    assert deserialize_envelope(legacy).time_context is None
+
+
+@pytest.mark.parametrize("calendar", [
+    {"year": True, "utc_offset": "+00:00"},
+    {"year": "2022", "utc_offset": "+00:00"},
+    {"year": 2022, "utc_offset": "+24:00"},
+    {"year": 2022, "utc_offset": "+00:60"},
+    {"year": 2022, "utc_offset": "+00:00", "time": 0},
+])
+def test_invalid_time_context_rejected(calendar):
+    with pytest.raises(IngestionError, match="^invalid_contract$"):
+        validate_external_message(_request(time_context=calendar))
+
+
 def test_ac02_rejects_unsupported_version(context):
     with pytest.raises(IngestionError, match="^unsupported_version$"):
         validate_external_message(_request(contract_version="2.0"))

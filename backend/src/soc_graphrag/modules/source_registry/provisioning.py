@@ -1,6 +1,7 @@
 import json
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
 
@@ -13,6 +14,12 @@ from pydantic import (
     model_validator,
 )
 
+from ..acquisition.contracts import IngestionError, validate_source_config
+from ..normalization.mapping_input.attribution import (
+    APPROVAL_KEY,
+    AppliedApproval,
+    ApprovedSourceConfiguration,
+)
 from .errors import Conflict, NotFound
 from .models import NonBlank, SourceMetadata
 from .repository import SourceRepository
@@ -90,14 +97,67 @@ class ProvisioningResult:
     unchanged: int
 
 
-def load_config(path: Path) -> ProvisioningConfig:
+def _load_json(path: Path) -> object:
     def unique_object(pairs):
         result = dict(pairs)
         if len(result) != len(pairs):
             raise ValueError("Provisioning JSON contains a duplicate object key")
         return result
 
-    return ProvisioningConfig.model_validate(json.loads(path.read_bytes(), object_pairs_hook=unique_object))
+    return json.loads(path.read_bytes(), object_pairs_hook=unique_object)
+
+
+def load_config(path: Path) -> ProvisioningConfig:
+    return ProvisioningConfig.model_validate(_load_json(path))
+
+
+def load_producer_approval(path: Path) -> ApprovedSourceConfiguration:
+    return ApprovedSourceConfiguration.model_validate(_load_json(path))
+
+
+def apply_producer_approval(
+    repository: SourceRepository, approval: ApprovedSourceConfiguration, *, dry_run: bool = False
+) -> bool:
+    """Update only managed attribution metadata in the caller's write transaction."""
+    source = repository.get_source(approval.source_id)
+    binding = repository.get_binding(approval.binding_id)
+    if (
+        source.environment_id != approval.environment_id
+        or (binding.environment_id, binding.source_id, binding.client_id)
+        != (approval.environment_id, approval.source_id, approval.client_id)
+    ):
+        raise Conflict("Approval scope does not match the Source Registry binding")
+    client = repository.get_client(binding.client_id)
+    is_simulator = client.client_type == "log-replay-simulator"
+    if is_simulator and approval.scope != "development_replay":
+        raise Conflict("The Simulator client requires development_replay approval scope")
+
+    config = dict(source.source_config)
+    if APPROVAL_KEY in config:
+        current = AppliedApproval.model_validate(config[APPROVAL_KEY]).approval
+        if current == approval:
+            return False
+        if current.policy_id == approval.policy_id and current.revision >= approval.revision:
+            raise Conflict("A replacement must advance the approval policy revision")
+    applied = AppliedApproval(approval=approval, applied_at=datetime.now(UTC))
+    if applied.effective_from >= approval.valid_until:
+        raise Conflict("Approval has no remaining effective window")
+    config[APPROVAL_KEY] = applied.model_dump(mode="json")
+    try:
+        validate_source_config(config)
+    except IngestionError:
+        raise ValueError("Approved source configuration violates the ingestion contract") from None
+    if not dry_run:
+        repository.update_source_metadata(
+            source.source_id,
+            SourceMetadata(
+                name=source.name,
+                source_type_hint=source.source_type_hint,
+                producer_hint=source.producer_hint,
+                source_config=config,
+            ),
+        )
+    return True
 
 
 def provision_sources(
@@ -115,7 +175,10 @@ def provision_sources(
                 create()
             created += 1
         else:
-            if current.model_dump(include=expected.keys()) != expected:
+            values = current.model_dump(include=expected.keys())
+            if kind == "Source":
+                values["source_config"].pop(APPROVAL_KEY, None)
+            if values != expected:
                 raise Conflict(f"{kind} {identity} differs from the provisioning configuration")
             unchanged += 1
 

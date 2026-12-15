@@ -1,10 +1,10 @@
 {
   "config_id": "soc.ansible.host-facts.aliases",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "profile_id": "ansible.facts",
-  "profile_version": "1.1.0",
+  "profile_version": "1.2.0",
   "parser_config_id": "ansible.facts.host",
-  "parser_config_version": "1.0.0",
+  "parser_config_version": "1.1.0",
   "layout": "unprefixed-root-host-facts",
   "rules": [
     {

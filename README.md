@@ -52,9 +52,21 @@ backend/.venv/Scripts/python.exe scripts/migrate-sqlite.py --expect-database "$s
 
 CLI yêu cầu đường dẫn backup mới nếu DB đã tồn tại. SQLite tạo bản backup nhất quán và kiểm integrity trước khi chạy SQL. API và Worker không tự chạy migration. Xem [báo cáo INT.02B](docs/int02b_source_persistence_report.md) để đối chiếu checksum và kiểm thử.
 
-Migration 0002 thêm Raw Persistence vào cùng SQLite database. Với DB đã ở version 1, lệnh trên áp dụng version 2 và giữ migration history cùng các bản ghi Source Registry. Dùng đường dẫn backup mới mỗi lần gọi CLI lên DB có sẵn. Lần chạy lại thành công báo `Applied versions: none`. Giữ backup trong thư mục `data/backups` đã được Git ignore.
+Migration 0002 thêm Raw Persistence, 0003 thêm Normalized Persistence, 0004 mở rộng processing state của Normalization Worker, 0005 thêm trạng thái đồng bộ Knowledge Graph và 0006 bổ sung metadata recovery/re-projection. CLI áp dụng các migration còn thiếu và giữ lịch sử cùng các bản ghi raw. Dùng đường dẫn backup mới mỗi lần gọi CLI lên DB có sẵn. Lần chạy lại thành công báo `Applied versions: none`. Giữ backup trong thư mục `data/backups` đã được Git ignore.
 
 Raw Persistence lưu payload nguyên gốc dưới dạng BLOB, receipt theo tọa độ Kafka và dữ liệu quarantine dành cho kiểm tra bằng chứng. HTTP 202 xác nhận Kafka delivery. Raw Worker archive độc lập và commit Kafka offset sau SQLite commit. Xem [báo cáo INT.04A](docs/int04a_raw_persistence_report.md) để biết schema, quy tắc retry và ranh giới transaction.
+
+Normalized Persistence dùng SQLite-only. Snapshot OCSF đủ điều kiện lưu ở dạng JSON TEXT, kèm report BLOB và raw references có thứ tự. [Thiết kế INT.07](docs/int07_design.md) · [Báo cáo INT.07F](docs/int07f_normalized_persistence_report.md)
+
+### Normalization Worker
+
+Sau khi áp dụng migration 0004 cho SQLite đã chọn, chạy worker trong terminal riêng. Lệnh mặc định yêu cầu mapping đã duyệt. Với bộ mapping draft hiện tại, dùng `--allow-draft` để kiểm thử có chủ đích.
+
+```powershell
+uv run --project backend --locked python -m soc_graphrag.worker.normalization_worker
+```
+
+Mỗi SQLite database hỗ trợ một worker tuần tự. Nhấn Ctrl+C để hoàn thành record đang xử lý và thoát. Worker dùng tối đa 50 record mỗi lượt, chờ 200 ms khi rảnh và retry tối đa 5 lần với backoff từ 2 đến 60 giây. Các override dùng `SOC_NORMALIZATION_BATCH_SIZE`, `SOC_NORMALIZATION_IDLE_MS`, `SOC_NORMALIZATION_RETRY_LIMIT`, `SOC_NORMALIZATION_INITIAL_RETRY_S` và `SOC_NORMALIZATION_MAX_RETRY_S`. Worker lấy producer evidence từ approval trong source snapshot khi scope, thời gian và Parser đều khớp. Record phân loại thiếu producer evidence giữ `HOLD`. [Báo cáo INT.07G và verifier](docs/int07g_normalization_worker_report.md)
 
 ### Source Registry phát triển cục bộ
 
@@ -68,6 +80,15 @@ backend/.venv/Scripts/python.exe scripts/provision-sources.py --expect-database 
 ```
 
 CLI dùng [cấu hình development](resources/source_registry/development.json), xác minh backup trước lần ghi và báo số đối tượng tạo hoặc giữ nguyên. Khi toàn bộ đối tượng đã khớp, lần chạy lại giữ nguyên dữ liệu và không tạo thêm backup. Đối tượng disabled giữ nguyên trạng thái. API loopback cung cấp danh sách environment, source, client và chi tiết source. Trạng thái `ACTIVE` là trạng thái quản trị của registry.
+
+Sau khi duyệt bằng chứng cho một source binding, người vận hành chuẩn bị file policy JSON và áp dụng từ phiên quản trị cục bộ. `$approvalFile` trỏ đến JSON đã duyệt và `$socBackup` trỏ đến một đường dẫn backup mới.
+
+```powershell
+uv run --project backend --locked python scripts/provision-sources.py --expect-database "$socDb" --producer-approval "$approvalFile" --dry-run
+uv run --project backend --locked python scripts/provision-sources.py --expect-database "$socDb" --producer-approval "$approvalFile" --backup "$socBackup"
+```
+
+Approval trong cấu hình nguồn đi vào snapshot của log mới sau khi áp dụng và trong thời gian hiệu lực. Record đã lưu giữ nguyên snapshot và processing state. Cấu hình development được phân phối chưa có approval. [Contract và hướng dẫn FIX-ATTR.01](docs/fix_attr01_runtime_attribution_report.md)
 
 Provisioning không phát hành credential. Nếu cần cấp key, người vận hành phải chạy tường minh `SourceRegistryService(SQLiteDatabase(Settings().sqlite_database)).issue_credential(client_id)` trong phiên Python cục bộ đáng tin cậy. Chỉ lấy `issued.api_key.get_secret_value()` để bàn giao một lần trực tiếp qua kênh do người nhận kiểm soát, tránh terminal đang được ghi log. Nếu cần lưu, dùng kho bí mật của người vận hành hoặc vị trí được bảo vệ ngoài repository. Khi mất key, dùng `revoke_credential(credential_id)` rồi phát hành key mới. Xem [báo cáo INT.02D](docs/int02d_source_registry_report.md) để đối chiếu contract và kết quả.
 
@@ -86,7 +107,9 @@ Kafka lắng nghe trên `127.0.0.1:9092` từ Windows và `kafka:29092` từ m�
 
 Sau khi Kafka và raw topic đã sẵn sàng, khởi chạy `soc-graphrag-api` bằng lệnh ở phần môi trường phát triển. Dùng kết nối localhost. `GET http://127.0.0.1:8000/health/acquisition` trả `200` khi coordinator đang chạy và Kafka trả metadata của raw topic, hoặc `503` nếu một trong hai chưa khả dụng. Health chỉ phản ánh trạng thái tại thời điểm kiểm tra.
 
-`POST /api/v1/logs` nhận `Authorization: Bearer <API_KEY>` của client có binding cho source và `Content-Type: application/json` (UTF-8). Có thể bỏ `Content-Encoding` hoặc dùng `identity`. Swagger tại <http://127.0.0.1:8000/docs> mô tả một message v1.0 với các trường bắt buộc `contract_version`, `message_id`, `external_source_id`, `content_type`, `payload_encoding`, `payload` và trường tùy chọn `log_type_hint`. `payload_encoding` là `base64`. `payload` chứa Base64 chuẩn của raw bytes. `content_type` trong JSON mô tả payload. Topic do `SOC_KAFKA_RAW_TOPIC` cấu hình.
+`POST /api/v1/logs` nhận `Authorization: Bearer <API_KEY>` của client có binding cho source và `Content-Type: application/json` (UTF-8). Có thể bỏ `Content-Encoding` hoặc dùng `identity`. Swagger tại <http://127.0.0.1:8000/docs> mô tả một message v1.0 với các trường bắt buộc `contract_version`, `message_id`, `external_source_id`, `content_type`, `payload_encoding`, `payload` và các trường tùy chọn `log_type_hint`, `time_context`. `payload_encoding` là `base64`. `payload` chứa Base64 chuẩn của raw bytes. `content_type` trong JSON mô tả payload. Topic do `SOC_KAFKA_RAW_TOPIC` cấu hình.
+
+Với OpenSSH syslog thiếu năm và múi giờ, client có thể gửi `time_context` gồm `year` và `utc_offset` theo dạng `±HH:MM`. `source_ref` tùy chọn ghi nguồn metadata. Retry cùng `message_id` giữ nguyên `time_context`. Worker kết hợp metadata với timestamp gốc để chuẩn hóa sau khi SQLite đã áp dụng migration 0008.
 
 ```json
 {
@@ -137,6 +160,37 @@ uv run --project backend --locked --no-python-downloads soc-graphrag-worker
 ```
 
 Chạy một worker cho cấu hình P0. Dùng `Ctrl+C` hoặc `Ctrl+Break` để yêu cầu dừng. Nếu native Kafka call còn chờ, theo dõi tiến trình và đối chiếu committed offsets với durable receipts trước khi vận hành lại. Xem [báo cáo INT.04B](docs/int04b_raw_consumer_report.md) để biết các giới hạn và lệnh kiểm thử topic riêng.
+
+## Khởi chạy Data Pipeline
+
+1. Chuẩn bị cùng một SQLite path đã áp dụng migration 0001–0004 cho Gateway và hai worker. Provision Source Registry, áp dụng producer approval đủ scope và cấp credential cho client của Simulator.
+2. Xác nhận Kafka broker và raw topic, topic identity cho Raw Consumer, cùng executable Toolkit và OCSF schema theo pin.
+3. Chạy Gateway, Raw Consumer và Normalization Worker trong ba terminal với cùng cấu hình. Với mapping draft, thêm `--allow-draft` vào lệnh Normalization Worker trong lượt thử nghiệm đã chọn.
+
+```powershell
+uv run --project backend --locked soc-graphrag-api
+uv run --project backend --locked soc-graphrag-worker
+uv run --project backend --locked python -m soc_graphrag.worker.normalization_worker
+```
+
+Khởi chạy Simulator từ repository Simulator, chọn destination loopback của Gateway và gửi replay bằng credential đã cấp. HTTP `202` xác nhận Kafka delivery. Raw archive và normalized commit có số đếm riêng. Verifier INT.07I tự khởi chạy listener của lượt thử nghiệm và dùng SQLite, topic, group riêng trên broker Kafka loopback đã sẵn sàng. [Lệnh chạy lại và kết quả INT.07I](docs/int07i_data_pipeline_acceptance_report.md)
+
+## Graph Schema
+
+CLI dùng Neo4j URI và credential trong Settings. Chỉ định database đích và kiểm tra definition trước khi áp dụng. Chế độ đọc là mặc định và trả lỗi nếu schema thiếu hoặc lệch. Chế độ áp dụng chỉ gửi DDL cho definition còn thiếu.
+
+```powershell
+uv run --project backend --locked python scripts/init-graph-schema.py --database neo4j --check
+uv run --project backend --locked python scripts/init-graph-schema.py --database neo4j --apply --online-timeout 30
+```
+
+Trạng thái PASS yêu cầu các constraints và range indexes đúng definition, kể cả backing indexes đã ONLINE. Nếu áp dụng DDL dừng giữa chừng, dùng `--check` để xác minh thực trạng trước khi chạy lại. [Graph Schema v1](docs/graph_schema_v1.md) · [Báo cáo INT.08A.2](docs/int08a2_schema_implementation_report.md)
+
+`GraphProjectionService` bàn giao một normalized record đủ điều kiện cho một Neo4j transaction. Caller dùng driver hiện có, khai báo thư mục evidence ngoài Git, nạp policy snapshot từ nguồn đã phê duyệt và bảo đảm một writer cho mỗi database. Replay kiểm graph thực tế. Controlled replacement cần expected fingerprint. Verifier INT.08D tạo Neo4j Community tạm và đối chiếu với SQLite tạm qua Toolkit thật. [Contract và cách chạy verifier](docs/int08d_graph_projection_report.md)
+
+Knowledge Graph cập nhật qua `scripts/update-knowledge-graph.py`. Sau khi áp dụng các migration hiện hành và khởi tạo Graph Schema, dùng `create` để chốt danh sách event, `run` để xử lý đúng job đó và `status` để kiểm tra trạng thái SQLite. Lần đầu cần Neo4j database trống, target ID và approved policy bundle. Target có intent chưa xác định sẽ chặn job mới. [Nghiệm thu incremental](docs/int08e1_incremental_update_report.md) · [Thiết kế đồng bộ](docs/int08e_synchronization_design.md)
+
+Sau migration 0006, dùng `resume` cho job bị gián đoạn hoặc retry đã đến hạn, `retry` để yêu cầu chạy lại items `FAILED` trong chính job, và `reproject` để chốt một lượt compare-and-set có policy pin mới. `verify-target` đối chiếu marker, SQLite state và actual graph theo yêu cầu. Hai lệnh `create` và `reproject` tạo job, `run` thực hiện ghi graph. [Hướng dẫn recovery và re-projection](docs/int08e2_recovery_reprojection_report.md)
 
 ## Kiểm thử
 

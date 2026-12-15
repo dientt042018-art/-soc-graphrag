@@ -204,7 +204,9 @@ class EventBuilderIntegrationTests(EventBuilderCase):
 
 class EventBuilderGateTests(EventBuilderCase):
     def test_blocked_result_with_triage_writes_stops_before_index_lookup(self):
-        builder, mapping = self.run_mapping(ssh(trusted_time=False))
+        payload = ssh(trusted_time=False)
+        del payload["parsed_record"]["data"]["user"]
+        builder, mapping = self.run_mapping(payload)
         self.assertTrue(mapping.staged_writes)
         self.assertEqual(mapping.status, MappingStatus.MISSING_DATA)
         with patch.object(

@@ -73,19 +73,19 @@ def facts(*, fact_time=True, system="Linux"):
         "ansible",
         "host_facts_snapshot",
         {
-            "ansible_hostname": "fixture-host",
-            "ansible_default_ipv4": {
+            "hostname": "fixture-host",
+            "default_ipv4": {
                 "address": "192.0.2.3",
                 "interface": "eth0",
                 "macaddress": "02-00-00-00-00-0A",
             },
-            "ansible_system": system,
-            "ansible_distribution": "Ubuntu",
-            "ansible_distribution_version": "24.04",
+            "system": system,
+            "distribution": "Ubuntu",
+            "distribution_version": "24.04",
         },
     )
     if fact_time:
-        payload["parsed_record"]["data"]["ansible_date_time"] = {
+        payload["parsed_record"]["data"]["date_time"] = {
             "iso8601": "2024-01-01T00:00:04Z"
         }
     payload["source_context"]["trusted_time_context"] = {
@@ -258,7 +258,10 @@ class MappingRuntimeExamples(MappingRuntimeCase):
                 self.assertEqual(result.status, MappingStatus.MISSING_DATA)
                 self.assertFalse(result.committable)
                 self.assertNotIn("time", writes(result))
-                self.assertEqual(result.required_targets[0].state, "MISSING")
+                self.assertEqual(
+                    {target.target_path: target.state for target in result.required_targets},
+                    {"time": "MISSING", "user.name": "PRESENT", "src_endpoint.ip": "PRESENT"},
+                )
                 self.assertTrue(
                     any(
                         issue.rule_id == "L1" and issue.code == code
@@ -285,7 +288,7 @@ class MappingRuntimeExamples(MappingRuntimeCase):
         )
         self.assertEqual(
             trace(result, "A1").provenance[0].source_ref,
-            "record#/ansible_date_time/iso8601",
+            "record#/date_time/iso8601",
         )
         self.assertEqual(result.unmapped_entries, ())
 
@@ -963,7 +966,7 @@ class MappingRuntimeArraysAndUnmapped(MappingRuntimeCase):
             ["UNMAPPED_TYPE", "UNMAPPED_TYPE", "INPUT_MISSING"],
         )
         usage = {use.source_ref: use for use in result.unmapped_tracking}
-        self.assertTrue(usage["record#/event_type"].read_for_classification)
+        self.assertFalse(usage["record#/event_type"].read_for_classification)
         self.assertTrue(usage["record#/event_type"].retained_only_in_raw)
         self.assertTrue(
             usage["record#/flow_id"].read_for_mapping

@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, JsonValue
 
 from soc_graphrag.modules.raw_ingestion.models import RawRecord
 
-from ..decoder.models import DecodeWarning
+from ..decoder.models import DecodeResult, DecodeWarning, PayloadKind
 from ..source_adapter.models import (
     AdaptedRecord,
     ProfileDigest,
@@ -29,6 +29,9 @@ class ParseStatus(StrEnum):
 
 
 class ParseErrorCode(StrEnum):
+    UPSTREAM_DECODE_FAILED = "UPSTREAM_DECODE_FAILED"
+    PARSER_ROUTE_NOT_FOUND = "PARSER_ROUTE_NOT_FOUND"
+    PARSER_ROUTE_AMBIGUOUS = "PARSER_ROUTE_AMBIGUOUS"
     UPSTREAM_ADAPTATION_FAILED = "UPSTREAM_ADAPTATION_FAILED"
     PARSER_NOT_FOUND = "PARSER_NOT_FOUND"
     PAYLOAD_KIND_MISMATCH = "PAYLOAD_KIND_MISMATCH"
@@ -60,10 +63,19 @@ class ParserConfigReference(BaseModel):
 
 
 @dataclass(frozen=True, slots=True)
-class ParserRouteIssue:
-    profile_reference: ProfileReference
+class ParserRoute:
+    producer: str
+    log_type: str
+    payload_kind: PayloadKind
     family: str
     parser_config_id: str | None
+    mapping_source_type: str
+    legacy_log_types: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class ParserRouteIssue:
+    route: ParserRoute
     error_code: ParseErrorCode
 
 
@@ -89,37 +101,35 @@ class ParseProvenance:
 
 @dataclass(frozen=True, slots=True)
 class ParsedRecord:
-    adapted: AdaptedRecord = field(repr=False)
+    decoded: DecodeResult = field(repr=False)
     data: dict[str, JsonValue] = field(repr=False)
     kind: RecordKind
     parser_reference: ParserReference
     evidence: ParsingEvidence
     original_event_type: str | None = field(default=None, repr=False)
+    mapping_source_type: str | None = None
+    adapted: AdaptedRecord | None = field(default=None, repr=False)
     parser_config_reference: ParserConfigReference | None = None
     issues: tuple[DecodeWarning | ParseIssue, ...] = ()
 
     @property
     def raw_record(self) -> RawRecord:
-        return self.adapted.raw_record
+        return self.decoded.raw_record
 
     @property
     def raw_record_id(self) -> UUID:
-        return self.adapted.raw_record_id
+        return self.decoded.raw_record_id
 
     @property
-    def producer_candidate(self) -> str:
-        return self.adapted.producer_candidate
-
-    @property
-    def profile_reference(self) -> ProfileReference:
-        return self.adapted.profile_reference
+    def adaptation_reference(self) -> ProfileReference | None:
+        return self.adapted.profile_reference if self.adapted is not None else None
 
     @property
     def provenance(self) -> ParseProvenance:
         return ParseProvenance(
             self.raw_record_id,
             self.raw_record.payload_sha256,
-            self.adapted.payload_pointer,
+            self.adapted.payload_pointer if self.adapted is not None else "",
         )
 
 

@@ -130,6 +130,16 @@ ContentType = Annotated[
 UtcTimestamp = Annotated[AwareDatetime, AfterValidator(_utc_timestamp)]
 PayloadDigest = Annotated[str, StringConstraints(min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$")]
 
+
+class TimeContext(BaseModel):
+    """Calendar metadata supplied by the client authorized for this source."""
+
+    model_config = ConfigDict(strict=True, frozen=True, extra="forbid", revalidate_instances="always")
+
+    year: int = Field(ge=1, le=9999)
+    utc_offset: str = Field(pattern=r"^[+-](?:[01][0-9]|2[0-3]):[0-5][0-9]\z")
+    source_ref: str | None = Field(default=None, max_length=256, pattern=r"^[A-Za-z0-9_][A-Za-z0-9._/-]*\z")
+
 _CREDENTIAL_CONFIG_KEYS = frozenset({
     "accesstoken", "apikey", "authenticationproof", "authorization", "authproof", "clientsecret",
     "credentialdigest", "credentials", "credentialsecret", "password", "proof", "refreshtoken", "secret",
@@ -158,7 +168,7 @@ def _encode_json(value: object) -> bytes:
         raise IngestionError(ErrorCode.SERIALIZATION_FAILURE) from None
 
 
-def _validate_source_config(config: dict[str, JsonValue]) -> dict[str, JsonValue]:
+def validate_source_config(config: dict[str, JsonValue]) -> dict[str, JsonValue]:
     if len(_encode_json(config)) > limits.MAX_SOURCE_CONFIG_BYTES:
         raise IngestionError(ErrorCode.SOURCE_CONFIG_TOO_LARGE)
 
@@ -191,6 +201,7 @@ class _MessageFields(BaseModel):
     content_type: ContentType = Field(repr=False)
     payload_encoding: Literal["base64"]
     payload: str = Field(repr=False)
+    time_context: TimeContext | None = None
 
     _validated_payload: ValidatedPayload = PrivateAttr()
 
@@ -238,7 +249,7 @@ class InternalEnvelope(_MessageFields):
     @field_validator("source_config")
     @classmethod
     def _check_source_config(cls, config: dict[str, JsonValue]) -> dict[str, JsonValue]:
-        return _validate_source_config(config)
+        return validate_source_config(config)
 
     @model_validator(mode="after")
     def _check_integrity(self) -> Self:
@@ -320,7 +331,8 @@ def build_envelope(
 
 def serialize_envelope(envelope: InternalEnvelope) -> bytes:
     checked = InternalEnvelope.model_validate(envelope)
-    data = _encode_json(checked.model_dump(mode="json"))
+    absent_context = {"time_context"} if checked.time_context is None else None
+    data = _encode_json(checked.model_dump(mode="json", exclude=absent_context))
     if len(data) > limits.MAX_ENVELOPE_BYTES:
         raise IngestionError(ErrorCode.ENVELOPE_TOO_LARGE)
     return data

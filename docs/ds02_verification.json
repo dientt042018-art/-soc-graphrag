@@ -1,0 +1,590 @@
+{
+  "status": "PASS",
+  "archive": "D:\\CDM5\\russellmitchell_no-pcaps.zip",
+  "archive_bytes": 522084364,
+  "archive_sha256": "51a03f51daea0fbbdcfe9b8abe0dbbe10633716f4f98074f861204a162ee1978",
+  "priority": {
+    "suricata/flow": "P0",
+    "suricata/alert": "P0",
+    "suricata/dns": "P1",
+    "openssh/login_success": "P0",
+    "linux_audit/user_auth": "P0",
+    "linux_audit/user_acct": "P1",
+    "linux_audit/user_start": "P1",
+    "apache_access/http_request": "P0"
+  },
+  "baseline_ds01_counts": {
+    "suricata/flow": 413473,
+    "suricata/alert": 10457,
+    "suricata/dns": 194426,
+    "openssh/login_success": 66,
+    "linux_audit/user_auth": 2566,
+    "linux_audit/user_acct": 4474,
+    "linux_audit/user_start": 1915,
+    "apache_access/http_request": 102705
+  },
+  "ds01_count_delta": {
+    "suricata/flow": 0,
+    "suricata/alert": 0,
+    "suricata/dns": 0,
+    "openssh/login_success": 0,
+    "linux_audit/user_auth": 0,
+    "linux_audit/user_acct": 0,
+    "linux_audit/user_start": 0,
+    "apache_access/http_request": 0
+  },
+  "research": {
+    "records": 730082,
+    "raw_bytes": 365645533,
+    "ground_truth_records": 7699,
+    "raw_files": 73,
+    "breakdown": {
+      "group": {
+        "apache_access/http_request": {
+          "records": 102705,
+          "bytes": 26954434
+        },
+        "linux_audit/user_acct": {
+          "records": 4474,
+          "bytes": 976709
+        },
+        "linux_audit/user_auth": {
+          "records": 2566,
+          "bytes": 614455
+        },
+        "linux_audit/user_start": {
+          "records": 1915,
+          "bytes": 349322
+        },
+        "openssh/login_success": {
+          "records": 66,
+          "bytes": 31919
+        },
+        "suricata/alert": {
+          "records": 10457,
+          "bytes": 9418642
+        },
+        "suricata/dns": {
+          "records": 194426,
+          "bytes": 107185800
+        },
+        "suricata/flow": {
+          "records": 413473,
+          "bytes": 220114252
+        }
+      },
+      "host": {
+        "cloud_share": {
+          "records": 50706,
+          "bytes": 20579647
+        },
+        "davey_mail": {
+          "records": 9,
+          "bytes": 1431
+        },
+        "inet-dns": {
+          "records": 7,
+          "bytes": 1102
+        },
+        "inet-firewall": {
+          "records": 197928,
+          "bytes": 109244926
+        },
+        "internal_share": {
+          "records": 72186,
+          "bytes": 41891339
+        },
+        "intranet_server": {
+          "records": 23551,
+          "bytes": 8372905
+        },
+        "mail": {
+          "records": 59523,
+          "bytes": 24960310
+        },
+        "morris_mail": {
+          "records": 7,
+          "bytes": 1118
+        },
+        "vpn": {
+          "records": 195558,
+          "bytes": 103937634
+        },
+        "webserver": {
+          "records": 130607,
+          "bytes": 56655121
+        }
+      },
+      "host_group": {
+        "cloud_share/apache_access/http_request": {
+          "records": 27500,
+          "bytes": 7722393
+        },
+        "cloud_share/linux_audit/user_acct": {
+          "records": 686,
+          "bytes": 134992
+        },
+        "cloud_share/linux_audit/user_start": {
+          "records": 686,
+          "bytes": 126461
+        },
+        "cloud_share/suricata/alert": {
+          "records": 56,
+          "bytes": 51199
+        },
+        "cloud_share/suricata/dns": {
+          "records": 814,
+          "bytes": 383513
+        },
+        "cloud_share/suricata/flow": {
+          "records": 20964,
+          "bytes": 12161089
+        },
+        "davey_mail/openssh/login_success": {
+          "records": 9,
+          "bytes": 1431
+        },
+        "inet-dns/openssh/login_success": {
+          "records": 7,
+          "bytes": 1102
+        },
+        "inet-firewall/linux_audit/user_acct": {
+          "records": 106,
+          "bytes": 20564
+        },
+        "inet-firewall/linux_audit/user_start": {
+          "records": 106,
+          "bytes": 19114
+        },
+        "inet-firewall/suricata/alert": {
+          "records": 5724,
+          "bytes": 5066261
+        },
+        "inet-firewall/suricata/dns": {
+          "records": 103104,
+          "bytes": 59385904
+        },
+        "inet-firewall/suricata/flow": {
+          "records": 88888,
+          "bytes": 44753083
+        },
+        "internal_share/linux_audit/user_acct": {
+          "records": 106,
+          "bytes": 20529
+        },
+        "internal_share/linux_audit/user_start": {
+          "records": 106,
+          "bytes": 19087
+        },
+        "internal_share/openssh/login_success": {
+          "records": 15,
+          "bytes": 11031
+        },
+        "internal_share/suricata/alert": {
+          "records": 25,
+          "bytes": 22428
+        },
+        "internal_share/suricata/dns": {
+          "records": 39981,
+          "bytes": 26490909
+        },
+        "internal_share/suricata/flow": {
+          "records": 31953,
+          "bytes": 15327355
+        },
+        "intranet_server/apache_access/http_request": {
+          "records": 11130,
+          "bytes": 2256504
+        },
+        "intranet_server/linux_audit/user_acct": {
+          "records": 305,
+          "bytes": 59486
+        },
+        "intranet_server/linux_audit/user_auth": {
+          "records": 1,
+          "bytes": 200
+        },
+        "intranet_server/linux_audit/user_start": {
+          "records": 306,
+          "bytes": 55724
+        },
+        "intranet_server/openssh/login_success": {
+          "records": 25,
+          "bytes": 16774
+        },
+        "intranet_server/suricata/alert": {
+          "records": 44,
+          "bytes": 40219
+        },
+        "intranet_server/suricata/dns": {
+          "records": 698,
+          "bytes": 323750
+        },
+        "intranet_server/suricata/flow": {
+          "records": 11042,
+          "bytes": 5620248
+        },
+        "mail/linux_audit/user_acct": {
+          "records": 2867,
+          "bytes": 662669
+        },
+        "mail/linux_audit/user_auth": {
+          "records": 2565,
+          "bytes": 614255
+        },
+        "mail/linux_audit/user_start": {
+          "records": 307,
+          "bytes": 55824
+        },
+        "mail/openssh/login_success": {
+          "records": 3,
+          "bytes": 463
+        },
+        "mail/suricata/alert": {
+          "records": 12,
+          "bytes": 5070
+        },
+        "mail/suricata/dns": {
+          "records": 22650,
+          "bytes": 7548324
+        },
+        "mail/suricata/flow": {
+          "records": 31119,
+          "bytes": 16073705
+        },
+        "morris_mail/openssh/login_success": {
+          "records": 7,
+          "bytes": 1118
+        },
+        "vpn/linux_audit/user_acct": {
+          "records": 106,
+          "bytes": 20516
+        },
+        "vpn/linux_audit/user_start": {
+          "records": 106,
+          "bytes": 19075
+        },
+        "vpn/suricata/alert": {
+          "records": 2089,
+          "bytes": 1849123
+        },
+        "vpn/suricata/dns": {
+          "records": 25651,
+          "bytes": 12328001
+        },
+        "vpn/suricata/flow": {
+          "records": 167606,
+          "bytes": 89720919
+        },
+        "webserver/apache_access/http_request": {
+          "records": 64075,
+          "bytes": 16975537
+        },
+        "webserver/linux_audit/user_acct": {
+          "records": 298,
+          "bytes": 57953
+        },
+        "webserver/linux_audit/user_start": {
+          "records": 298,
+          "bytes": 54037
+        },
+        "webserver/suricata/alert": {
+          "records": 2507,
+          "bytes": 2384342
+        },
+        "webserver/suricata/dns": {
+          "records": 1528,
+          "bytes": 725399
+        },
+        "webserver/suricata/flow": {
+          "records": 61901,
+          "bytes": 36457853
+        }
+      },
+      "priority": {
+        "P0": {
+          "records": 529267,
+          "bytes": 257133702
+        },
+        "P1": {
+          "records": 200815,
+          "bytes": 108511831
+        }
+      },
+      "source": {
+        "apache_access": {
+          "records": 102705,
+          "bytes": 26954434
+        },
+        "linux_audit": {
+          "records": 8955,
+          "bytes": 1940486
+        },
+        "openssh": {
+          "records": 66,
+          "bytes": 31919
+        },
+        "suricata": {
+          "records": 618356,
+          "bytes": 336718694
+        }
+      }
+    },
+    "path": "D:\\SOC-Datasets\\russellmitchell_research"
+  },
+  "development": {
+    "records": 266,
+    "raw_bytes": 82298,
+    "ground_truth_records": 45,
+    "raw_files": 36,
+    "breakdown": {
+      "group": {
+        "apache_access/http_request": {
+          "records": 96,
+          "bytes": 19962
+        },
+        "linux_audit/user_acct": {
+          "records": 28,
+          "bytes": 5591
+        },
+        "linux_audit/user_auth": {
+          "records": 7,
+          "bytes": 1622
+        },
+        "linux_audit/user_start": {
+          "records": 23,
+          "bytes": 4184
+        },
+        "openssh/login_success": {
+          "records": 29,
+          "bytes": 4612
+        },
+        "suricata/alert": {
+          "records": 9,
+          "bytes": 8638
+        },
+        "suricata/dns": {
+          "records": 22,
+          "bytes": 11118
+        },
+        "suricata/flow": {
+          "records": 52,
+          "bytes": 26571
+        }
+      },
+      "host": {
+        "cloud_share": {
+          "records": 11,
+          "bytes": 4969
+        },
+        "davey_mail": {
+          "records": 9,
+          "bytes": 1431
+        },
+        "inet-dns": {
+          "records": 7,
+          "bytes": 1102
+        },
+        "inet-firewall": {
+          "records": 32,
+          "bytes": 14284
+        },
+        "internal_share": {
+          "records": 6,
+          "bytes": 1116
+        },
+        "intranet_server": {
+          "records": 149,
+          "bytes": 44981
+        },
+        "mail": {
+          "records": 33,
+          "bytes": 11059
+        },
+        "morris_mail": {
+          "records": 7,
+          "bytes": 1118
+        },
+        "vpn": {
+          "records": 6,
+          "bytes": 1122
+        },
+        "webserver": {
+          "records": 6,
+          "bytes": 1116
+        }
+      },
+      "host_group": {
+        "cloud_share/linux_audit/user_acct": {
+          "records": 3,
+          "bytes": 587
+        },
+        "cloud_share/linux_audit/user_start": {
+          "records": 3,
+          "bytes": 548
+        },
+        "cloud_share/suricata/alert": {
+          "records": 3,
+          "bytes": 2659
+        },
+        "cloud_share/suricata/flow": {
+          "records": 2,
+          "bytes": 1175
+        },
+        "davey_mail/openssh/login_success": {
+          "records": 9,
+          "bytes": 1431
+        },
+        "inet-dns/openssh/login_success": {
+          "records": 7,
+          "bytes": 1102
+        },
+        "inet-firewall/linux_audit/user_acct": {
+          "records": 3,
+          "bytes": 582
+        },
+        "inet-firewall/linux_audit/user_start": {
+          "records": 3,
+          "bytes": 540
+        },
+        "inet-firewall/suricata/dns": {
+          "records": 17,
+          "bytes": 8998
+        },
+        "inet-firewall/suricata/flow": {
+          "records": 9,
+          "bytes": 4164
+        },
+        "internal_share/linux_audit/user_acct": {
+          "records": 3,
+          "bytes": 579
+        },
+        "internal_share/linux_audit/user_start": {
+          "records": 3,
+          "bytes": 537
+        },
+        "intranet_server/apache_access/http_request": {
+          "records": 96,
+          "bytes": 19962
+        },
+        "intranet_server/linux_audit/user_acct": {
+          "records": 7,
+          "bytes": 1439
+        },
+        "intranet_server/linux_audit/user_auth": {
+          "records": 1,
+          "bytes": 200
+        },
+        "intranet_server/linux_audit/user_start": {
+          "records": 5,
+          "bytes": 942
+        },
+        "intranet_server/openssh/login_success": {
+          "records": 3,
+          "bytes": 498
+        },
+        "intranet_server/suricata/alert": {
+          "records": 6,
+          "bytes": 5979
+        },
+        "intranet_server/suricata/dns": {
+          "records": 5,
+          "bytes": 2120
+        },
+        "intranet_server/suricata/flow": {
+          "records": 26,
+          "bytes": 13841
+        },
+        "mail/linux_audit/user_acct": {
+          "records": 6,
+          "bytes": 1243
+        },
+        "mail/linux_audit/user_auth": {
+          "records": 6,
+          "bytes": 1422
+        },
+        "mail/linux_audit/user_start": {
+          "records": 3,
+          "bytes": 540
+        },
+        "mail/openssh/login_success": {
+          "records": 3,
+          "bytes": 463
+        },
+        "mail/suricata/flow": {
+          "records": 15,
+          "bytes": 7391
+        },
+        "morris_mail/openssh/login_success": {
+          "records": 7,
+          "bytes": 1118
+        },
+        "vpn/linux_audit/user_acct": {
+          "records": 3,
+          "bytes": 582
+        },
+        "vpn/linux_audit/user_start": {
+          "records": 3,
+          "bytes": 540
+        },
+        "webserver/linux_audit/user_acct": {
+          "records": 3,
+          "bytes": 579
+        },
+        "webserver/linux_audit/user_start": {
+          "records": 3,
+          "bytes": 537
+        }
+      },
+      "priority": {
+        "P0": {
+          "records": 193,
+          "bytes": 61405
+        },
+        "P1": {
+          "records": 73,
+          "bytes": 20893
+        }
+      },
+      "source": {
+        "apache_access": {
+          "records": 96,
+          "bytes": 19962
+        },
+        "linux_audit": {
+          "records": 58,
+          "bytes": 11397
+        },
+        "openssh": {
+          "records": 29,
+          "bytes": 4612
+        },
+        "suricata": {
+          "records": 83,
+          "bytes": 46327
+        }
+      }
+    },
+    "path": "D:\\SOC-Datasets\\russellmitchell_development"
+  },
+  "collector_aliases_verified": 3,
+  "original_sidecar_records": 61862,
+  "relationships_verified": {
+    "alert_flow_same_sensor_id_interval_tuple": 9,
+    "apache_flow_endpoint_time_candidate": 3,
+    "dns_flow_same_sensor_id_interval_tuple": 22,
+    "ssh_audit_same_host_pid_account_ip_within_2s": 6,
+    "ssh_flow_tuple_time_candidate": 6
+  },
+  "checks": {
+    "archive_digest": "PASS",
+    "group_host_counts": "PASS",
+    "all_raw_sha256": "PASS",
+    "archive_traceability": "PASS",
+    "timestamp_and_record_boundaries": "PASS",
+    "development_subset": "PASS",
+    "label_coordinates": "PASS",
+    "scope": "PASS",
+    "linked_evidence": "PASS"
+  }
+}

@@ -2,9 +2,8 @@ from copy import deepcopy
 
 from pydantic import ConfigDict, JsonValue, TypeAdapter, ValidationError
 
-from ..decoder.models import PayloadKind
-from ..source_adapter.models import AdaptResult, AdaptStatus, ParserRoute
-from ..source_adapter.registry import ProfileRegistry
+from ..decoder.models import DecodeResult, DecodeStatus, PayloadKind
+from ..source_adapter.models import AdaptedRecord, AdaptResult, AdaptStatus
 from .config_loader import LoadedParserConfig
 from .config_registry import ParserConfigRegistry
 from .models import (
@@ -13,6 +12,7 @@ from .models import (
     ParseResult,
     ParserFailure,
     ParserOutput,
+    ParserRoute,
     ParserRouteIssue,
     ParseStatus,
 )
@@ -21,13 +21,46 @@ from .registry import ParserRegistration, ParserRegistry
 _JSON_OBJECT = TypeAdapter(dict[str, JsonValue], config=ConfigDict(allow_inf_nan=False))
 
 
+_DEFAULT_ROUTES = (
+    ParserRoute(
+        "suricata",
+        "flow",
+        PayloadKind.JSON_OBJECT,
+        "structured",
+        "suricata.eve.flow",
+        "eve_json",
+    ),
+    ParserRoute(
+        "openssh",
+        "ssh_login_accepted",
+        PayloadKind.TEXT,
+        "text",
+        "openssh.auth.accepted",
+        "syslog_text",
+        ("ssh-accepted",),
+    ),
+    ParserRoute(
+        "ansible",
+        "host_facts_snapshot",
+        PayloadKind.JSON_OBJECT,
+        "structured",
+        "ansible.facts.host",
+        "gathered_facts_json",
+        ("ansible-facts",),
+    ),
+)
+
+
 class ParserService:
     def __init__(
         self,
         registry: ParserRegistry,
         config_registry: ParserConfigRegistry | None = None,
+        *,
+        routes: tuple[ParserRoute, ...] = _DEFAULT_ROUTES,
     ) -> None:
         self._registry = registry
+        self._routes = routes
         self._configs = (
             config_registry if config_registry is not None else ParserConfigRegistry()
         )
@@ -52,30 +85,69 @@ class ParserService:
             return ParseErrorCode.PARSER_CONFIG_FAMILY_MISMATCH
         return parser, loaded
 
-    def preflight(self, profiles: ProfileRegistry) -> tuple[ParserRouteIssue, ...]:
+    def preflight(self) -> tuple[ParserRouteIssue, ...]:
         issues = []
-        for loaded in profiles.profiles:
-            profile = loaded.profile
-            route = profile.parser
-            result = self._resolve_route(route, profile.adaptation.output_kind)
+        keys = set()
+        for route in self._routes:
+            result = self._resolve_route(route, route.payload_kind)
             if isinstance(result, ParseErrorCode):
-                issues.append(
-                    ParserRouteIssue(
-                        loaded.reference, route.family, route.parser_config_id, result
+                issues.append(ParserRouteIssue(route, result))
+            for hint in (route.log_type, *route.legacy_log_types):
+                key = (route.producer, hint)
+                if key in keys:
+                    issues.append(
+                        ParserRouteIssue(route, ParseErrorCode.PARSER_ROUTE_AMBIGUOUS)
                     )
-                )
+                keys.add(key)
         return tuple(issues)
 
-    def parse(self, adapted: AdaptResult) -> ParseResult:
-        if adapted.status is not AdaptStatus.ADAPTED:
+    def parse(self, record: DecodeResult | AdaptedRecord | AdaptResult) -> ParseResult:
+        if isinstance(record, AdaptResult):
+            if record.status is AdaptStatus.BYPASSED:
+                assert record.decoded is not None
+                record = record.decoded
+            elif record.status is AdaptStatus.ADAPTED:
+                assert record.adapted_record is not None
+                record = record.adapted_record
+            else:
+                return ParseResult(
+                    ParseStatus.REJECTED,
+                    error_code=ParseErrorCode.UPSTREAM_ADAPTATION_FAILED,
+                )
+
+        adapted = record if isinstance(record, AdaptedRecord) else None
+        decoded = adapted.decoded if adapted is not None else record
+        assert isinstance(decoded, DecodeResult)
+        if decoded.status is not DecodeStatus.DECODED:
             return ParseResult(
-                ParseStatus.REJECTED,
-                error_code=ParseErrorCode.UPSTREAM_ADAPTATION_FAILED,
+                ParseStatus.REJECTED, error_code=ParseErrorCode.UPSTREAM_DECODE_FAILED
+            )
+        assert decoded.payload is not None
+        payload = adapted.payload if adapted is not None else decoded.payload.value
+        kind = adapted.payload_kind if adapted is not None else decoded.payload.kind
+        raw = decoded.raw_record
+        matches = [
+            route
+            for route in self._routes
+            if route.producer == raw.source.producer_hint
+            and raw.log_type_hint in (route.log_type, *route.legacy_log_types)
+        ]
+        if not matches:
+            return ParseResult(
+                ParseStatus.REJECTED, error_code=ParseErrorCode.PARSER_ROUTE_NOT_FOUND
+            )
+        if len(matches) > 1:
+            return ParseResult(
+                ParseStatus.CONFIGURATION_ERROR,
+                error_code=ParseErrorCode.PARSER_ROUTE_AMBIGUOUS,
             )
 
-        record = adapted.adapted_record
-        assert record is not None
-        resolved = self._resolve_route(record.parser_route, record.payload_kind)
+        route = matches[0]
+        resolved = (
+            self._resolve_route(route, kind)
+            if kind is route.payload_kind
+            else ParseErrorCode.PAYLOAD_KIND_MISMATCH
+        )
         if isinstance(resolved, ParseErrorCode):
             status = (
                 ParseStatus.REJECTED
@@ -86,7 +158,7 @@ class ParserService:
 
         parser, loaded = resolved
         config = loaded.config if loaded is not None else None
-        outcome = parser.handler.parse(deepcopy(record.payload), config=config)
+        outcome = parser.handler.parse(deepcopy(payload), config=config)
         if isinstance(outcome, ParserFailure):
             return ParseResult(ParseStatus.REJECTED, error_code=outcome.code)
         if not isinstance(outcome, ParserOutput):
@@ -101,15 +173,17 @@ class ParserService:
         return ParseResult(
             ParseStatus.PARSED,
             parsed_record=ParsedRecord(
-                adapted=record,
+                decoded=decoded,
+                adapted=adapted,
                 data=data,
                 kind=outcome.kind,
                 parser_reference=parser.reference,
                 evidence=outcome.evidence,
-                original_event_type=outcome.original_event_type,
+                original_event_type=route.log_type,
+                mapping_source_type=route.mapping_source_type,
                 parser_config_reference=loaded.reference
                 if loaded is not None
                 else None,
-                issues=(*record.issues, *outcome.issues),
+                issues=(*decoded.warnings, *outcome.issues),
             ),
         )

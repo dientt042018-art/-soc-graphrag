@@ -45,6 +45,33 @@ def ssh(timestamp="Jan  7 13:02:09"):
     ).encode()
 
 
+def without_parsed_fields(result, *fields):
+    parsed = result.parsed_record
+    return replace(
+        result,
+        parsed_record=replace(
+            parsed,
+            data={
+                key: value for key, value in parsed.data.items() if key not in fields
+            },
+        ),
+    )
+
+
+def without_recognized_producer(result):
+    parsed = result.parsed_record
+    raw = parsed.raw_record
+    changed = raw.model_copy(
+        update={"source": raw.source.model_copy(update={"producer_hint": None})}
+    )
+    return replace(
+        result,
+        parsed_record=replace(
+            parsed, decoded=replace(parsed.decoded, raw_record=changed)
+        ),
+    )
+
+
 @pytest.fixture(scope="module")
 def pipeline():
     profiles = ProfileRegistry.from_directory(ROOT / "resources/source_profiles")
@@ -98,7 +125,7 @@ def producer_evidence(parsed, **overrides):
         **{
             "scope": scope(parsed),
             "origin": "trusted_internal_caller",
-            "producer_type": parsed.producer_candidate,
+            "producer_type": parsed.raw_record.source.producer_hint,
             "original_event_type": parsed.original_event_type,
             "parser_config_reference": parsed.parser_config_reference,
             "semantic_rule": parsed.evidence.original_event_type_rule,
@@ -140,7 +167,8 @@ def test_builds_real_contract_keep_sidecar_and_input_separate(builder, pipeline)
     assert value.source_context.source_type == "eve_json"
     assert value.source_context.source_type != record.raw_record.source.source_type_hint
     assert value.source_context.original_event_type == "flow"
-    assert "producer_type" not in value.source_context.model_fields_set
+    assert value.source_context.producer_type == "suricata"
+    assert not evidence.attribution_refs and result.trace.producer_attestation is None
     assert value.provenance.processing_run_id == "fixture-run"
     assert value.provenance.processing_unit_id == "fixture-unit"
     expected_ref = {
@@ -152,11 +180,12 @@ def test_builds_real_contract_keep_sidecar_and_input_separate(builder, pipeline)
         "adaptation_pointer": "",
     }
     assert value.provenance.raw_refs == [result.trace.raw_reference] == [expected_ref]
-    assert result.trace.profile_reference is record.profile_reference
+    assert result.trace.adaptation_reference is record.adaptation_reference
     assert result.trace.parser_reference is record.parser_reference
     assert result.trace.parser_config_reference is record.parser_config_reference
     assert result.trace.parsing_evidence is record.evidence
     assert result.issues[0].code == "PRODUCER_EVIDENCE_MISSING"
+    assert result.issues[0].kind == "WARNING"
     value.parsed_record.data["flow"]["pkts_toserver"] = 21
     assert record.data == data_before
     assert record.raw_record.model_dump() == raw_before
@@ -298,17 +327,17 @@ def test_ssh_without_time_preserves_text_and_records_gap(builder, pipeline):
         (
             "Nov  3 01:30:00",
             {"year": 2024, "iana_zone": "America/New_York"},
-            BuildStatus.INVALID_INPUT,
+            BuildStatus.BUILT,
         ),
         (
             "Mar 10 02:30:00",
             {"year": 2024, "iana_zone": "America/New_York"},
-            BuildStatus.EVIDENCE_CONFLICT,
+            BuildStatus.BUILT,
         ),
         (
             "Jan  7 13:02:09",
             {"year": 2022, "utc_offset": "+99:00"},
-            BuildStatus.INVALID_INPUT,
+            BuildStatus.BUILT,
         ),
         (
             "Jan  7 13:02:09",
@@ -324,7 +353,7 @@ def test_ssh_without_time_preserves_text_and_records_gap(builder, pipeline):
         (
             "Jan  7 13:02:09",
             {"year": 2022, "iana_zone": "Invalid/Zone"},
-            BuildStatus.INVALID_INPUT,
+            BuildStatus.BUILT,
         ),
     ],
 )
@@ -341,8 +370,8 @@ def test_ssh_time_scope_offset_zone_and_fold(
             result.source_evidence.time.context
             == result.mapping_input.source_context.trusted_time_context
         )
-        assert result.source_evidence.time.ambiguous_local_time == (
-            "fold" in parameters
+        assert result.source_evidence.time.fold_references == parameters.get(
+            "fold_references", ()
         )
         assert result.mapping_input.parsed_record.data["timestamp_text"] == timestamp
     else:
@@ -386,64 +415,34 @@ def test_time_scope_and_snapshot_consistency(builder, pipeline):
         assert result.issues[-1].code == "TIME_EVIDENCE_CONFLICT"
 
 
-def test_ansible_aliases_are_minimal_preserve_null_and_keep_trace(builder, pipeline):
+def test_ansible_preserves_native_fields_without_aliases(builder, pipeline):
     parsed = pipeline("ansible")
-    native = parsed.parsed_record.data
+    before = deepcopy(parsed.parsed_record.data)
     result = builder.build(parsed, context())
     assert result.status is BuildStatus.BUILT
-    projected = result.mapping_input.parsed_record.data
-    assert projected["ansible_hostname"] == "fixture"
-    assert projected["ansible_date_time"] == {"iso8601": "2022-01-07T13:02:09Z"}
-    assert projected["ansible_default_ipv4"] == {
-        "address": "192.0.2.1",
-        "interface": None,
-    }
-    assert "macaddress" not in projected["ansible_default_ipv4"]
-    assert "ansible_default_ipv4" not in native
-    traces = result.trace.aliases
-    assert len(traces) == 7
-    assert all(trace.raw_reference == result.trace.raw_reference for trace in traces)
-    assert all(
-        trace.alias_reference == result.trace.alias_reference for trace in traces
-    )
-    assert any(
-        trace.source_pointer == "/default_ipv4/interface"
-        and trace.destination_pointer == "/ansible_default_ipv4/interface"
-        for trace in traces
-    )
+    assert result.mapping_input.parsed_record.data == before
+    assert parsed.parsed_record.data == before
+    assert before["default_ipv4"]["interface"] is None
+    assert "ansible_hostname" not in result.mapping_input.parsed_record.data
 
 
 @pytest.mark.parametrize(
-    "alias",
+    "extra",
     [
         b',"ansible_hostname":null',
         b',"ansible_default_ipv4":false',
         b',"ansible_default_ipv4":{"interface":false}',
     ],
 )
-def test_alias_conflict_never_overwrites_or_publishes(builder, pipeline, alias):
-    parsed = pipeline("ansible", FACTS[:-1] + alias + b"}")
+def test_extra_source_fields_are_preserved_without_alias_conflicts(
+    builder, pipeline, extra
+):
+    parsed = pipeline("ansible", FACTS[:-1] + extra + b"}")
     before = deepcopy(parsed.parsed_record.data)
     result = builder.build(parsed, context())
-    assert result.status is BuildStatus.EVIDENCE_CONFLICT
-    assert result.mapping_input is result.source_evidence is result.trace is None
-    assert result.issues[-1].code == "ANSIBLE_FACT_ALIAS_CONFLICT"
-    assert result.issues[-1].kind == "CONFLICT"
-    assert parsed.parsed_record.data == before
-
-
-def test_existing_matching_alias_traces_without_overwrite(builder, pipeline):
-    parsed = pipeline("ansible", FACTS[:-1] + b',"ansible_hostname":"fixture"}')
-    result = builder.build(parsed, context())
     assert result.status is BuildStatus.BUILT
-    assert (
-        next(
-            trace
-            for trace in result.trace.aliases
-            if trace.source_pointer == "/hostname"
-        ).action
-        == "matched"
-    )
+    assert result.mapping_input.parsed_record.data == before
+    assert parsed.parsed_record.data == before
 
 
 def test_upstream_failure_and_unknown_route(builder, pipeline):
