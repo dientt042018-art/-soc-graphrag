@@ -1,0 +1,985 @@
+{
+  "milestone": "INT.10C",
+  "acceptance": "PASS",
+  "baseline": {
+    "branch": "fix05b-parser",
+    "commit": "9c40da05e2bb1dd1479e4026c9062116f0374521"
+  },
+  "offline": {
+    "outcome": "PASS",
+    "corpus": {
+      "fixture_sha256": "2508c5689bdfc6345fe25a668bec6d1c499770b1a0e7634123abb05ba8b997b3",
+      "oracle_review_sha256": "73572cf908ed57fcb5ea580b4c31d5e740365b0c8ee94219d5d2bb04bd583631",
+      "oracle_passed": 50,
+      "plans_ready": 40,
+      "plans_blocked": 10,
+      "planned_business_cases": 39,
+      "known_contract_gap": {
+        "case_id": "U36",
+        "reason": "AUDIT_TARGET_SUBTYPE_IS_NOT_A_TYPED_CORRELATION_CONSTRAINT"
+      }
+    },
+    "executor_tests": {
+      "passed": 23,
+      "fixture": "SQLite with INT.09C and a Neo4j driver double"
+    },
+    "focused_backend": {
+      "passed": 393,
+      "prior_milestones": 370
+    },
+    "frontend_int09e": {
+      "passed": 5
+    },
+    "full_backend": {
+      "passed": 1978,
+      "failed": 61,
+      "errors": 61,
+      "skipped": 19,
+      "subtests_passed": 803,
+      "baseline_source": "docs/fix06a_schema_revision_verification.json",
+      "baseline_node_ids_and_outcomes_matched": 122,
+      "new": [],
+      "missing": [],
+      "status_changed": []
+    },
+    "ruff_check": "PASS",
+    "ruff_format": "PASS",
+    "git_diff_check": "PASS"
+  },
+  "runtime": {
+    "outcome": "PASS",
+    "cases_executed": 39,
+    "case_statuses": {
+      "PASS": 39,
+      "KNOWN_CONTRACT_LIMIT": 1,
+      "EXPECTED_BLOCK": 10
+    },
+    "state_preserved": true,
+    "session_snapshot": false,
+    "raw_sampled_sources": 17,
+    "cases": [
+      {
+        "case_id": "U01",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 1,
+        "objectives": {
+          "alert": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 6,
+            "expected_pairs": 0,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U02",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 1,
+        "objectives": {
+          "alert": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 3,
+            "expected_pairs": 0,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U03",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 1,
+        "objectives": {
+          "flow": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 5,
+            "expected_pairs": 0,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U04",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 1,
+        "objectives": {
+          "http_request": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 72,
+            "expected_pairs": 0,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U05",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 1,
+        "objectives": {
+          "http_request": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 41,
+            "expected_pairs": 0,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U06",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 4,
+        "objectives": {
+          "alert": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 3,
+            "expected_pairs": 0,
+            "diagnostics": []
+          },
+          "matches": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 0,
+            "expected_pairs": 3,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U07",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 4,
+        "objectives": {
+          "alert": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 3,
+            "expected_pairs": 0,
+            "diagnostics": []
+          },
+          "matches": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 0,
+            "expected_pairs": 3,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U08",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 4,
+        "objectives": {
+          "alert": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 3,
+            "expected_pairs": 0,
+            "diagnostics": []
+          },
+          "matches": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 0,
+            "expected_pairs": 3,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U09",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 1,
+        "objectives": {
+          "dns": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 0,
+            "expected_pairs": 0,
+            "diagnostics": []
+          },
+          "matches": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 0,
+            "expected_pairs": 0,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U10",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 1,
+        "objectives": {
+          "types": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 37,
+            "expected_pairs": 0,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U11",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 1,
+        "objectives": {
+          "http_request": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 0,
+            "expected_pairs": 0,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U12",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 4,
+        "objectives": {
+          "alert": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 3,
+            "expected_pairs": 0,
+            "diagnostics": []
+          },
+          "matches": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 0,
+            "expected_pairs": 3,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U13",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 4,
+        "objectives": {
+          "alert": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 3,
+            "expected_pairs": 0,
+            "diagnostics": []
+          },
+          "matches": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 0,
+            "expected_pairs": 3,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U14",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 1,
+        "objectives": {
+          "http_request": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 41,
+            "expected_pairs": 0,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U15",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 9,
+        "objectives": {
+          "identities": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 4,
+            "expected_pairs": 0,
+            "diagnostics": []
+          },
+          "alert": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 3,
+            "expected_pairs": 0,
+            "diagnostics": []
+          },
+          "http_request": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 41,
+            "expected_pairs": 0,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U16",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 2,
+        "objectives": {
+          "http_request": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 41,
+            "expected_pairs": 0,
+            "diagnostics": []
+          },
+          "user_auth": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 1,
+            "expected_pairs": 0,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U17",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 4,
+        "objectives": {
+          "http_request": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 41,
+            "expected_pairs": 0,
+            "diagnostics": []
+          },
+          "user_auth": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 1,
+            "expected_pairs": 0,
+            "diagnostics": []
+          },
+          "user_acct": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 1,
+            "expected_pairs": 0,
+            "diagnostics": []
+          },
+          "user_start": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 2,
+            "expected_pairs": 0,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U18",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 4,
+        "objectives": {
+          "alert": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 3,
+            "expected_pairs": 0,
+            "diagnostics": []
+          },
+          "matches": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 0,
+            "expected_pairs": 3,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U19",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 13,
+        "objectives": {
+          "dns": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 12,
+            "expected_pairs": 0,
+            "diagnostics": []
+          },
+          "matches": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 0,
+            "expected_pairs": 12,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U20",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 4,
+        "objectives": {
+          "alert": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 3,
+            "expected_pairs": 0,
+            "diagnostics": []
+          },
+          "matches": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 0,
+            "expected_pairs": 3,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U21",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 1,
+        "objectives": {
+          "ssh_login_accepted": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 29,
+            "expected_pairs": 0,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U22",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 1,
+        "objectives": {
+          "ssh_login_accepted": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 3,
+            "expected_pairs": 0,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U23",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 1,
+        "objectives": {
+          "ssh_login_accepted": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 3,
+            "expected_pairs": 0,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U24",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 1,
+        "objectives": {
+          "user_auth": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 3,
+            "expected_pairs": 0,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U25",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 4,
+        "objectives": {
+          "ssh_login_accepted": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 3,
+            "expected_pairs": 0,
+            "diagnostics": []
+          },
+          "user_auth": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 1,
+            "expected_pairs": 0,
+            "diagnostics": []
+          },
+          "user_acct": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 4,
+            "expected_pairs": 0,
+            "diagnostics": []
+          },
+          "user_start": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 1,
+            "expected_pairs": 0,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U26",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 4,
+        "objectives": {
+          "ssh_login_accepted": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 3,
+            "expected_pairs": 0,
+            "diagnostics": []
+          },
+          "matches": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 0,
+            "expected_pairs": 3,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U27",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 4,
+        "objectives": {
+          "ssh_login_accepted": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 3,
+            "expected_pairs": 0,
+            "diagnostics": []
+          },
+          "matches": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 0,
+            "expected_pairs": 3,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U28",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 1,
+        "objectives": {
+          "identities": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 3,
+            "expected_pairs": 0,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U29",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 1,
+        "objectives": {
+          "user_auth": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 3,
+            "expected_pairs": 0,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U30",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 1,
+        "objectives": {
+          "user_acct": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 7,
+            "expected_pairs": 0,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U31",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 4,
+        "objectives": {
+          "ssh_login_accepted": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 3,
+            "expected_pairs": 0,
+            "diagnostics": []
+          },
+          "observed_ips": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 3,
+            "expected_pairs": 0,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U32",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 4,
+        "objectives": {
+          "ssh_login_accepted": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 3,
+            "expected_pairs": 0,
+            "diagnostics": []
+          },
+          "matches": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 0,
+            "expected_pairs": 3,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U33",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 7,
+        "objectives": {
+          "ssh_login_accepted": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 3,
+            "expected_pairs": 0,
+            "diagnostics": []
+          },
+          "matches": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 0,
+            "expected_pairs": 3,
+            "diagnostics": []
+          },
+          "observed_ips": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 3,
+            "expected_pairs": 0,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U34",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 2,
+        "objectives": {
+          "ssh_login_accepted": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 3,
+            "expected_pairs": 0,
+            "diagnostics": []
+          },
+          "user_auth": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 3,
+            "expected_pairs": 0,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U35",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 6,
+        "objectives": {
+          "ssh_login_accepted": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 3,
+            "expected_pairs": 0,
+            "diagnostics": []
+          },
+          "http_request": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 72,
+            "expected_pairs": 0,
+            "diagnostics": []
+          },
+          "observed_ips": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 3,
+            "expected_pairs": 0,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U36",
+        "status": "KNOWN_CONTRACT_LIMIT",
+        "reason": "AUDIT_TARGET_SUBTYPE_IS_NOT_A_TYPED_CORRELATION_CONSTRAINT"
+      },
+      {
+        "case_id": "U37",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 4,
+        "objectives": {
+          "identities": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 3,
+            "expected_pairs": 0,
+            "diagnostics": []
+          },
+          "ssh_login_accepted": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 0,
+            "expected_pairs": 0,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U38",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 2,
+        "objectives": {
+          "ssh_login_accepted": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 3,
+            "expected_pairs": 0,
+            "diagnostics": []
+          },
+          "user_start": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 1,
+            "expected_pairs": 0,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U39",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 2,
+        "objectives": {
+          "ssh_login_accepted": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 3,
+            "expected_pairs": 0,
+            "diagnostics": []
+          },
+          "user_auth": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 3,
+            "expected_pairs": 0,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U40",
+        "status": "PASS",
+        "execution": "COMPLETE",
+        "tool_calls": 3,
+        "objectives": {
+          "identities": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 2,
+            "expected_pairs": 0,
+            "diagnostics": []
+          },
+          "ssh_login_accepted": {
+            "matches": true,
+            "status": "COMPLETE",
+            "expected_members": 6,
+            "expected_pairs": 0,
+            "diagnostics": []
+          }
+        },
+        "diagnostics": []
+      },
+      {
+        "case_id": "U41",
+        "status": "EXPECTED_BLOCK",
+        "reason": "TIME_REQUIRED"
+      },
+      {
+        "case_id": "U42",
+        "status": "EXPECTED_BLOCK",
+        "reason": "SEED_REQUIRED"
+      },
+      {
+        "case_id": "U43",
+        "status": "EXPECTED_BLOCK",
+        "reason": "SCOPE_REQUIRED"
+      },
+      {
+        "case_id": "U44",
+        "status": "EXPECTED_BLOCK",
+        "reason": "SCOPE_REQUIRED"
+      },
+      {
+        "case_id": "U45",
+        "status": "EXPECTED_BLOCK",
+        "reason": "TIME_REQUIRED"
+      },
+      {
+        "case_id": "U46",
+        "status": "EXPECTED_BLOCK",
+        "reason": "UNSUPPORTED_DATA"
+      },
+      {
+        "case_id": "U47",
+        "status": "EXPECTED_BLOCK",
+        "reason": "UNSUPPORTED_DATA"
+      },
+      {
+        "case_id": "U48",
+        "status": "EXPECTED_BLOCK",
+        "reason": "UNSUPPORTED_DATA"
+      },
+      {
+        "case_id": "U49",
+        "status": "EXPECTED_BLOCK",
+        "reason": "UNSUPPORTED_CAPABILITY"
+      },
+      {
+        "case_id": "U50",
+        "status": "EXPECTED_BLOCK",
+        "reason": "UNSUPPORTED_CAPABILITY"
+      }
+    ]
+  },
+  "llm_calls": 0,
+  "runtime_verifier_fix": {
+    "outcome": "PASS",
+    "previous_exception": "KeyError: 'observations_json'",
+    "previous_row_source": "INT.09C FindEvents Event summary",
+    "reference_row_source": "ACK-verified GraphQueryService.events",
+    "alert_regression_occurrence_counts": [
+      1,
+      2
+    ]
+  },
+  "scoped_observation_contract": {
+    "operation": "GetEvent",
+    "selector": [
+      "scope",
+      "source_id",
+      "projection_fingerprint"
+    ],
+    "proof": "Event ACK, archived projection and scoped Neo4j occurrence readback",
+    "runtime_cases_confirmed": [
+      "U31",
+      "U33",
+      "U35"
+    ],
+    "fallback": "No evidence returned when selected scope, ACK or matching occurrence is unavailable"
+  }
+}

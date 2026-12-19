@@ -6,7 +6,9 @@ reader retains its ownership/lock/ACK/fingerprint checks for every operation.
 
 from collections import Counter
 from dataclasses import dataclass
+from uuid import UUID
 
+from soc_graphrag.modules.knowledge_graph import mapping_v21 as mapping
 from soc_graphrag.modules.knowledge_graph import retrieval_v21 as base
 from soc_graphrag.modules.knowledge_graph import schema_v21 as s
 from soc_graphrag.modules.knowledge_graph.runtime_retrieval_v21 import (
@@ -56,6 +58,102 @@ class GraphQueryService(RuntimeEvidenceReader):
     keep the graph stable across pages. Calls do not create a session-wide
     snapshot. No new authorization boundary is implied by this subclass.
     """
+
+    def scoped_observations(
+        self, record_id, *, scope, source_id, projection_fingerprint
+    ):
+        """Read only resolved observations in one verified scope of an ACKed Event."""
+        s.canonical_uuid(record_id, 5)
+        s.canonical_uuid(source_id, 4)
+        self._check_scope(scope)
+        s.digest(projection_fingerprint)
+        selection = (
+            "MATCH (e:Event {record_id:$id}) WHERE "
+            + self.event_scope
+            + " AND e.scope_status='VERIFIED_REPLAY_SCOPE' AND e.source_id=$source_id"
+            " AND $scope IN [e.host_scope,e.sensor_scope,e.account_observation_scope]"
+        )
+        params = {"id": record_id, "scope": scope, "source_id": source_id}
+
+        def read(tx):
+            rows = self._rows(
+                tx,
+                selection + " RETURN e.projection_fingerprint AS fingerprint LIMIT 2",
+                **params,
+            )
+            if not rows:
+                return None
+            s.require(
+                len(rows) == 1 and rows[0]["fingerprint"] == projection_fingerprint,
+                "scoped observation seed changed",
+            )
+            ack = self._ack_connection.execute(
+                "SELECT fingerprint,policy_sha256,compatibility FROM graph_projection_state"
+                " WHERE target_id=? AND event_id=?",
+                (self.target_id, record_id),
+            ).fetchone()
+            s.require(
+                ack is not None
+                and tuple(ack)
+                == (
+                    projection_fingerprint,
+                    self.service.artifacts.reference.sha256,
+                    self.service.artifacts.compatibility,
+                ),
+                "scoped observation has no matching runtime ACK",
+            )
+            item = self.service.scope_reader.read_graph_event(
+                UUID(record_id), UUID(self.environment_id), UUID(source_id)
+            )
+            s.require(item is not None, "missing scoped observation archive")
+            prepared = self.service.projection.prepare_item(item)
+            s.require(
+                prepared.fingerprint == projection_fingerprint,
+                "scoped observation archive differs from ACK",
+            )
+            snapshot = prepared.snapshot
+            event = snapshot.events[0]
+            entity_ids = {
+                n["props"]["entity_id"]
+                for n in snapshot.entities
+                if n["props"]["identity_scope"] == scope
+            }
+            expected = {
+                edge["props"]["rel_id"]: {
+                    k: edge[k] for k in ("type", "entity_id", "props")
+                }
+                for edge in snapshot.relationships
+                if edge["entity_id"] in entity_ids
+            }
+            links = self._rows(
+                tx,
+                selection
+                + " AND properties(e)=$props AND size(labels(e))=size($labels)"
+                " AND all(label IN labels(e) WHERE label IN $labels)"
+                " OPTIONAL MATCH (e)-[r]->(n:Entity) WHERE n.environment_id=$env"
+                " AND n.identity_scope=$scope AND n.identity_semantics='OBSERVED_LABEL'"
+                " RETURN type(r) AS type, n.entity_id AS entity_id, properties(r) AS props LIMIT $take",
+                **params,
+                props=event["props"],
+                labels=event["labels"],
+                take=self.max_occurrences + 1,
+            )
+            s.require(bool(links), "scoped observation Event differs from archive")
+            if len(links) > self.max_occurrences:
+                raise GraphQueryLimit("SCOPED_OBSERVATION_BUDGET_EXCEEDED")
+            actual = [link for link in links if link["props"] is not None]
+            s.require(
+                len(actual) == len(expected)
+                and {link["props"]["rel_id"]: link for link in actual} == expected,
+                "scoped observation relationships differ from archive",
+            )
+            obs = mapping.strict_json(event["props"]["observations_json"])
+            return {
+                "event": event,
+                "observations": [o for o in obs if o.get("rel_id") in expected],
+            }
+
+        return self._read(read)
 
     def _filter_params(self, filters):
         f = EventFilter() if filters is None else filters

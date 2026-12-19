@@ -26,9 +26,21 @@ from soc_graphrag.modules.evidence_access.storage import (
     EvidenceStorageUnavailable,
 )
 from soc_graphrag.modules.knowledge_graph import schema_v21 as schema
+from soc_graphrag.modules.knowledge_graph.projection.models import (
+    ProjectionContractError,
+    ProjectionIntegrityError,
+)
 from soc_graphrag.modules.knowledge_graph.synchronization.models import (
     SyncBlocked,
     SyncError,
+)
+from soc_graphrag.modules.normalized_storage.models import (
+    NormalizedIntegrityError,
+    NormalizedStorageUnavailable,
+)
+from soc_graphrag.modules.raw_ingestion.errors import (
+    RawIntegrityError,
+    RawStorageUnavailable,
 )
 
 VERSION = "evidence-bundle-1.0.0"
@@ -61,8 +73,16 @@ class FindEntities:
 
 
 @dataclass(frozen=True, slots=True)
+class ObservationSelection:
+    scope: str
+    source_id: str
+    projection_fingerprint: str
+
+
+@dataclass(frozen=True, slots=True)
 class GetEvent:
     record_id: str
+    observations: ObservationSelection | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -99,6 +119,13 @@ class InspectEvidence:
 
 Request = FindEvents | FindEntities | GetEvent | ExpandEntity | CorrelateEvent | AggregateEvents | InspectEvidence
 _REQUESTS = (FindEvents, FindEntities, GetEvent, ExpandEntity, CorrelateEvent, AggregateEvents, InspectEvidence)
+
+
+def request_fields(req: Request) -> dict:
+    fields = asdict(req)
+    if isinstance(req, GetEvent) and req.observations is None:
+        fields.pop("observations")
+    return fields
 
 
 def _json_default(value):
@@ -155,7 +182,7 @@ class EvidenceRetrievalService:
                 "session_snapshot": False, "causal_proof": False}
         if metadata:
             meta.update(metadata)
-        result = EvidenceBundle(VERSION, status, type(req).__name__, asdict(req), self.context.copy(),
+        result = EvidenceBundle(VERSION, status, type(req).__name__, request_fields(req), self.context.copy(),
                                 data or _data(), provenance or {}, meta)
         # Detach driver dictionaries/temporal values and enforce a hard serialized
         # response budget. No silent shortening or misleading partial evidence.
@@ -279,6 +306,41 @@ class EvidenceRetrievalService:
                 meta = {"complete": not page["truncated"] and req.offset == 0,
                         "next_offset": page["next_offset"], "offset": req.offset,
                         "returned_count": len(page["items"]), "page_exhausted": not page["truncated"]}
+            elif isinstance(req, GetEvent) and req.observations is not None:
+                schema.require(
+                    type(req.observations) is ObservationSelection,
+                    "expected observation selection",
+                )
+                try:
+                    result = self.graph.scoped_observations(
+                        req.record_id, **asdict(req.observations)
+                    )
+                except (
+                    NormalizedIntegrityError,
+                    RawIntegrityError,
+                    ProjectionContractError,
+                    ProjectionIntegrityError,
+                ):
+                    return self._bundle(
+                        req, RetrievalStatus.ERROR, "ARCHIVE_INTEGRITY_ERROR"
+                    )
+                except (NormalizedStorageUnavailable, RawStorageUnavailable):
+                    return self._bundle(
+                        req, RetrievalStatus.ERROR, "STORAGE_OR_SYNC_ERROR"
+                    )
+                if result is None or not result["observations"]:
+                    return self._bundle(
+                        req,
+                        RetrievalStatus.UNAVAILABLE,
+                        "SCOPED_OBSERVATIONS_NOT_AVAILABLE",
+                    )
+                rid = self._event(result["event"], data, provenance)
+                data["observations"] = [
+                    {"record_id": rid, "observation": row}
+                    for row in result["observations"]
+                ]
+                meta["observation_scope"] = req.observations.scope
+                meta["coverage"] = "RESOLVED_OBSERVATIONS_IN_REQUESTED_SCOPE"
             elif isinstance(req, (GetEvent, InspectEvidence)):
                 if isinstance(req, InspectEvidence) and req.raw_ordinal is not None:
                     schema.integer(req.raw_ordinal, lo=0, hi=31)
