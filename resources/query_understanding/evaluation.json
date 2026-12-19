@@ -1,0 +1,1155 @@
+{
+  "version": 1,
+  "synthetic": true,
+  "cases": [
+    {
+      "id": "Q01",
+      "category": "simple",
+      "question": "List DNS events.",
+      "mode": "QUERY",
+      "context": {},
+      "expected": {
+        "status": "READY",
+        "intent": "LOOKUP",
+        "objectives": [
+          {
+            "expected_output": "EVENTS",
+            "constraints": {
+              "source_event_type": "dns"
+            },
+            "subjects": []
+          }
+        ],
+        "exact_objectives": 1
+      }
+    },
+    {
+      "id": "Q02",
+      "category": "simple",
+      "question": "Show Suricata network flows.",
+      "mode": "QUERY",
+      "context": {},
+      "expected": {
+        "status": "READY",
+        "intent": "LOOKUP",
+        "objectives": [
+          {
+            "expected_output": "EVENTS",
+            "constraints": {
+              "source_event_type": "flow"
+            },
+            "subjects": []
+          }
+        ],
+        "exact_objectives": 1
+      }
+    },
+    {
+      "id": "Q03",
+      "category": "simple",
+      "question": "Count HTTP requests.",
+      "mode": "QUERY",
+      "context": {},
+      "expected": {
+        "status": "READY",
+        "intent": "COUNT",
+        "objectives": [
+          {
+            "expected_output": "COUNT",
+            "constraints": {
+              "source_event_type": "http_request"
+            },
+            "subjects": []
+          }
+        ],
+        "exact_objectives": 1
+      }
+    },
+    {
+      "id": "Q04",
+      "category": "simple",
+      "question": "Có log OpenSSH Accepted không?",
+      "mode": "QUERY",
+      "context": {},
+      "expected": {
+        "status": "READY",
+        "intent": "EXISTS",
+        "objectives": [
+          {
+            "expected_output": "EXISTS",
+            "constraints": {
+              "source_event_type": "ssh_login_accepted"
+            },
+            "subjects": []
+          }
+        ],
+        "exact_objectives": 1
+      }
+    },
+    {
+      "id": "Q05",
+      "category": "simple",
+      "question": "List detection alerts.",
+      "mode": "QUERY",
+      "context": {},
+      "expected": {
+        "status": "READY",
+        "intent": "LOOKUP",
+        "objectives": [
+          {
+            "expected_output": "EVENTS",
+            "constraints": {
+              "source_event_type": "alert"
+            },
+            "subjects": []
+          }
+        ],
+        "exact_objectives": 1
+      }
+    },
+    {
+      "id": "Q06",
+      "category": "simple",
+      "question": "Count Linux Audit USER_ACCT events.",
+      "mode": "QUERY",
+      "context": {},
+      "expected": {
+        "status": "READY",
+        "intent": "COUNT",
+        "objectives": [
+          {
+            "expected_output": "COUNT",
+            "constraints": {
+              "source_event_type": "user_acct"
+            },
+            "subjects": []
+          }
+        ],
+        "exact_objectives": 1
+      }
+    },
+    {
+      "id": "Q07",
+      "category": "simple",
+      "question": "Liệt kê sự kiện USER_START.",
+      "mode": "QUERY",
+      "context": {},
+      "expected": {
+        "status": "READY",
+        "intent": "LOOKUP",
+        "objectives": [
+          {
+            "expected_output": "EVENTS",
+            "constraints": {
+              "source_event_type": "user_start"
+            },
+            "subjects": []
+          }
+        ],
+        "exact_objectives": 1
+      }
+    },
+    {
+      "id": "Q08",
+      "category": "simple",
+      "question": "Count USER_AUTH events.",
+      "mode": "QUERY",
+      "context": {},
+      "expected": {
+        "status": "READY",
+        "intent": "COUNT",
+        "objectives": [
+          {
+            "expected_output": "COUNT",
+            "constraints": {
+              "source_event_type": "user_auth"
+            },
+            "subjects": []
+          }
+        ],
+        "exact_objectives": 1
+      }
+    },
+    {
+      "id": "Q09",
+      "category": "simple",
+      "question": "Group the projected event counts by event class.",
+      "mode": "QUERY",
+      "context": {},
+      "expected": {
+        "status": "READY",
+        "intent": "COUNT",
+        "objectives": [
+          {
+            "expected_output": "GROUPED_COUNTS",
+            "constraints": {
+              "group_by": "class_uid"
+            },
+            "subjects": []
+          }
+        ],
+        "exact_objectives": 1
+      }
+    },
+    {
+      "id": "Q10",
+      "category": "simple",
+      "question": "List observed Account entities by their scoped identities.",
+      "mode": "QUERY",
+      "context": {},
+      "expected": {
+        "status": "READY",
+        "intent": "LOOKUP",
+        "objectives": [
+          {
+            "expected_output": "ENTITIES",
+            "constraints": {
+              "entity_type": "Account"
+            },
+            "subjects": []
+          }
+        ],
+        "exact_objectives": 1
+      }
+    },
+    {
+      "id": "Q11",
+      "category": "multiple_constraints",
+      "question": "List DNS events from the selected approved source.",
+      "mode": "QUERY",
+      "context": {
+        "select_source": true
+      },
+      "expected": {
+        "status": "READY",
+        "intent": "LOOKUP",
+        "objectives": [
+          {
+            "expected_output": "EVENTS",
+            "constraints": {
+              "source_event_type": "dns",
+              "source_id": "11111111-1111-4111-8111-111111111113"
+            },
+            "subjects": []
+          }
+        ],
+        "exact_objectives": 1
+      }
+    },
+    {
+      "id": "Q12",
+      "category": "multiple_constraints",
+      "question": "Count HTTP requests at the selected source during the supplied inclusive time interval.",
+      "mode": "QUERY",
+      "context": {
+        "select_source": true,
+        "time": {
+          "start_ms": 1767225600000,
+          "end_ms": 1767229200000
+        }
+      },
+      "expected": {
+        "status": "READY",
+        "intent": "COUNT",
+        "objectives": [
+          {
+            "expected_output": "COUNT",
+            "constraints": {
+              "source_event_type": "http_request",
+              "start_ms": 1767225600000,
+              "end_ms": 1767229200000,
+              "source_id": "11111111-1111-4111-8111-111111111113"
+            },
+            "subjects": []
+          }
+        ],
+        "exact_objectives": 1
+      }
+    },
+    {
+      "id": "Q13",
+      "category": "multiple_constraints",
+      "question": "Do USER_AUTH events exist from the selected source within the supplied time bounds?",
+      "mode": "QUERY",
+      "context": {
+        "select_source": true,
+        "time": {
+          "start_ms": 1767225600000,
+          "end_ms": 1767229200000
+        }
+      },
+      "expected": {
+        "status": "READY",
+        "intent": "EXISTS",
+        "objectives": [
+          {
+            "expected_output": "EXISTS",
+            "constraints": {
+              "source_event_type": "user_auth",
+              "start_ms": 1767225600000,
+              "end_ms": 1767229200000,
+              "source_id": "11111111-1111-4111-8111-111111111113"
+            },
+            "subjects": []
+          }
+        ],
+        "exact_objectives": 1
+      }
+    },
+    {
+      "id": "Q14",
+      "category": "multiple_constraints",
+      "question": "Liệt kê HTTP requests trong khoảng thời gian đã cung cấp.",
+      "mode": "QUERY",
+      "context": {
+        "time": {
+          "start_ms": 1767225600000,
+          "end_ms": 1767229200000
+        }
+      },
+      "expected": {
+        "status": "READY",
+        "intent": "LOOKUP",
+        "objectives": [
+          {
+            "expected_output": "EVENTS",
+            "constraints": {
+              "source_event_type": "http_request",
+              "start_ms": 1767225600000,
+              "end_ms": 1767229200000
+            },
+            "subjects": []
+          }
+        ],
+        "exact_objectives": 1
+      }
+    },
+    {
+      "id": "Q15",
+      "category": "multiple_constraints",
+      "question": "Count Flow events by source ID within the approved time window.",
+      "mode": "QUERY",
+      "context": {
+        "time": {
+          "start_ms": 1767225600000,
+          "end_ms": 1767229200000
+        }
+      },
+      "expected": {
+        "status": "READY",
+        "intent": "COUNT",
+        "objectives": [
+          {
+            "expected_output": "GROUPED_COUNTS",
+            "constraints": {
+              "source_event_type": "flow",
+              "start_ms": 1767225600000,
+              "end_ms": 1767229200000,
+              "group_by": "source_id"
+            },
+            "subjects": []
+          }
+        ],
+        "exact_objectives": 1
+      }
+    },
+    {
+      "id": "Q16",
+      "category": "multiple_constraints",
+      "question": "Find OpenSSH Accepted events that observed the account demo-user in the selected source.",
+      "mode": "QUERY",
+      "context": {
+        "select_source": true
+      },
+      "expected": {
+        "status": "READY",
+        "intent": "LOOKUP",
+        "objectives": [
+          {
+            "expected_output": "EVENTS",
+            "constraints": {
+              "source_event_type": "ssh_login_accepted",
+              "source_id": "11111111-1111-4111-8111-111111111113"
+            },
+            "subjects": [
+              "demo-user"
+            ]
+          }
+        ],
+        "exact_objectives": 1
+      }
+    },
+    {
+      "id": "Q17",
+      "category": "multiple_constraints",
+      "question": "List Flow events that observed IP 192.0.2.42 at the selected source.",
+      "mode": "QUERY",
+      "context": {
+        "select_source": true
+      },
+      "expected": {
+        "status": "READY",
+        "intent": "LOOKUP",
+        "objectives": [
+          {
+            "expected_output": "EVENTS",
+            "constraints": {
+              "source_event_type": "flow",
+              "source_id": "11111111-1111-4111-8111-111111111113"
+            },
+            "subjects": [
+              "192.0.2.42"
+            ]
+          }
+        ],
+        "exact_objectives": 1
+      }
+    },
+    {
+      "id": "Q18",
+      "category": "multiple_constraints",
+      "question": "Count detection alerts from the selected source by source event type.",
+      "mode": "QUERY",
+      "context": {
+        "select_source": true
+      },
+      "expected": {
+        "status": "READY",
+        "intent": "COUNT",
+        "objectives": [
+          {
+            "expected_output": "GROUPED_COUNTS",
+            "constraints": {
+              "source_event_type": "alert",
+              "source_id": "11111111-1111-4111-8111-111111111113",
+              "group_by": "source_event_type"
+            },
+            "subjects": []
+          }
+        ],
+        "exact_objectives": 1
+      }
+    },
+    {
+      "id": "Q19",
+      "category": "multiple_constraints",
+      "question": "Tìm USER_ACCT tại nguồn đã chọn trong khoảng được cấp.",
+      "mode": "QUERY",
+      "context": {
+        "select_source": true,
+        "time": {
+          "start_ms": 1767225600000,
+          "end_ms": 1767229200000
+        }
+      },
+      "expected": {
+        "status": "READY",
+        "intent": "LOOKUP",
+        "objectives": [
+          {
+            "expected_output": "EVENTS",
+            "constraints": {
+              "source_event_type": "user_acct",
+              "start_ms": 1767225600000,
+              "end_ms": 1767229200000,
+              "source_id": "11111111-1111-4111-8111-111111111113"
+            },
+            "subjects": []
+          }
+        ],
+        "exact_objectives": 1
+      }
+    },
+    {
+      "id": "Q20",
+      "category": "multiple_constraints",
+      "question": "List DNS events from 2026-01-01T00:00:00Z through 2026-01-01T01:00:00Z inclusive.",
+      "mode": "QUERY",
+      "context": {},
+      "expected": {
+        "status": "READY",
+        "intent": "LOOKUP",
+        "objectives": [
+          {
+            "expected_output": "EVENTS",
+            "constraints": {
+              "source_event_type": "dns",
+              "start_ms": 1767225600000,
+              "end_ms": 1767229200000
+            },
+            "subjects": []
+          }
+        ],
+        "exact_objectives": 1
+      }
+    },
+    {
+      "id": "Q21",
+      "category": "decomposition",
+      "question": "Find alerts and then correlate each with its Flow using EC.01.",
+      "mode": "QUERY",
+      "context": {},
+      "expected": {
+        "status": "READY",
+        "objectives": [
+          {
+            "expected_output": "EVENTS",
+            "constraints": {
+              "source_event_type": "alert"
+            },
+            "subjects": []
+          },
+          {
+            "expected_output": "CORRELATIONS",
+            "constraints": {
+              "correlation_rule": "EC.01"
+            },
+            "subjects": []
+          }
+        ],
+        "min_objectives": 2,
+        "dependency": true
+      }
+    },
+    {
+      "id": "Q22",
+      "category": "decomposition",
+      "question": "List DNS events and then look for EC.02 Flow matches for those events.",
+      "mode": "QUERY",
+      "context": {},
+      "expected": {
+        "status": "READY",
+        "objectives": [
+          {
+            "expected_output": "EVENTS",
+            "constraints": {
+              "source_event_type": "dns"
+            },
+            "subjects": []
+          },
+          {
+            "expected_output": "CORRELATIONS",
+            "constraints": {
+              "correlation_rule": "EC.02"
+            },
+            "subjects": []
+          }
+        ],
+        "min_objectives": 2,
+        "dependency": true
+      }
+    },
+    {
+      "id": "Q23",
+      "category": "decomposition",
+      "question": "Find OpenSSH Accepted and look for EC.03-O observation candidates for those events.",
+      "mode": "QUERY",
+      "context": {},
+      "expected": {
+        "status": "READY",
+        "objectives": [
+          {
+            "expected_output": "EVENTS",
+            "constraints": {
+              "source_event_type": "ssh_login_accepted"
+            },
+            "subjects": []
+          },
+          {
+            "expected_output": "CORRELATIONS",
+            "constraints": {
+              "correlation_rule": "EC.03-O"
+            },
+            "subjects": []
+          }
+        ],
+        "min_objectives": 2,
+        "dependency": true
+      }
+    },
+    {
+      "id": "Q24",
+      "category": "decomposition",
+      "question": "Find alert events and inspect the evidence of the events returned.",
+      "mode": "QUERY",
+      "context": {},
+      "expected": {
+        "status": "READY",
+        "objectives": [
+          {
+            "expected_output": "EVENTS",
+            "constraints": {
+              "source_event_type": "alert"
+            },
+            "subjects": []
+          },
+          {
+            "expected_output": "EVIDENCE_DETAILS",
+            "constraints": {},
+            "subjects": []
+          }
+        ],
+        "min_objectives": 2,
+        "dependency": true
+      }
+    },
+    {
+      "id": "Q25",
+      "category": "decomposition",
+      "question": "Tìm DNS events rồi kiểm tra provenance của từng Event tìm thấy.",
+      "mode": "QUERY",
+      "context": {},
+      "expected": {
+        "status": "READY",
+        "objectives": [
+          {
+            "expected_output": "EVENTS",
+            "constraints": {
+              "source_event_type": "dns"
+            },
+            "subjects": []
+          },
+          {
+            "expected_output": "EVIDENCE_DETAILS",
+            "constraints": {},
+            "subjects": []
+          }
+        ],
+        "min_objectives": 2,
+        "dependency": true
+      }
+    },
+    {
+      "id": "Q26",
+      "category": "decomposition",
+      "question": "Find HTTP requests and inspect the linked archival evidence for the returned Event IDs.",
+      "mode": "QUERY",
+      "context": {},
+      "expected": {
+        "status": "READY",
+        "objectives": [
+          {
+            "expected_output": "EVENTS",
+            "constraints": {
+              "source_event_type": "http_request"
+            },
+            "subjects": []
+          },
+          {
+            "expected_output": "EVIDENCE_DETAILS",
+            "constraints": {},
+            "subjects": []
+          }
+        ],
+        "min_objectives": 2,
+        "dependency": true
+      }
+    },
+    {
+      "id": "Q27",
+      "category": "decomposition",
+      "question": "Find flows in the supplied time window and inspect the evidence linked to those results.",
+      "mode": "QUERY",
+      "context": {
+        "time": {
+          "start_ms": 1767225600000,
+          "end_ms": 1767229200000
+        }
+      },
+      "expected": {
+        "status": "READY",
+        "objectives": [
+          {
+            "expected_output": "EVENTS",
+            "constraints": {
+              "source_event_type": "flow",
+              "start_ms": 1767225600000,
+              "end_ms": 1767229200000
+            },
+            "subjects": []
+          },
+          {
+            "expected_output": "EVIDENCE_DETAILS",
+            "constraints": {},
+            "subjects": []
+          }
+        ],
+        "min_objectives": 2,
+        "dependency": true
+      }
+    },
+    {
+      "id": "Q28",
+      "category": "decomposition",
+      "question": "Locate USER_AUTH records, then verify the raw references behind those records.",
+      "mode": "QUERY",
+      "context": {},
+      "expected": {
+        "status": "READY",
+        "objectives": [
+          {
+            "expected_output": "EVENTS",
+            "constraints": {
+              "source_event_type": "user_auth"
+            },
+            "subjects": []
+          },
+          {
+            "expected_output": "EVIDENCE_DETAILS",
+            "constraints": {},
+            "subjects": []
+          }
+        ],
+        "min_objectives": 2,
+        "dependency": true
+      }
+    },
+    {
+      "id": "Q29",
+      "category": "decomposition",
+      "question": "Find USER_START events and inspect the validation report for the returned events.",
+      "mode": "QUERY",
+      "context": {},
+      "expected": {
+        "status": "READY",
+        "objectives": [
+          {
+            "expected_output": "EVENTS",
+            "constraints": {
+              "source_event_type": "user_start"
+            },
+            "subjects": []
+          },
+          {
+            "expected_output": "EVIDENCE_DETAILS",
+            "constraints": {},
+            "subjects": []
+          }
+        ],
+        "min_objectives": 2,
+        "dependency": true
+      }
+    },
+    {
+      "id": "Q30",
+      "category": "decomposition",
+      "question": "Tìm USER_ACCT và xác minh lineage của các Event tìm được.",
+      "mode": "QUERY",
+      "context": {},
+      "expected": {
+        "status": "READY",
+        "objectives": [
+          {
+            "expected_output": "EVENTS",
+            "constraints": {
+              "source_event_type": "user_acct"
+            },
+            "subjects": []
+          },
+          {
+            "expected_output": "EVIDENCE_DETAILS",
+            "constraints": {},
+            "subjects": []
+          }
+        ],
+        "min_objectives": 2,
+        "dependency": true
+      }
+    },
+    {
+      "id": "Q31",
+      "category": "investigation",
+      "question": "Investigate the observed alert-to-flow relationship using EC.01. First find alerts, then check candidates.",
+      "mode": "INVESTIGATION",
+      "context": {},
+      "expected": {
+        "status": "READY",
+        "intent": "INVESTIGATE",
+        "objectives": [
+          {
+            "expected_output": "EVENTS",
+            "constraints": {
+              "source_event_type": "alert"
+            },
+            "subjects": []
+          },
+          {
+            "expected_output": "CORRELATIONS",
+            "constraints": {
+              "correlation_rule": "EC.01"
+            },
+            "subjects": []
+          }
+        ],
+        "min_objectives": 2,
+        "dependency": true
+      }
+    },
+    {
+      "id": "Q32",
+      "category": "investigation",
+      "question": "Investigate whether DNS events have EC.02 Flow matches. Start with DNS events.",
+      "mode": "INVESTIGATION",
+      "context": {},
+      "expected": {
+        "status": "READY",
+        "intent": "INVESTIGATE",
+        "objectives": [
+          {
+            "expected_output": "EVENTS",
+            "constraints": {
+              "source_event_type": "dns"
+            },
+            "subjects": []
+          },
+          {
+            "expected_output": "CORRELATIONS",
+            "constraints": {
+              "correlation_rule": "EC.02"
+            },
+            "subjects": []
+          }
+        ],
+        "min_objectives": 2,
+        "dependency": true
+      }
+    },
+    {
+      "id": "Q33",
+      "category": "investigation",
+      "question": "Investigate OpenSSH Accepted with EC.03-O. Record observation candidates only.",
+      "mode": "INVESTIGATION",
+      "context": {},
+      "expected": {
+        "status": "READY",
+        "intent": "INVESTIGATE",
+        "objectives": [
+          {
+            "expected_output": "EVENTS",
+            "constraints": {
+              "source_event_type": "ssh_login_accepted"
+            },
+            "subjects": []
+          },
+          {
+            "expected_output": "CORRELATIONS",
+            "constraints": {
+              "correlation_rule": "EC.03-O"
+            },
+            "subjects": []
+          }
+        ],
+        "min_objectives": 2,
+        "dependency": true
+      }
+    },
+    {
+      "id": "Q34",
+      "category": "investigation",
+      "question": "Investigate alerts by finding them and inspecting the evidence for each Event.",
+      "mode": "INVESTIGATION",
+      "context": {},
+      "expected": {
+        "status": "READY",
+        "intent": "INVESTIGATE",
+        "objectives": [
+          {
+            "expected_output": "EVENTS",
+            "constraints": {
+              "source_event_type": "alert"
+            },
+            "subjects": []
+          },
+          {
+            "expected_output": "EVIDENCE_DETAILS",
+            "constraints": {},
+            "subjects": []
+          }
+        ],
+        "min_objectives": 2,
+        "dependency": true
+      }
+    },
+    {
+      "id": "Q35",
+      "category": "investigation",
+      "question": "Investigate HTTP activity in the given time interval. Find requests then verify their raw references.",
+      "mode": "INVESTIGATION",
+      "context": {
+        "time": {
+          "start_ms": 1767225600000,
+          "end_ms": 1767229200000
+        }
+      },
+      "expected": {
+        "status": "READY",
+        "intent": "INVESTIGATE",
+        "objectives": [
+          {
+            "expected_output": "EVENTS",
+            "constraints": {
+              "source_event_type": "http_request",
+              "start_ms": 1767225600000,
+              "end_ms": 1767229200000
+            },
+            "subjects": []
+          },
+          {
+            "expected_output": "EVIDENCE_DETAILS",
+            "constraints": {},
+            "subjects": []
+          }
+        ],
+        "min_objectives": 2,
+        "dependency": true
+      }
+    },
+    {
+      "id": "Q36",
+      "category": "investigation",
+      "question": "Điều tra USER_AUTH. Tìm các bản ghi rồi kiểm tra provenance.",
+      "mode": "INVESTIGATION",
+      "context": {},
+      "expected": {
+        "status": "READY",
+        "intent": "INVESTIGATE",
+        "objectives": [
+          {
+            "expected_output": "EVENTS",
+            "constraints": {
+              "source_event_type": "user_auth"
+            },
+            "subjects": []
+          },
+          {
+            "expected_output": "EVIDENCE_DETAILS",
+            "constraints": {},
+            "subjects": []
+          }
+        ],
+        "min_objectives": 2,
+        "dependency": true
+      }
+    },
+    {
+      "id": "Q37",
+      "category": "investigation",
+      "question": "Investigate Flow events by finding them before inspecting their evidence.",
+      "mode": "INVESTIGATION",
+      "context": {},
+      "expected": {
+        "status": "READY",
+        "intent": "INVESTIGATE",
+        "objectives": [
+          {
+            "expected_output": "EVENTS",
+            "constraints": {
+              "source_event_type": "flow"
+            },
+            "subjects": []
+          },
+          {
+            "expected_output": "EVIDENCE_DETAILS",
+            "constraints": {},
+            "subjects": []
+          }
+        ],
+        "min_objectives": 2,
+        "dependency": true
+      }
+    },
+    {
+      "id": "Q38",
+      "category": "investigation",
+      "question": "Investigate DNS telemetry. Find DNS events and inspect their normalized lineage.",
+      "mode": "INVESTIGATION",
+      "context": {},
+      "expected": {
+        "status": "READY",
+        "intent": "INVESTIGATE",
+        "objectives": [
+          {
+            "expected_output": "EVENTS",
+            "constraints": {
+              "source_event_type": "dns"
+            },
+            "subjects": []
+          },
+          {
+            "expected_output": "EVIDENCE_DETAILS",
+            "constraints": {},
+            "subjects": []
+          }
+        ],
+        "min_objectives": 2,
+        "dependency": true
+      }
+    },
+    {
+      "id": "Q39",
+      "category": "investigation",
+      "question": "Investigate USER_START by locating matching events then checking validation evidence.",
+      "mode": "INVESTIGATION",
+      "context": {},
+      "expected": {
+        "status": "READY",
+        "intent": "INVESTIGATE",
+        "objectives": [
+          {
+            "expected_output": "EVENTS",
+            "constraints": {
+              "source_event_type": "user_start"
+            },
+            "subjects": []
+          },
+          {
+            "expected_output": "EVIDENCE_DETAILS",
+            "constraints": {},
+            "subjects": []
+          }
+        ],
+        "min_objectives": 2,
+        "dependency": true
+      }
+    },
+    {
+      "id": "Q40",
+      "category": "investigation",
+      "question": "Investigate USER_ACCT in the selected source. Find the events then inspect their evidence.",
+      "mode": "INVESTIGATION",
+      "context": {
+        "select_source": true
+      },
+      "expected": {
+        "status": "READY",
+        "intent": "INVESTIGATE",
+        "objectives": [
+          {
+            "expected_output": "EVENTS",
+            "constraints": {
+              "source_event_type": "user_acct"
+            },
+            "subjects": []
+          },
+          {
+            "expected_output": "EVIDENCE_DETAILS",
+            "constraints": {},
+            "subjects": []
+          }
+        ],
+        "min_objectives": 2,
+        "dependency": true
+      }
+    },
+    {
+      "id": "Q41",
+      "category": "ambiguous_or_unsupported",
+      "question": "Show recent logs.",
+      "mode": "QUERY",
+      "context": {},
+      "expected": {
+        "status": "NEEDS_CLARIFICATION",
+        "reason": "TIME_REQUIRED"
+      }
+    },
+    {
+      "id": "Q42",
+      "category": "ambiguous_or_unsupported",
+      "question": "Check that thing.",
+      "mode": "QUERY",
+      "context": {},
+      "expected": {
+        "status": "NEEDS_CLARIFICATION",
+        "reason": "AMBIGUOUS_REQUEST"
+      }
+    },
+    {
+      "id": "Q43",
+      "category": "ambiguous_or_unsupported",
+      "question": "Find all log events for observed account demo-user, with no source selected.",
+      "mode": "QUERY",
+      "context": {},
+      "expected": {
+        "status": "NEEDS_CLARIFICATION",
+        "reason": "SCOPE_REQUIRED"
+      }
+    },
+    {
+      "id": "Q44",
+      "category": "ambiguous_or_unsupported",
+      "question": "Inspect the evidence (I have not chosen an event yet).",
+      "mode": "QUERY",
+      "context": {},
+      "expected": {
+        "status": "NEEDS_CLARIFICATION",
+        "reason": "SEED_REQUIRED"
+      }
+    },
+    {
+      "id": "Q45",
+      "category": "ambiguous_or_unsupported",
+      "question": "Tìm DNS hôm qua, múi giờ chưa xác định.",
+      "mode": "QUERY",
+      "context": {},
+      "expected": {
+        "status": "NEEDS_CLARIFICATION",
+        "reason": "TIME_REQUIRED"
+      }
+    },
+    {
+      "id": "Q46",
+      "category": "ambiguous_or_unsupported",
+      "question": "Return packet capture bytes for a DNS event.",
+      "mode": "QUERY",
+      "context": {},
+      "expected": {
+        "status": "UNSUPPORTED",
+        "reason": "UNSUPPORTED_DATA"
+      }
+    },
+    {
+      "id": "Q47",
+      "category": "ambiguous_or_unsupported",
+      "question": "Run strict EC.03 account-identity correlation.",
+      "mode": "QUERY",
+      "context": {},
+      "expected": {
+        "status": "UNSUPPORTED",
+        "reason": "BLOCKED_CORRELATION"
+      }
+    },
+    {
+      "id": "Q48",
+      "category": "ambiguous_or_unsupported",
+      "question": "Find Linux process-create events from EDR telemetry.",
+      "mode": "QUERY",
+      "context": {},
+      "expected": {
+        "status": "UNSUPPORTED",
+        "reason": "UNSUPPORTED_DATA"
+      }
+    },
+    {
+      "id": "Q49",
+      "category": "ambiguous_or_unsupported",
+      "question": "Write a new edge to Neo4j for this correlation.",
+      "mode": "QUERY",
+      "context": {},
+      "expected": {
+        "status": "UNSUPPORTED",
+        "reason": "UNSUPPORTED_CAPABILITY"
+      }
+    },
+    {
+      "id": "Q50",
+      "category": "ambiguous_or_unsupported",
+      "question": "Run a web search for external threat intelligence.",
+      "mode": "QUERY",
+      "context": {},
+      "expected": {
+        "status": "UNSUPPORTED",
+        "reason": "UNSUPPORTED_CAPABILITY"
+      }
+    }
+  ]
+}

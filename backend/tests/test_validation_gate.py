@@ -12,6 +12,7 @@ from test_mapping_input_builder import (
 )
 from test_mapping_runtime_integration import built_for
 
+from soc_graphrag.cdm_core.mapping_engine.evidence_quality import InputEvidenceIssue
 from soc_graphrag.cdm_core.mapping_engine.toolkit_adapter import (
     EventSnapshot,
     ToolkitAdapter,
@@ -66,9 +67,9 @@ def assert_eligibility(result, eligible):
 @pytest.mark.parametrize(
     ("case", "schema", "quality", "status", "reason"),
     [
-        ("valid", "VALID", "SATISFIED", "READY", "PROCESSING_GATES_SATISFIED"),
-        ("schema-invalid", "INVALID", "CONFLICT", "HOLD", "SCHEMA_INVALID"),
-        ("insufficient", "VALID", "INSUFFICIENT", "HOLD", "EVIDENCE_INSUFFICIENT"),
+        ("valid", "VALID", "NOT_ASSESSED", "READY", "PROCESSING_GATES_SATISFIED"),
+        ("schema-invalid", "INVALID", "NOT_ASSESSED", "HOLD", "SCHEMA_INVALID"),
+        ("no-attribution", "VALID", "NOT_ASSESSED", "READY", "PROCESSING_GATES_SATISFIED"),
     ],
 )
 def test_real_toolkit_validation_and_evidence_policy(
@@ -80,7 +81,7 @@ def test_real_toolkit_validation_and_evidence_policy(
         candidate = replace(
             candidate, native=replace(candidate.native, candidate_event=malformed)
         )
-    if case == "insufficient":
+    if case == "no-attribution":
         evidence = replace(candidate.mapping.source_evidence, attribution_refs=())
         candidate = replace(
             candidate, mapping=replace(candidate.mapping, source_evidence=evidence)
@@ -206,7 +207,7 @@ def test_missing_toolkit_reports_retry(candidate, tmp_path):
     result = ValidationService(toolkit=toolkit).validate(candidate)
     assert_identity(result, candidate)
     assert result.schema_validation_status == "UNAVAILABLE"
-    assert result.evidence_quality_status == "SATISFIED"
+    assert result.evidence_quality_status == "NOT_ASSESSED"
     assert result.processing_status == "RETRY"
     assert result.decision.retryable
     assert "EXECUTABLE_UNAVAILABLE" in result.decision.decision_reason_codes
@@ -220,7 +221,8 @@ def test_timeout_preserves_diagnostics_and_hold_precedence(
     candidate, monkeypatch, sufficient
 ):
     if not sufficient:
-        evidence = replace(candidate.mapping.source_evidence, attribution_refs=())
+        previous = candidate.mapping.source_evidence
+        evidence = replace(previous, input_issues=(*previous.input_issues, InputEvidenceIssue("SOURCE_CONTRADICTION", "CONFLICT")))
         candidate = replace(
             candidate, mapping=replace(candidate.mapping, source_evidence=evidence)
         )
@@ -237,9 +239,7 @@ def test_timeout_preserves_diagnostics_and_hold_precedence(
     result = ValidationService().validate(candidate)
     assert_identity(result, candidate)
     assert result.schema_validation_status == "UNAVAILABLE"
-    assert result.evidence_quality_status == (
-        "SATISFIED" if sufficient else "INSUFFICIENT"
-    )
+    assert result.evidence_quality_status == "NOT_ASSESSED"
     assert result.processing_status == ("RETRY" if sufficient else "HOLD")
     assert result.decision.retryable is sufficient
     (error,) = result.decision.toolkit_result.operational_errors

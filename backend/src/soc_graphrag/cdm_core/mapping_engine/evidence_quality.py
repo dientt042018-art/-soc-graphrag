@@ -1218,3 +1218,84 @@ class EvidenceQualityEngine:
         return EvidenceQualityAssessment(
             status, policy.mapping_id, policy.version, tuple(criteria)
         )
+
+
+# Legacy evidence policies above are retained for historical callers and reports.
+# Normalization uses only these mapping-independent technical integrity checks.
+TECHNICAL_POLICY_ID = "technical-integrity"
+TECHNICAL_POLICY_VERSION = "1.0.0"
+
+
+def assess_technical_integrity(unit: EvidenceInput) -> EvidenceQualityAssessment:
+    """Check the handoff, not the investigative usefulness of a record.
+
+    The historical assessment envelope is kept for storage/API compatibility.
+    NOT_ASSESSED explicitly means no investigative quality score was assigned.
+    """
+    source, classification = unit.source, unit.classification
+    context = source.context if source else None
+    issues = []
+    for name in ("environment_id", "source_id", "source_type", "producer_type", "original_event_type"):
+        if not _text(getattr(context, name, None)):
+            issues.append(_missing(f"{name.upper()}_MISSING", f"Source context lacks {name}."))
+    for name in ("producer_type", "original_event_type"):
+        if classification is None or not _text(getattr(classification, name, None)):
+            issues.append(_missing(f"CLASSIFIED_{name.upper()}_MISSING", f"Classification lacks {name}."))
+        elif getattr(context, name, None) != getattr(classification, name):
+            issues.append(_conflict(f"{name.upper()}_CONFLICT", f"Classification and source context disagree on {name}."))
+    if source is not None:
+        time = source.time
+        if (time.context if time else None) != source.context.trusted_time_context or (time is not None and not _references(time.references)):
+            issues.append(_conflict("TIME_EVIDENCE_MISMATCH", "Applied time context disagrees with upstream evidence."))
+        for notice in source.input_issues:
+            code = notice.code if _CODE.fullmatch(notice.code) else "UPSTREAM_EVIDENCE_ISSUE"
+            # Only an actual contradiction blocks; missing optional context is diagnostic.
+            issues.append(EvidenceIssue(code, "Upstream processing reported a diagnostic.", "CONFLICT" if notice.kind == "CONFLICT" else "WARNING"))
+    try:
+        event = unit.toolkit.final_candidate_event
+    except ValueError:
+        event = None
+    criteria = [
+        _criterion(_SOURCE, "source_consistency", issues),
+        _identity_criteria(unit),
+        _reference_criterion(unit),
+        _validation_criterion(unit.toolkit),
+        _event_consistency(unit, event),
+    ]
+    if event is not None:
+        time = event.get("time")
+        temporal = []
+        if type(time) is not int or not -(2**63) <= time < 2**63:
+            temporal.append(_missing("EVENT_TIME_REQUIRED", "FIX.04 requires an integer event timestamp."))
+        start, end = event.get("start_time"), event.get("end_time")
+        if type(start) is int and type(end) is int and start > end:
+            temporal.append(_conflict("FLOW_INTERVAL_CONFLICT", "Event start time follows end time."))
+        criteria.append(_criterion(_TIME, "internal_time_contract", temporal))
+        if unit.mapping is not None:
+            criteria.append(_staged_consistency(unit, event))
+            # Check actual writes and their corresponding traces, independent of
+            # producer, mapping ID, class and investigative completeness.
+            mapping = unit.mapping
+            traces = tuple(t for t in mapping.rule_trace if t.outcome == "STAGED" and t.item_index is None)
+            writes = mapping.staged_writes
+            # Unmapped allowlist traces are separate from normalized field writes.
+            expected_pairs = {(w.rule_id, w.target_path) for w in writes}
+            unmapped_ids = {u.rule_id for u in mapping.unmapped_entries}
+            actual_pairs = {(t.rule_id, target) for t in traces if t.rule_id not in unmapped_ids for target in t.targets}
+            trace_issues = []
+            if expected_pairs != actual_pairs or len(expected_pairs) != len(writes):
+                trace_issues.append(_conflict("FIELD_LINEAGE_MISSING", "Staged writes and successful rule traces disagree."))
+            for w in writes:
+                matching = [t for t in traces if t.rule_id == w.rule_id and w.target_path in t.targets]
+                if len(matching) != 1 or matching[0].provenance != w.transform_provenance or not set(w.source_refs).issubset(matching[0].source_refs):
+                    trace_issues.append(_conflict("FIELD_LINEAGE_MISSING", f"Invalid trace for {w.target_path}."))
+                if any(dict(mapping.provenance.transform_revisions).get(p.transform_id) != p.revision for p in w.transform_provenance):
+                    trace_issues.append(_conflict("FIELD_REVISION_CONFLICT", f"Transform revision differs for {w.target_path}."))
+            criteria.append(_criterion(_PROVENANCE, "staged_rule_trace", trace_issues))
+            for w in writes:
+                if w.target_path == "time":
+                    if any(p.transform_id == "syslog_to_epoch_ms" for p in w.transform_provenance):
+                        criteria.append(_time_attestation(unit))
+                    if any(p.source_ref == _SNAPSHOT_TIME for p in w.transform_provenance):
+                        criteria.append(_time_attestation(unit, snapshot=True))
+    return EvidenceQualityAssessment(EvidenceQualityStatus.NOT_ASSESSED, TECHNICAL_POLICY_ID, TECHNICAL_POLICY_VERSION, tuple(criteria))

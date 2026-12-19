@@ -1,9 +1,10 @@
-"""Check or explicitly initialize Graph Schema v1 on Neo4j Community."""
+"""Check or explicitly initialize the selected graph schema on existing Neo4j."""
 
 import argparse
 import re
 from collections import Counter
 from dataclasses import dataclass
+from hashlib import sha256
 from time import monotonic, sleep
 from urllib.parse import urlsplit
 
@@ -15,6 +16,8 @@ from soc_graphrag.infrastructure.neo4j import open_driver
 from soc_graphrag.modules.knowledge_graph.schema import GRAPH_SCHEMA_VERSION
 
 SCHEMA_FILE = PROJECT_ROOT / "resources/graph_schema/v1.cypher"
+SCHEMA_V21_FILE = PROJECT_ROOT / "resources/graph_schema/v2.1.cypher"
+V21_DDL_SHA256 = "8724bfe1b928ed124e4842959b622a3823f6d2be2905396c953974e850abb3e8"
 _IDENTIFIER = r"[A-Za-z_][A-Za-z0-9_]*"
 _NODE_UNIQUE = re.compile(
     rf"CREATE CONSTRAINT ({_IDENTIFIER}) IF NOT EXISTS\s+"
@@ -52,9 +55,15 @@ class Definition:
         )
 
 
-def definitions() -> tuple[Definition, ...]:
+def definitions(version: str = GRAPH_SCHEMA_VERSION) -> tuple[Definition, ...]:
+    if version not in {GRAPH_SCHEMA_VERSION, "2.1"}:
+        raise SchemaError("Unsupported schema version")
+    path = SCHEMA_V21_FILE if version == "2.1" else SCHEMA_FILE
+    raw = path.read_bytes()
+    if version == "2.1" and sha256(raw).hexdigest() != V21_DDL_SHA256:
+        raise SchemaError("v2.1 DDL digest differs from accepted baseline")
     result = []
-    for text in SCHEMA_FILE.read_text(encoding="utf-8").split(";"):
+    for text in raw.decode("utf-8").split(";"):
         statement = text.strip()
         if not statement:
             continue
@@ -89,14 +98,11 @@ def definitions() -> tuple[Definition, ...]:
             )
         else:
             raise SchemaError("The bundled schema contains an unsupported statement")
-    if Counter(item.kind for item in result) != {
-        "UNIQUENESS": 4,
-        "RELATIONSHIP_UNIQUENESS": 5,
-        "RANGE": 2,
-    } or len({item.name for item in result}) != len(result):
-        raise SchemaError(
-            "The bundled schema must contain 4 node constraints, 5 relationship constraints and 2 distinctly named indexes"
-        )
+    counts = {"UNIQUENESS": 2, "RELATIONSHIP_UNIQUENESS": 13, "RANGE": 4} if version == "2.1" else {
+        "UNIQUENESS": 4, "RELATIONSHIP_UNIQUENESS": 5, "RANGE": 2,
+    }
+    if Counter(item.kind for item in result) != counts or len({item.name for item in result}) != len(result):
+        raise SchemaError("Unexpected schema definition counts or duplicate names")
     return tuple(result)
 
 
@@ -123,6 +129,18 @@ def inspect_catalog(
     session: Session, expected: tuple[Definition, ...]
 ) -> tuple[tuple[Definition, ...], dict[str, str]]:
     constraints, indexes = read_catalog(session)
+    v21 = any(item.name.startswith("kg21_") for item in expected)
+    if v21:
+        constraint_names = {item.name for item in expected if item.kind != "RANGE"}
+        independent_names = {item.name for item in expected if item.kind == "RANGE"}
+        backing_names = {row["ownedIndex"] for row in constraints.values()}
+        if set(constraints) - constraint_names or any(
+            name not in independent_names | backing_names and row["type"] != "LOOKUP"
+            for name, row in indexes.items()
+        ):
+            raise SchemaError("Legacy or foreign catalog present; cutover requires inventory and explicit approval; no DDL submitted")
+    elif any(name.startswith("kg21_") for name in (*constraints, *indexes)):
+        raise SchemaError("v2.1 catalog present; v1 schema operations are blocked")
     missing = []
     states = {}
     for definition in expected:
@@ -208,8 +226,23 @@ def _server(session: Session) -> tuple[str, str]:
     if info["edition"] != "community" or not re.fullmatch(
         r"5\.26\.\d+", info["version"]
     ):
-        raise SchemaError("Graph Schema v1 requires Neo4j 5.26 Community")
+        raise SchemaError("Graph Schema requires Neo4j 5.26 Community")
     return info["version"], info["edition"]
+
+
+def database_identity(session: Session, database: str, expected_id: str | None) -> str:
+    rows = session.run(Query("CALL db.info() YIELD id, name RETURN id, name", timeout=5)).data()
+    if len(rows) != 1 or rows[0]["name"] != database or not isinstance(rows[0]["id"], str) or not rows[0]["id"]:
+        raise SchemaError("Cannot identify selected database")
+    actual = rows[0]["id"]
+    if expected_id is not None and actual != expected_id:
+        raise SchemaError("Database identity mismatch")
+    return actual
+
+
+def require_empty_for_v21_apply(session: Session, missing: tuple[Definition, ...]) -> None:
+    if missing and session.run(Query("MATCH (n) RETURN 1 AS present LIMIT 1", timeout=5)).data():
+        raise SchemaError("Nonempty graph; no schema changes permitted before approved cutover")
 
 
 def main() -> int:
@@ -217,6 +250,9 @@ def main() -> int:
     parser.add_argument(
         "--database", required=True, help="Explicit Neo4j database name"
     )
+    parser.add_argument("--schema-version", choices=(GRAPH_SCHEMA_VERSION, "2.1"),
+                        default="2.1", help="Runtime v2.1 default; legacy v1 requires explicit selection")
+    parser.add_argument("--expected-database-id", help="Required for v2.1 apply")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument(
         "--check", action="store_true", help="Read-only verification (default)"
@@ -229,11 +265,16 @@ def main() -> int:
     if not 1 <= args.online_timeout <= 600:
         parser.error("--online-timeout must be between 1 and 600 seconds")
 
+    if args.schema_version == "2.1" and args.database == "system":
+        parser.error("v2.1 schema cannot target the system database")
+    if args.schema_version == "2.1" and args.apply and not args.expected_database_id:
+        parser.error("v2.1 --apply requires --expected-database-id from a current inventory")
+
     submitted = 0
     try:
         settings = Settings()
         target = urlsplit(settings.neo4j_uri)
-        expected = definitions()
+        expected = definitions(args.schema_version)
         mode_name = "apply" if args.apply else "check"
         with (
             open_driver(settings) as driver,
@@ -244,22 +285,30 @@ def main() -> int:
         ):
             version, edition = _server(session)
             print(
-                f"Graph Schema {GRAPH_SCHEMA_VERSION} {mode_name} on "
+                f"Graph Schema {args.schema_version} {mode_name} on "
                 f"{target.hostname}:{target.port or 7687}/{args.database} "
                 f"(Neo4j {version} {edition})",
                 flush=True,
             )
+            if args.schema_version == "2.1" or args.expected_database_id:
+                identity = database_identity(session, args.database, args.expected_database_id)
+                print(f"Database ID: {identity}", flush=True)
             missing, states = inspect_catalog(session, expected)
             failed = [name for name, state in states.items() if state == "FAILED"]
             if failed:
                 raise SchemaError("Failed indexes: " + ", ".join(failed))
             if args.apply:
+                if args.schema_version == "2.1":
+                    require_empty_for_v21_apply(session, missing)
+                    database_identity(session, args.database, args.expected_database_id)
                 for definition in missing:
                     submitted += 1
                     session.run(Query(definition.ddl, timeout=30)).consume()
             online = require_online(session, expected, args.online_timeout)
         print(
-            f"PASS 9 uniqueness constraints, 2 independent RANGE indexes, {online} managed indexes ONLINE. DDL submitted: {submitted}"
+            f"PASS {sum(d.kind != 'RANGE' for d in expected)} uniqueness constraints, "
+            f"{sum(d.kind == 'RANGE' for d in expected)} independent RANGE indexes, "
+            f"{online} managed indexes ONLINE. DDL submitted: {submitted}"
         )
         return 0
     except SchemaError as exc:

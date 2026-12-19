@@ -183,7 +183,9 @@ def test_ssh_maps_attested_fields_and_never_guesses_time(
         )
     assert writes(result) == expected
     assert [(entry.key, entry.value) for entry in result.unmapped_entries] == [
-        ("openssh_auth_method", "password")
+        ("openssh_auth_method", "password"),
+        ("openssh_sshd_pid", 1),
+        ("openssh_observed_hostname", "fixture-host"),
     ]
     assert build.mapping_input.parsed_record.data["timestamp_text"] == "Jan  7 13:02:09"
 

@@ -1,0 +1,239 @@
+{
+  "format_version": 1,
+  "mapping_version": "1.0.0",
+  "class_uid": 3002,
+  "event_label": "Authentication",
+  "source_mappings": {
+    "linux_audit.user_auth": {
+      "version": "0.1.0",
+      "digests": [
+        "007435d1d5f096d432f94c36ae8876d07e596a22532ec231bd8d91bb33f7a7a6",
+        "9a9700dc849dae6524ff8c7dc4e604a353d20c167518ace3aee188b258c042c7"
+      ],
+      "activities": [
+        99
+      ]
+    },
+    "linux_audit.user_start": {
+      "version": "0.1.0",
+      "digests": [
+        "7b400207adce403ea1f41b6e6b607589fdd696888a67678bb0924577a4a6756b",
+        "950aedc365ebaad4212396aa86938528018165a4ea4bf0e8db3c218106d6b834"
+      ],
+      "activities": [
+        1
+      ]
+    },
+    "linux_audit.user_acct": {
+      "version": "0.1.0",
+      "digests": [
+        "2821c1fd5983ea01549065a8535e64355d5969e6e164d20673f53f816b6a6123",
+        "7fccda07058ca12cc428fc810a2688d1f0797082c45c76a5c12218521ea8d45c"
+      ],
+      "activities": [
+        99
+      ]
+    },
+    "linux_auth.ssh_login_accepted": {
+      "version": "0.1.3",
+      "digests": [
+        "4d762b437651f1f359967d189c8d661d36da791d541cfc7b639d7ba8b2cdcb8f",
+        "665c38b790317d0a35dab9df69f0d4e2c20d2729f6b6d1177ec31b62aff70780"
+      ],
+      "activities": [
+        1
+      ]
+    }
+  },
+  "properties": [
+    {
+      "property": "category_uid",
+      "path": "/category_uid",
+      "kind": "int"
+    },
+    {
+      "property": "severity_id",
+      "path": "/severity_id",
+      "kind": "int"
+    },
+    {
+      "property": "status_id",
+      "path": "/status_id",
+      "kind": "int"
+    },
+    {
+      "property": "activity_name",
+      "path": "/activity_name",
+      "kind": "text"
+    },
+    {
+      "property": "src_ip",
+      "path": "/src_endpoint/ip",
+      "kind": "ip"
+    },
+    {
+      "property": "dst_ip",
+      "path": "/dst_endpoint/ip",
+      "kind": "ip"
+    },
+    {
+      "property": "src_port",
+      "path": "/src_endpoint/port",
+      "kind": "port"
+    },
+    {
+      "property": "dst_port",
+      "path": "/dst_endpoint/port",
+      "kind": "port"
+    },
+    {
+      "property": "account_label",
+      "path": "/user/name",
+      "kind": "label"
+    },
+    {
+      "property": "service_name",
+      "path": "/service/name",
+      "kind": "text"
+    },
+    {
+      "property": "session_uid",
+      "path": "/session/uid",
+      "kind": "text"
+    },
+    {
+      "property": "terminal",
+      "path": "/session/terminal",
+      "kind": "text"
+    },
+    {
+      "property": "session_created_time",
+      "path": "/session/created_time",
+      "kind": "int"
+    },
+    {
+      "property": "process_path",
+      "path": "/actor/process/path",
+      "kind": "text"
+    },
+    {
+      "property": "sshd_pid",
+      "path": "/unmapped/openssh_sshd_pid",
+      "kind": "positive",
+      "mappings": [
+        "linux_auth.ssh_login_accepted"
+      ]
+    },
+    {
+      "property": "observed_hostname",
+      "path": "/unmapped/openssh_observed_hostname",
+      "kind": "text",
+      "mappings": [
+        "linux_auth.ssh_login_accepted"
+      ]
+    },
+    {
+      "property": "auth_method",
+      "path": "/unmapped/openssh_auth_method",
+      "kind": "text",
+      "mappings": [
+        "linux_auth.ssh_login_accepted"
+      ]
+    },
+    {
+      "property": "audit_pid",
+      "path": "/actor/process/pid",
+      "kind": "positive",
+      "mappings": [
+        "linux_audit.user_auth",
+        "linux_audit.user_acct",
+        "linux_audit.user_start"
+      ]
+    },
+    {
+      "property": "audit_observed_hostname",
+      "path": "/unmapped/audit_hostname",
+      "kind": "text",
+      "mappings": [
+        "linux_audit.user_auth",
+        "linux_audit.user_acct",
+        "linux_audit.user_start"
+      ]
+    },
+    {
+      "property": "audit_type",
+      "path": "/unmapped/audit_type",
+      "kind": "text",
+      "mappings": [
+        "linux_audit.user_auth",
+        "linux_audit.user_acct",
+        "linux_audit.user_start"
+      ]
+    },
+    {
+      "property": "audit_operation",
+      "path": "/unmapped/audit_operation",
+      "kind": "text",
+      "mappings": [
+        "linux_audit.user_auth",
+        "linux_audit.user_acct",
+        "linux_audit.user_start"
+      ]
+    },
+    {
+      "property": "audit_serial",
+      "path": "/unmapped/audit_serial",
+      "kind": "serial",
+      "mappings": [
+        "linux_audit.user_auth",
+        "linux_audit.user_acct",
+        "linux_audit.user_start"
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "path": "/src_endpoint/ip",
+      "entity": "IPAddress",
+      "relationship": "SOURCE_IP",
+      "kind": "ip",
+      "qualifiers": {
+        "port": "/src_endpoint/port"
+      }
+    },
+    {
+      "path": "/dst_endpoint/ip",
+      "entity": "IPAddress",
+      "relationship": "DESTINATION_IP",
+      "kind": "ip",
+      "qualifiers": {
+        "port": "/dst_endpoint/port"
+      }
+    },
+    {
+      "path": "/user/name",
+      "entity": "Account",
+      "relationship": "HAS_ACCOUNT",
+      "kind": "label",
+      "qualifiers": {}
+    },
+    {
+      "path": "/user/uid",
+      "entity": "Account",
+      "relationship": "HAS_ACCOUNT",
+      "kind": "uid",
+      "qualifiers": {}
+    },
+    {
+      "path": "/unmapped/openssh_observed_hostname",
+      "entity": "Device",
+      "relationship": "OBSERVED_ON",
+      "kind": "hostname",
+      "qualifiers": {},
+      "mappings": [
+        "linux_auth.ssh_login_accepted"
+      ]
+    }
+  ],
+  "arrays": []
+}

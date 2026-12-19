@@ -47,3 +47,11 @@ node_modules/
 *.tar.xz
 *.tar.bz2
 *.tgz
+
+# Local CLI outputs. The checked-in evaluation fixtures and reports live elsewhere.
+/compatibility-fix[0-9][0-9].json
+/diagnose-fix[0-9][0-9]-U[0-9][0-9].json
+/offline-fix[0-9][0-9].json
+/smoke-fix[0-9][0-9].json
+/smoke-fix[0-9][0-9].md
+/docs/offline-fix05-local.json

@@ -9,7 +9,7 @@ from ..parsers.models import (
 )
 
 SOURCE_TYPE_POLICY = "soc.source-channel"
-SOURCE_TYPE_POLICY_VERSION = "1.1.0"
+SOURCE_TYPE_POLICY_VERSION = "1.2.0"
 
 
 @dataclass(frozen=True, slots=True)
@@ -21,6 +21,7 @@ class SourceChannel:
     payload_kind: PayloadKind
     event_type: str
     semantic_rules: frozenset[str]
+    config_versions: frozenset[str] = frozenset({"1.0.0"})
 
 
 _CHANNELS = {
@@ -41,6 +42,7 @@ _CHANNELS = {
         PayloadKind.TEXT,
         "ssh_login_accepted",
         frozenset({"openssh.accepted.publickey", "openssh.accepted.password"}),
+        config_versions=frozenset({"1.0.0", "1.0.1"}),
     ),
     "ansible.facts": SourceChannel(
         "gathered_facts_json",
@@ -66,7 +68,7 @@ def approval_channel(
         channel.source_type == source_type
         and channel.producer == producer
         and channel.config_id == config.config_id
-        and config.version == "1.0.0"
+        and config.version in channel.config_versions
         and _matches_implementation(channel, implementation)
         and semantic_rule in channel.semantic_rules
         for channel in _CHANNELS.values()
@@ -88,7 +90,6 @@ def match_channel(record: ParsedRecord) -> SourceChannel | None:
     payload = record.decoded.payload
     if (
         config is None
-        or config.version != "1.0.0"
         or record.kind is not RecordKind.PHYSICAL_RECORD
         or record.adapted is not None
         or payload is None
@@ -99,6 +100,7 @@ def match_channel(record: ParsedRecord) -> SourceChannel | None:
             channel
             for channel in _CHANNELS.values()
             if config.config_id == channel.config_id
+            and config.version in channel.config_versions
             and payload.kind is channel.payload_kind
             and record.mapping_source_type == channel.source_type
             and record.raw_record.source.producer_hint == channel.producer

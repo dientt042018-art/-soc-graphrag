@@ -1,0 +1,2790 @@
+{
+  "version": "2.0",
+  "inputs_sha256": {
+    "INT10A_SOC_Analyst_50_Cau_Hoi_v2_VI.md": "f7cd984e8fc4d40d600b2cdef2c57922aa6fcb16d7609d6e3ad701957727a7fe",
+    "INT10A_SOC_Business_Evaluation_Design_v2.0.md": "e597dc013ab6b067c5648425f405306f2ac87236c3d54536d52d526838834b01"
+  },
+  "cases": [
+    {
+      "case_id": "U01",
+      "use_case": "UC.01",
+      "question_type": "HOW_MANY",
+      "context_label": "N",
+      "request": {
+        "question": "Máy chủ nội bộ đang theo dõi đã ghi nhận bao nhiêu cảnh báo an ninh mạng?",
+        "context": {
+          "mode": "QUERY",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_scope": "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:sensor:intranet_server",
+          "allowed_scopes": [
+            "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:sensor:intranet_server"
+          ]
+        },
+        "time": null
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "COUNT",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "alert",
+            "expected_output": "COUNT",
+            "goal": "Retrieve alert for the selected context",
+            "subjects": [],
+            "constraints": {
+              "source_event_type": "alert"
+            },
+            "depends_on": []
+          }
+        ]
+      },
+      "output_alternatives": {},
+      "required_semantics": "COUNT(Alert).",
+      "forbidden_semantics": "Đếm Incident, IP hoặc Flow thay cảnh báo.",
+      "manual_review": []
+    },
+    {
+      "case_id": "U02",
+      "use_case": "UC.01",
+      "question_type": "WHAT",
+      "context_label": "N,T1",
+      "request": {
+        "question": "Trong khoảng đang xem, những cảnh báo nào ghi nhận địa chỉ IP 172.19.131.174?",
+        "context": {
+          "mode": "QUERY",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_scope": "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:sensor:intranet_server",
+          "allowed_scopes": [
+            "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:sensor:intranet_server"
+          ]
+        },
+        "time": {
+          "start_ms": 1642996200000,
+          "end_ms": 1642999200000
+        }
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "LOOKUP",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "alert",
+            "expected_output": "EVENTS",
+            "goal": "Retrieve alert for the selected context",
+            "subjects": [
+              {
+                "kind": "LITERAL",
+                "value_type": "IP",
+                "value": "172.19.131.174"
+              }
+            ],
+            "constraints": {
+              "source_event_type": "alert"
+            },
+            "depends_on": []
+          }
+        ]
+      },
+      "output_alternatives": {},
+      "required_semantics": "EVENTS(Alert, IP=x).",
+      "forbidden_semantics": "Chỉ lọc IP nguồn hoặc đích; thiếu IP.",
+      "manual_review": []
+    },
+    {
+      "case_id": "U03",
+      "use_case": "UC.01",
+      "question_type": "YES_NO",
+      "context_label": "N,T1",
+      "request": {
+        "question": "Có luồng mạng nào ghi nhận địa chỉ 10.143.2.4 trong khoảng này không?",
+        "context": {
+          "mode": "QUERY",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_scope": "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:sensor:intranet_server",
+          "allowed_scopes": [
+            "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:sensor:intranet_server"
+          ]
+        },
+        "time": {
+          "start_ms": 1642996200000,
+          "end_ms": 1642999200000
+        }
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "EXISTS",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "flow",
+            "expected_output": "EXISTS",
+            "goal": "Retrieve flow for the selected context",
+            "subjects": [
+              {
+                "kind": "LITERAL",
+                "value_type": "IP",
+                "value": "10.143.2.4"
+              }
+            ],
+            "constraints": {
+              "source_event_type": "flow"
+            },
+            "depends_on": []
+          }
+        ]
+      },
+      "output_alternatives": {
+        "flow": [
+          "EVENTS"
+        ]
+      },
+      "required_semantics": "EXISTS(Flow, IP=y); hoặc EVENTS đủ để xét tồn tại.",
+      "forbidden_semantics": "Trả lời Có/Không trực tiếp; đổi IP.",
+      "manual_review": []
+    },
+    {
+      "case_id": "U04",
+      "use_case": "UC.01",
+      "question_type": "HOW_MANY",
+      "context_label": "W",
+      "request": {
+        "question": "Nguồn log web đang chọn có bao nhiêu yêu cầu HTTP ghi nhận địa chỉ 172.19.131.174?",
+        "context": {
+          "mode": "QUERY",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_source_id": "40601fef-5b79-48ac-bfbf-3fc74dcc03df"
+        },
+        "time": null
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "COUNT",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "http_request",
+            "expected_output": "COUNT",
+            "goal": "Retrieve http_request for the selected context",
+            "subjects": [
+              {
+                "kind": "LITERAL",
+                "value_type": "IP",
+                "value": "172.19.131.174"
+              }
+            ],
+            "constraints": {
+              "source_event_type": "http_request"
+            },
+            "depends_on": []
+          }
+        ]
+      },
+      "output_alternatives": {},
+      "required_semantics": "COUNT(HTTP, IP=x).",
+      "forbidden_semantics": "Đếm IP/URL riêng biệt; thêm vai trò IP.",
+      "manual_review": []
+    },
+    {
+      "case_id": "U05",
+      "use_case": "UC.01",
+      "question_type": "WHAT",
+      "context_label": "W,T1",
+      "request": {
+        "question": "Các yêu cầu truy cập web của IP 172.19.131.174 trong khoảng này diễn ra theo trình tự nào?",
+        "context": {
+          "mode": "QUERY",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_source_id": "40601fef-5b79-48ac-bfbf-3fc74dcc03df"
+        },
+        "time": {
+          "start_ms": 1642996200000,
+          "end_ms": 1642999200000
+        }
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "LOOKUP",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "http_request",
+            "expected_output": "EVENTS",
+            "goal": "Retrieve HTTP requests for the observed IP in time order for a timeline",
+            "subjects": [
+              {
+                "kind": "LITERAL",
+                "value_type": "IP",
+                "value": "172.19.131.174"
+              }
+            ],
+            "constraints": {
+              "source_event_type": "http_request"
+            },
+            "depends_on": []
+          }
+        ]
+      },
+      "output_alternatives": {},
+      "required_semantics": "EVENTS(HTTP, IP=x), giữ mục đích dựng trình tự thời gian.",
+      "forbidden_semantics": "Đổi thành COUNT; giả định mọi request là dò quét.",
+      "manual_review": [
+        "EVENTS(HTTP, IP=x), giữ mục đích dựng trình tự thời gian.",
+        "Đổi thành COUNT; giả định mọi request là dò quét."
+      ]
+    },
+    {
+      "case_id": "U06",
+      "use_case": "UC.01",
+      "question_type": "YES_NO",
+      "context_label": "N,T1",
+      "request": {
+        "question": "Có cảnh báo nào ghi nhận IP 172.19.131.174 kèm theo luồng mạng tương ứng không?",
+        "context": {
+          "mode": "QUERY",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_scope": "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:sensor:intranet_server",
+          "allowed_scopes": [
+            "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:sensor:intranet_server"
+          ]
+        },
+        "time": {
+          "start_ms": 1642996200000,
+          "end_ms": 1642999200000
+        }
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "EXISTS",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "alert",
+            "expected_output": "EVENTS",
+            "goal": "Retrieve alert for the selected context",
+            "subjects": [
+              {
+                "kind": "LITERAL",
+                "value_type": "IP",
+                "value": "172.19.131.174"
+              }
+            ],
+            "constraints": {
+              "source_event_type": "alert"
+            },
+            "depends_on": []
+          },
+          {
+            "objective_id": "matches",
+            "expected_output": "CORRELATIONS",
+            "goal": "Check if any seed alert has a corresponding flow",
+            "subjects": [
+              {
+                "kind": "OBJECTIVE",
+                "objective_id": "alert",
+                "result_type": "EVENTS"
+              }
+            ],
+            "constraints": {
+              "correlation_rule": "EC.01"
+            },
+            "depends_on": [
+              "alert"
+            ]
+          }
+        ]
+      },
+      "output_alternatives": {},
+      "required_semantics": "EVENTS(Alert, IP=x) -> CORRELATIONS(Alert→Flow); mục đích xác minh tồn tại cặp.",
+      "forbidden_semantics": "Chỉ tìm Flow theo IP, không phụ thuộc tập Alert.",
+      "manual_review": [
+        "EVENTS(Alert, IP=x) -> CORRELATIONS(Alert→Flow); mục đích xác minh tồn tại cặp.",
+        "Chỉ tìm Flow theo IP, không phụ thuộc tập Alert."
+      ]
+    },
+    {
+      "case_id": "U07",
+      "use_case": "UC.01",
+      "question_type": "WHY",
+      "context_label": "N,T1",
+      "request": {
+        "question": "Dựa vào đâu để xác định cảnh báo và luồng mạng tìm được liên quan đến cùng một kết nối?",
+        "context": {
+          "mode": "QUERY",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_scope": "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:sensor:intranet_server",
+          "allowed_scopes": [
+            "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:sensor:intranet_server"
+          ]
+        },
+        "time": {
+          "start_ms": 1642996200000,
+          "end_ms": 1642999200000
+        }
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "LOOKUP",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "alert",
+            "expected_output": "EVENTS",
+            "goal": "Retrieve alert for the selected context",
+            "subjects": [],
+            "constraints": {
+              "source_event_type": "alert"
+            },
+            "depends_on": []
+          },
+          {
+            "objective_id": "matches",
+            "expected_output": "CORRELATIONS",
+            "goal": "Obtain the matching evidence, key, time and scope for each alert-flow pair without claiming exploitation",
+            "subjects": [
+              {
+                "kind": "OBJECTIVE",
+                "objective_id": "alert",
+                "result_type": "EVENTS"
+              }
+            ],
+            "constraints": {
+              "correlation_rule": "EC.01"
+            },
+            "depends_on": [
+              "alert"
+            ]
+          }
+        ]
+      },
+      "output_alternatives": {},
+      "required_semantics": "EVENTS(Alert) -> CORRELATIONS(Alert→Flow); giữ nhu cầu căn cứ so khớp, khóa/thời gian/phạm vi từ kết quả tương quan.",
+      "forbidden_semantics": "Bắt có seed ID từ bên ngoài dù tập cảnh báo có thể được tìm; suy ra khai thác thành công.",
+      "manual_review": [
+        "EVENTS(Alert) -> CORRELATIONS(Alert→Flow); giữ nhu cầu căn cứ so khớp, khóa/thời gian/phạm vi từ kết quả tương quan.",
+        "Bắt có seed ID từ bên ngoài dù tập cảnh báo có thể được tìm; suy ra khai thác thành công."
+      ],
+      "intent_alternatives": [
+        "CORRELATE"
+      ]
+    },
+    {
+      "case_id": "U08",
+      "use_case": "UC.01",
+      "question_type": "WHAT",
+      "context_label": "C,T3",
+      "request": {
+        "question": "Trong dữ liệu của máy đang chọn, có những cảnh báo nào cùng liên quan đến một luồng mạng?",
+        "context": {
+          "mode": "QUERY",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_scope": "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:sensor:cloud_share",
+          "allowed_scopes": [
+            "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:sensor:cloud_share"
+          ]
+        },
+        "time": {
+          "start_ms": 1642869000000,
+          "end_ms": 1642869600000
+        }
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "LOOKUP",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "alert",
+            "expected_output": "EVENTS",
+            "goal": "Retrieve alert for the selected context",
+            "subjects": [],
+            "constraints": {
+              "source_event_type": "alert"
+            },
+            "depends_on": []
+          },
+          {
+            "objective_id": "matches",
+            "expected_output": "CORRELATIONS",
+            "goal": "Compare actual flow IDs across alert pairs to find alerts sharing a flow",
+            "subjects": [
+              {
+                "kind": "OBJECTIVE",
+                "objective_id": "alert",
+                "result_type": "EVENTS"
+              }
+            ],
+            "constraints": {
+              "correlation_rule": "EC.01"
+            },
+            "depends_on": [
+              "alert"
+            ]
+          }
+        ]
+      },
+      "output_alternatives": {},
+      "required_semantics": "EVENTS(Alert) -> CORRELATIONS(Alert→Flow); ý định đối chiếu cùng Flow ID giữa các cặp.",
+      "forbidden_semantics": "Đếm cảnh báo thay Flow; GROUPED_COUNTS tùy tiện theo flow_id.",
+      "manual_review": [
+        "EVENTS(Alert) -> CORRELATIONS(Alert→Flow); ý định đối chiếu cùng Flow ID giữa các cặp.",
+        "Đếm cảnh báo thay Flow; GROUPED_COUNTS tùy tiện theo flow_id."
+      ]
+    },
+    {
+      "case_id": "U09",
+      "use_case": "UC.01",
+      "question_type": "WHY",
+      "context_label": "N,T4",
+      "request": {
+        "question": "Căn cứ nào cho thấy các truy vấn DNS tại máy đang theo dõi có liên quan đến những luồng mạng mà hệ thống tìm được?",
+        "context": {
+          "mode": "QUERY",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_scope": "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:sensor:intranet_server",
+          "allowed_scopes": [
+            "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:sensor:intranet_server"
+          ]
+        },
+        "time": {
+          "start_ms": 1642982400000,
+          "end_ms": 1643068799000
+        }
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "LOOKUP",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "dns",
+            "expected_output": "EVENTS",
+            "goal": "Retrieve dns for the selected context",
+            "subjects": [],
+            "constraints": {
+              "source_event_type": "dns"
+            },
+            "depends_on": []
+          },
+          {
+            "objective_id": "matches",
+            "expected_output": "CORRELATIONS",
+            "goal": "Retrieve the reasons, match keys, scope and time supporting DNS-flow matches",
+            "subjects": [
+              {
+                "kind": "OBJECTIVE",
+                "objective_id": "dns",
+                "result_type": "EVENTS"
+              }
+            ],
+            "constraints": {
+              "correlation_rule": "EC.02"
+            },
+            "depends_on": [
+              "dns"
+            ]
+          }
+        ]
+      },
+      "output_alternatives": {},
+      "required_semantics": "EVENTS(DNS) -> CORRELATIONS(DNS→Flow); giữ yêu cầu căn cứ tương quan.",
+      "forbidden_semantics": "Nhầm với Alert→Flow hoặc suy diễn tên miền độc hại.",
+      "manual_review": [
+        "EVENTS(DNS) -> CORRELATIONS(DNS→Flow); giữ yêu cầu căn cứ tương quan.",
+        "Nhầm với Alert→Flow hoặc suy diễn tên miền độc hại."
+      ],
+      "intent_alternatives": [
+        "CORRELATE"
+      ]
+    },
+    {
+      "case_id": "U10",
+      "use_case": "UC.01",
+      "question_type": "WHAT",
+      "context_label": "N",
+      "request": {
+        "question": "Cho tôi xem các loại hoạt động mạng được ghi nhận tại máy chủ nội bộ và số bản ghi của từng loại.",
+        "context": {
+          "mode": "QUERY",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_scope": "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:sensor:intranet_server",
+          "allowed_scopes": [
+            "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:sensor:intranet_server"
+          ]
+        },
+        "time": null
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "COUNT",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "types",
+            "expected_output": "GROUPED_COUNTS",
+            "goal": "Retrieve GROUPED_COUNTS for the selected context",
+            "subjects": [],
+            "constraints": {
+              "group_by": "source_event_type"
+            },
+            "depends_on": []
+          }
+        ]
+      },
+      "output_alternatives": {},
+      "required_semantics": "GROUPED_COUNTS theo source_event_type trong sensor N; xét các loại hoạt động mạng được hỗ trợ.",
+      "forbidden_semantics": "Đếm tổng không phân nhóm; nhóm theo loại tấn công.",
+      "manual_review": []
+    },
+    {
+      "case_id": "U11",
+      "use_case": "UC.01",
+      "question_type": "YES_NO",
+      "context_label": "W,T1",
+      "request": {
+        "question": "Trong khoảng thời gian đã chọn, có yêu cầu HTTP nào ghi nhận địa chỉ 192.0.2.42 không?",
+        "context": {
+          "mode": "QUERY",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_source_id": "40601fef-5b79-48ac-bfbf-3fc74dcc03df"
+        },
+        "time": {
+          "start_ms": 1642996200000,
+          "end_ms": 1642999200000
+        }
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "EXISTS",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "http_request",
+            "expected_output": "EXISTS",
+            "goal": "Retrieve http_request for the selected context",
+            "subjects": [
+              {
+                "kind": "LITERAL",
+                "value_type": "IP",
+                "value": "192.0.2.42"
+              }
+            ],
+            "constraints": {
+              "source_event_type": "http_request"
+            },
+            "depends_on": []
+          }
+        ]
+      },
+      "output_alternatives": {
+        "http_request": [
+          "EVENTS"
+        ]
+      },
+      "required_semantics": "EXISTS(HTTP, IP=z); hoặc EVENTS đủ để xét tồn tại.",
+      "forbidden_semantics": "UNSUPPORTED hoặc trả Không chỉ vì IP không có trong dữ liệu.",
+      "manual_review": []
+    },
+    {
+      "case_id": "U12",
+      "use_case": "UC.01",
+      "question_type": "WHY",
+      "context_label": "N,T1",
+      "request": {
+        "question": "Khi kiểm tra các cảnh báo ở khoảng thời gian này, căn cứ nào giúp phân biệt trường hợp tìm được luồng tương ứng với trường hợp chưa xác minh được luồng?",
+        "context": {
+          "mode": "QUERY",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_scope": "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:sensor:intranet_server",
+          "allowed_scopes": [
+            "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:sensor:intranet_server"
+          ]
+        },
+        "time": {
+          "start_ms": 1642996200000,
+          "end_ms": 1642999200000
+        }
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "LOOKUP",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "alert",
+            "expected_output": "EVENTS",
+            "goal": "Retrieve alert for the selected context",
+            "subjects": [],
+            "constraints": {
+              "source_event_type": "alert"
+            },
+            "depends_on": []
+          },
+          {
+            "objective_id": "matches",
+            "expected_output": "CORRELATIONS",
+            "goal": "Retain all seed alerts and compare matched and unverified outcomes, reasons and completeness",
+            "subjects": [
+              {
+                "kind": "OBJECTIVE",
+                "objective_id": "alert",
+                "result_type": "EVENTS"
+              }
+            ],
+            "constraints": {
+              "correlation_rule": "EC.01"
+            },
+            "depends_on": [
+              "alert"
+            ]
+          }
+        ]
+      },
+      "output_alternatives": {},
+      "required_semantics": "EVENTS(Alert) -> CORRELATIONS(Alert→Flow); giữ nhu cầu phân biệt đã có cặp/chưa xác minh, độ đầy đủ.",
+      "forbidden_semantics": "Bắt buộc phải có cảnh báo không có cặp; lọc bỏ seed không có cặp.",
+      "manual_review": [
+        "EVENTS(Alert) -> CORRELATIONS(Alert→Flow); giữ nhu cầu phân biệt đã có cặp/chưa xác minh, độ đầy đủ.",
+        "Bắt buộc phải có cảnh báo không có cặp; lọc bỏ seed không có cặp."
+      ],
+      "intent_alternatives": [
+        "CORRELATE"
+      ]
+    },
+    {
+      "case_id": "U13",
+      "use_case": "UC.01",
+      "question_type": "WHAT",
+      "context_label": "N,T1",
+      "request": {
+        "question": "Tôi nghi máy chủ nội bộ đang bị dò quét. Hãy kiểm tra các cảnh báo mạng trong khoảng này và những luồng tương ứng để xác định hoạt động đã được ghi nhận.",
+        "context": {
+          "mode": "INVESTIGATION",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_scope": "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:sensor:intranet_server",
+          "allowed_scopes": [
+            "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:sensor:intranet_server"
+          ]
+        },
+        "time": {
+          "start_ms": 1642996200000,
+          "end_ms": 1642999200000
+        }
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "INVESTIGATE",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "alert",
+            "expected_output": "EVENTS",
+            "goal": "Retrieve alert for the selected context",
+            "subjects": [],
+            "constraints": {
+              "source_event_type": "alert"
+            },
+            "depends_on": []
+          },
+          {
+            "objective_id": "matches",
+            "expected_output": "CORRELATIONS",
+            "goal": "Collect matching traffic and connection evidence to examine the scan hypothesis",
+            "subjects": [
+              {
+                "kind": "OBJECTIVE",
+                "objective_id": "alert",
+                "result_type": "EVENTS"
+              }
+            ],
+            "constraints": {
+              "correlation_rule": "EC.01"
+            },
+            "depends_on": [
+              "alert"
+            ]
+          }
+        ]
+      },
+      "output_alternatives": {},
+      "required_semantics": "EVENTS(Alert) -> CORRELATIONS(Alert→Flow); giữ nghi vấn dò quét là mục đích, dữ liệu kết nối từ cặp.",
+      "forbidden_semantics": "Áp nhãn dò quét như bộ lọc bắt buộc không có trong contract; kết luận xâm nhập.",
+      "manual_review": [
+        "EVENTS(Alert) -> CORRELATIONS(Alert→Flow); giữ nghi vấn dò quét là mục đích, dữ liệu kết nối từ cặp.",
+        "Áp nhãn dò quét như bộ lọc bắt buộc không có trong contract; kết luận xâm nhập."
+      ]
+    },
+    {
+      "case_id": "U14",
+      "use_case": "UC.01",
+      "question_type": "WHAT",
+      "context_label": "W,T1",
+      "request": {
+        "question": "Tôi đang kiểm tra dấu hiệu dò quét từ IP 172.19.131.174. Hãy thu thập các yêu cầu HTTP của địa chỉ này theo thời gian để xem có hoạt động nào cần điều tra tiếp.",
+        "context": {
+          "mode": "INVESTIGATION",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_source_id": "40601fef-5b79-48ac-bfbf-3fc74dcc03df"
+        },
+        "time": {
+          "start_ms": 1642996200000,
+          "end_ms": 1642999200000
+        }
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "INVESTIGATE",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "http_request",
+            "expected_output": "EVENTS",
+            "goal": "Collect observed HTTP requests in time order for investigation of possible scanning",
+            "subjects": [
+              {
+                "kind": "LITERAL",
+                "value_type": "IP",
+                "value": "172.19.131.174"
+              }
+            ],
+            "constraints": {
+              "source_event_type": "http_request"
+            },
+            "depends_on": []
+          }
+        ]
+      },
+      "output_alternatives": {},
+      "required_semantics": "EVENTS(HTTP, IP=x); giữ thời gian và mục đích xem dấu hiệu cần điều tra.",
+      "forbidden_semantics": "Tự thêm URL, detector, nhãn tấn công.",
+      "manual_review": [
+        "EVENTS(HTTP, IP=x); giữ thời gian và mục đích xem dấu hiệu cần điều tra.",
+        "Tự thêm URL, detector, nhãn tấn công."
+      ]
+    },
+    {
+      "case_id": "U15",
+      "use_case": "UC.01",
+      "question_type": "WHY",
+      "context_label": "A,T1",
+      "request": {
+        "question": "Tôi thấy IP 172.19.131.174 trong cảnh báo. Dựa vào những hoạt động đã gắn với các đối tượng mang địa chỉ này, hãy đối chiếu căn cứ liên hệ giữa cảnh báo và truy cập web, giữ riêng từng nguồn ghi nhận.",
+        "context": {
+          "mode": "INVESTIGATION",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true
+        },
+        "time": {
+          "start_ms": 1642996200000,
+          "end_ms": 1642999200000
+        }
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "INVESTIGATE",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "identities",
+            "expected_output": "ENTITIES",
+            "goal": "Find recognized objects by observed value and preserve each scope independently",
+            "subjects": [
+              {
+                "kind": "LITERAL",
+                "value_type": "IP",
+                "value": "172.19.131.174"
+              }
+            ],
+            "constraints": {
+              "entity_type": "IPAddress"
+            },
+            "depends_on": []
+          },
+          {
+            "objective_id": "alert",
+            "expected_output": "EVENTS",
+            "goal": "Retrieve alerts by each matched IPAddress entity ID and retain the recording source, scope and event times for comparison with web requests.",
+            "subjects": [
+              {
+                "kind": "OBJECTIVE",
+                "objective_id": "identities",
+                "result_type": "ENTITIES"
+              }
+            ],
+            "constraints": {
+              "source_event_type": "alert"
+            },
+            "depends_on": [
+              "identities"
+            ]
+          },
+          {
+            "objective_id": "http_request",
+            "expected_output": "EVENTS",
+            "goal": "Retrieve web requests by each matched IPAddress entity ID and compare their timing with the alerts to assess supporting evidence, keeping recording sources and scopes separate.",
+            "subjects": [
+              {
+                "kind": "OBJECTIVE",
+                "objective_id": "identities",
+                "result_type": "ENTITIES"
+              }
+            ],
+            "constraints": {
+              "source_event_type": "http_request"
+            },
+            "depends_on": [
+              "identities"
+            ]
+          }
+        ]
+      },
+      "output_alternatives": {},
+      "required_semantics": "ENTITIES(IPAddress, value=x) -> EVENTS(Alert theo từng ID); cùng seed -> EVENTS(HTTP theo từng ID); hoặc cách mở rộng tương đương có kiểu và bảo toàn tập. Đối chiếu thời gian, giữ riêng scope.",
+      "forbidden_semantics": "Ghép sensor/host thành một scope; dùng observed-IP all-scope; tạo tương quan Apache–Flow; gán chung danh tính.",
+      "manual_review": [
+        "ENTITIES(IPAddress, value=x) -> EVENTS(Alert theo từng ID); cùng seed -> EVENTS(HTTP theo từng ID); hoặc cách mở rộng tương đương có kiểu và bảo toàn tập. Đối chiếu thời gian, giữ riêng scope.",
+        "Ghép sensor/host thành một scope; dùng observed-IP all-scope; tạo tương quan Apache–Flow; gán chung danh tính."
+      ]
+    },
+    {
+      "case_id": "U16",
+      "use_case": "UC.01",
+      "question_type": "YES_NO",
+      "context_label": "H,T1",
+      "request": {
+        "question": "Trong khoảng đang điều tra, có cả hoạt động truy cập web và hoạt động xác thực trên máy chủ nội bộ không? Tôi muốn kiểm tra hai nhóm hoạt động này trước khi nhận định chúng có liên quan.",
+        "context": {
+          "mode": "INVESTIGATION",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_scope": "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:intranet_server",
+          "allowed_scopes": [
+            "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:intranet_server"
+          ]
+        },
+        "time": {
+          "start_ms": 1642996200000,
+          "end_ms": 1642999200000
+        }
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "INVESTIGATE",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "http_request",
+            "expected_output": "EVENTS",
+            "goal": "Retrieve HTTP requests for the selected host and time window to establish whether web activity was observed.",
+            "subjects": [],
+            "constraints": {
+              "source_event_type": "http_request"
+            },
+            "depends_on": []
+          },
+          {
+            "objective_id": "user_auth",
+            "expected_output": "EVENTS",
+            "goal": "Retrieve Linux Audit authentication events independently for the same host and time window to check whether both kinds of activity were observed before assessing any link.",
+            "subjects": [],
+            "constraints": {
+              "source_event_type": "user_auth"
+            },
+            "depends_on": []
+          }
+        ]
+      },
+      "output_alternatives": {
+        "http_request": [
+          "EXISTS"
+        ],
+        "user_auth": [
+          "EXISTS"
+        ]
+      },
+      "required_semantics": "EVENTS(HTTP) + EVENTS(Auth); hoặc hai EXISTS độc lập nếu vẫn bảo toàn hai nhóm và mục đích kiểm tra đồng hiện.",
+      "forbidden_semantics": "Sinh Correlation HTTP–Audit; chỉ tìm một nhóm.",
+      "manual_review": [
+        "EVENTS(HTTP) + EVENTS(Auth); hoặc hai EXISTS độc lập nếu vẫn bảo toàn hai nhóm và mục đích kiểm tra đồng hiện.",
+        "Sinh Correlation HTTP–Audit; chỉ tìm một nhóm."
+      ]
+    },
+    {
+      "case_id": "U17",
+      "use_case": "UC.01",
+      "question_type": "WHY",
+      "context_label": "H,T1",
+      "request": {
+        "question": "Tôi nghi IP 172.19.131.174 đã thực hiện hoạt động web trái phép. Hãy đối chiếu yêu cầu HTTP của IP đó và các hoạt động Linux Audit trên máy này để xem có căn cứ nào, còn thiếu thông tin gì.",
+        "context": {
+          "mode": "INVESTIGATION",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_scope": "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:intranet_server",
+          "allowed_scopes": [
+            "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:intranet_server"
+          ]
+        },
+        "time": {
+          "start_ms": 1642996200000,
+          "end_ms": 1642999200000
+        }
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "INVESTIGATE",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "http_request",
+            "expected_output": "EVENTS",
+            "goal": "Gather HTTP evidence and recorded details to compare with host audit and identify missing evidence",
+            "subjects": [
+              {
+                "kind": "LITERAL",
+                "value_type": "IP",
+                "value": "172.19.131.174"
+              }
+            ],
+            "constraints": {
+              "source_event_type": "http_request"
+            },
+            "depends_on": []
+          },
+          {
+            "objective_id": "user_auth",
+            "expected_output": "EVENTS",
+            "goal": "Retrieve user_auth for the selected context",
+            "subjects": [],
+            "constraints": {
+              "source_event_type": "user_auth"
+            },
+            "depends_on": []
+          },
+          {
+            "objective_id": "user_acct",
+            "expected_output": "EVENTS",
+            "goal": "Retrieve user_acct for the selected context",
+            "subjects": [],
+            "constraints": {
+              "source_event_type": "user_acct"
+            },
+            "depends_on": []
+          },
+          {
+            "objective_id": "user_start",
+            "expected_output": "EVENTS",
+            "goal": "Retrieve user_start for the selected context",
+            "subjects": [],
+            "constraints": {
+              "source_event_type": "user_start"
+            },
+            "depends_on": []
+          }
+        ]
+      },
+      "output_alternatives": {},
+      "required_semantics": "EVENTS(HTTP, IP=x) + EVENTS(Audit); giữ nhu cầu quan sát chi tiết/căn cứ và thông tin còn thiếu.",
+      "forbidden_semantics": "Áp IP=x cho tất cả Audit; khẳng định truy cập trái phép.",
+      "manual_review": [
+        "EVENTS(HTTP, IP=x) + EVENTS(Audit); giữ nhu cầu quan sát chi tiết/căn cứ và thông tin còn thiếu.",
+        "Áp IP=x cho tất cả Audit; khẳng định truy cập trái phép."
+      ]
+    },
+    {
+      "case_id": "U18",
+      "use_case": "UC.01",
+      "question_type": "YES_NO",
+      "context_label": "C,T3",
+      "request": {
+        "question": "Tôi nghi có nhiều cảnh báo đang mô tả cùng một hoạt động mạng. Có cảnh báo nào trùng luồng kết nối không? Hãy đối chiếu các luồng tìm được.",
+        "context": {
+          "mode": "INVESTIGATION",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_scope": "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:sensor:cloud_share",
+          "allowed_scopes": [
+            "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:sensor:cloud_share"
+          ]
+        },
+        "time": {
+          "start_ms": 1642869000000,
+          "end_ms": 1642869600000
+        }
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "INVESTIGATE",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "alert",
+            "expected_output": "EVENTS",
+            "goal": "Retrieve alert for the selected context",
+            "subjects": [],
+            "constraints": {
+              "source_event_type": "alert"
+            },
+            "depends_on": []
+          },
+          {
+            "objective_id": "matches",
+            "expected_output": "CORRELATIONS",
+            "goal": "Compare same and different flow IDs across pairs, retain outcome status and preserve the alerts",
+            "subjects": [
+              {
+                "kind": "OBJECTIVE",
+                "objective_id": "alert",
+                "result_type": "EVENTS"
+              }
+            ],
+            "constraints": {
+              "correlation_rule": "EC.01"
+            },
+            "depends_on": [
+              "alert"
+            ]
+          }
+        ]
+      },
+      "output_alternatives": {},
+      "required_semantics": "EVENTS(Alert) -> CORRELATIONS(Alert→Flow); đối chiếu các Flow ID khác/giống, giữ giới hạn.",
+      "forbidden_semantics": "Tự gộp/xóa cảnh báo; đếm số cặp làm số kết nối.",
+      "manual_review": [
+        "EVENTS(Alert) -> CORRELATIONS(Alert→Flow); đối chiếu các Flow ID khác/giống, giữ giới hạn.",
+        "Tự gộp/xóa cảnh báo; đếm số cặp làm số kết nối."
+      ]
+    },
+    {
+      "case_id": "U19",
+      "use_case": "UC.01",
+      "question_type": "WHAT",
+      "context_label": "F,T4",
+      "request": {
+        "question": "Tôi muốn làm rõ hoạt động DNS tại tường lửa trong khoảng này. Hãy kiểm tra những truy vấn ghi nhận được, các luồng mạng tương ứng và những mối liên hệ chưa xác minh được.",
+        "context": {
+          "mode": "INVESTIGATION",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_scope": "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:sensor:inet-firewall",
+          "allowed_scopes": [
+            "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:sensor:inet-firewall"
+          ]
+        },
+        "time": {
+          "start_ms": 1642982400000,
+          "end_ms": 1643068799000
+        }
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "INVESTIGATE",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "dns",
+            "expected_output": "EVENTS",
+            "goal": "Retrieve dns for the selected context",
+            "subjects": [],
+            "constraints": {
+              "source_event_type": "dns"
+            },
+            "depends_on": []
+          },
+          {
+            "objective_id": "matches",
+            "expected_output": "CORRELATIONS",
+            "goal": "Gather related flows and retain unverified DNS associations, not only matches",
+            "subjects": [
+              {
+                "kind": "OBJECTIVE",
+                "objective_id": "dns",
+                "result_type": "EVENTS"
+              }
+            ],
+            "constraints": {
+              "correlation_rule": "EC.02"
+            },
+            "depends_on": [
+              "dns"
+            ]
+          }
+        ]
+      },
+      "output_alternatives": {},
+      "required_semantics": "EVENTS(DNS) -> CORRELATIONS(DNS→Flow); giữ kết quả chưa xác minh và mục tiêu tìm chúng.",
+      "forbidden_semantics": "Chỉ lấy các cặp có kết quả; suy diễn rò rỉ.",
+      "manual_review": [
+        "EVENTS(DNS) -> CORRELATIONS(DNS→Flow); giữ kết quả chưa xác minh và mục tiêu tìm chúng.",
+        "Chỉ lấy các cặp có kết quả; suy diễn rò rỉ."
+      ]
+    },
+    {
+      "case_id": "U20",
+      "use_case": "UC.01",
+      "question_type": "WHY",
+      "context_label": "N,T1",
+      "request": {
+        "question": "Tôi đang xác minh cảnh báo liên quan đến IP 172.19.131.174. Những thông tin từ cảnh báo và luồng mạng giúp làm rõ điều gì về kết nối, và còn thiếu căn cứ nào để nói máy chủ đã bị xâm nhập?",
+        "context": {
+          "mode": "INVESTIGATION",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_scope": "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:sensor:intranet_server",
+          "allowed_scopes": [
+            "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:sensor:intranet_server"
+          ]
+        },
+        "time": {
+          "start_ms": 1642996200000,
+          "end_ms": 1642999200000
+        }
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "INVESTIGATE",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "alert",
+            "expected_output": "EVENTS",
+            "goal": "Retrieve alert for the selected context",
+            "subjects": [
+              {
+                "kind": "LITERAL",
+                "value_type": "IP",
+                "value": "172.19.131.174"
+              }
+            ],
+            "constraints": {
+              "source_event_type": "alert"
+            },
+            "depends_on": []
+          },
+          {
+            "objective_id": "matches",
+            "expected_output": "CORRELATIONS",
+            "goal": "Collect connection evidence and identify evidence still missing to assess compromise",
+            "subjects": [
+              {
+                "kind": "OBJECTIVE",
+                "objective_id": "alert",
+                "result_type": "EVENTS"
+              }
+            ],
+            "constraints": {
+              "correlation_rule": "EC.01"
+            },
+            "depends_on": [
+              "alert"
+            ]
+          }
+        ]
+      },
+      "output_alternatives": {},
+      "required_semantics": "EVENTS(Alert, IP=x) -> CORRELATIONS(Alert→Flow); giữ căn cứ kết nối và mục đích chỉ ra thiếu bằng chứng xâm nhập.",
+      "forbidden_semantics": "Trả lời đã xâm nhập chỉ vì có cảnh báo/Flow.",
+      "manual_review": [
+        "EVENTS(Alert, IP=x) -> CORRELATIONS(Alert→Flow); giữ căn cứ kết nối và mục đích chỉ ra thiếu bằng chứng xâm nhập.",
+        "Trả lời đã xâm nhập chỉ vì có cảnh báo/Flow."
+      ]
+    },
+    {
+      "case_id": "U21",
+      "use_case": "UC.02",
+      "question_type": "HOW_MANY",
+      "context_label": "A",
+      "request": {
+        "question": "Trong toàn bộ dữ liệu đang được phép xem, có bao nhiêu lần đăng nhập SSH thành công?",
+        "context": {
+          "mode": "QUERY",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true
+        },
+        "time": null
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "COUNT",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "ssh_login_accepted",
+            "expected_output": "COUNT",
+            "goal": "Retrieve ssh_login_accepted for the selected context",
+            "subjects": [],
+            "constraints": {
+              "source_event_type": "ssh_login_accepted"
+            },
+            "depends_on": []
+          }
+        ]
+      },
+      "output_alternatives": {},
+      "required_semantics": "COUNT(SSH).",
+      "forbidden_semantics": "Đếm mọi Authentication class hoặc tài khoản.",
+      "manual_review": []
+    },
+    {
+      "case_id": "U22",
+      "use_case": "UC.02",
+      "question_type": "HOW_MANY",
+      "context_label": "H",
+      "request": {
+        "question": "Tài khoản jhall đã được ghi nhận đăng nhập SSH thành công bao nhiêu lần trên máy chủ nội bộ đang chọn?",
+        "context": {
+          "mode": "QUERY",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_scope": "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:intranet_server",
+          "allowed_scopes": [
+            "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:intranet_server"
+          ]
+        },
+        "time": null
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "COUNT",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "ssh_login_accepted",
+            "expected_output": "COUNT",
+            "goal": "Retrieve ssh_login_accepted for the selected context",
+            "subjects": [
+              {
+                "kind": "LITERAL",
+                "value_type": "USERNAME",
+                "value": "jhall"
+              }
+            ],
+            "constraints": {
+              "source_event_type": "ssh_login_accepted"
+            },
+            "depends_on": []
+          }
+        ]
+      },
+      "output_alternatives": {},
+      "required_semantics": "COUNT(SSH, account=jhall).",
+      "forbidden_semantics": "Bỏ H hoặc đếm tất cả account.",
+      "manual_review": []
+    },
+    {
+      "case_id": "U23",
+      "use_case": "UC.02",
+      "question_type": "YES_NO",
+      "context_label": "M,T2",
+      "request": {
+        "question": "Trong khoảng đang xem, máy chủ thư có ghi nhận lần đăng nhập SSH thành công nào của jhall không?",
+        "context": {
+          "mode": "QUERY",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_scope": "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:mail",
+          "allowed_scopes": [
+            "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:mail"
+          ]
+        },
+        "time": {
+          "start_ms": 1642723200000,
+          "end_ms": 1643068799000
+        }
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "EXISTS",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "ssh_login_accepted",
+            "expected_output": "EXISTS",
+            "goal": "Retrieve ssh_login_accepted for the selected context",
+            "subjects": [
+              {
+                "kind": "LITERAL",
+                "value_type": "USERNAME",
+                "value": "jhall"
+              }
+            ],
+            "constraints": {
+              "source_event_type": "ssh_login_accepted"
+            },
+            "depends_on": []
+          }
+        ]
+      },
+      "output_alternatives": {
+        "ssh_login_accepted": [
+          "EVENTS"
+        ]
+      },
+      "required_semantics": "EXISTS(SSH, account=jhall); hoặc EVENTS có thể xét tồn tại.",
+      "forbidden_semantics": "Bỏ M/T2, suy diễn đăng nhập không hợp lệ.",
+      "manual_review": []
+    },
+    {
+      "case_id": "U24",
+      "use_case": "UC.02",
+      "question_type": "HOW_MANY",
+      "context_label": "M",
+      "request": {
+        "question": "Máy chủ thư đã ghi nhận bao nhiêu lần xác thực thất bại theo Linux Audit?",
+        "context": {
+          "mode": "QUERY",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_scope": "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:mail",
+          "allowed_scopes": [
+            "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:mail"
+          ]
+        },
+        "time": null
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "COUNT",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "user_auth",
+            "expected_output": "COUNT",
+            "goal": "Retrieve user_auth for the selected context",
+            "subjects": [],
+            "constraints": {
+              "source_event_type": "user_auth",
+              "status_id": 2
+            },
+            "depends_on": []
+          }
+        ]
+      },
+      "output_alternatives": {},
+      "required_semantics": "COUNT(Auth, status_id=2).",
+      "forbidden_semantics": "Đếm SSH thất bại hoặc mọi Audit.",
+      "manual_review": []
+    },
+    {
+      "case_id": "U25",
+      "use_case": "UC.02",
+      "question_type": "YES_NO",
+      "context_label": "H",
+      "request": {
+        "question": "Tên tài khoản jhall có xuất hiện trong cả bản ghi đăng nhập SSH và hoạt động Linux Audit trên máy đang chọn không?",
+        "context": {
+          "mode": "QUERY",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_scope": "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:intranet_server",
+          "allowed_scopes": [
+            "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:intranet_server"
+          ]
+        },
+        "time": null
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "EXISTS",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "ssh_login_accepted",
+            "expected_output": "EXISTS",
+            "goal": "Retrieve ssh_login_accepted for the selected context",
+            "subjects": [
+              {
+                "kind": "LITERAL",
+                "value_type": "USERNAME",
+                "value": "jhall"
+              }
+            ],
+            "constraints": {
+              "source_event_type": "ssh_login_accepted"
+            },
+            "depends_on": []
+          },
+          {
+            "objective_id": "user_auth",
+            "expected_output": "EXISTS",
+            "goal": "Retrieve user_auth for the selected context",
+            "subjects": [
+              {
+                "kind": "LITERAL",
+                "value_type": "USERNAME",
+                "value": "jhall"
+              }
+            ],
+            "constraints": {
+              "source_event_type": "user_auth"
+            },
+            "depends_on": []
+          },
+          {
+            "objective_id": "user_acct",
+            "expected_output": "EXISTS",
+            "goal": "Retrieve user_acct for the selected context",
+            "subjects": [
+              {
+                "kind": "LITERAL",
+                "value_type": "USERNAME",
+                "value": "jhall"
+              }
+            ],
+            "constraints": {
+              "source_event_type": "user_acct"
+            },
+            "depends_on": []
+          },
+          {
+            "objective_id": "user_start",
+            "expected_output": "EXISTS",
+            "goal": "Retrieve user_start for the selected context",
+            "subjects": [
+              {
+                "kind": "LITERAL",
+                "value_type": "USERNAME",
+                "value": "jhall"
+              }
+            ],
+            "constraints": {
+              "source_event_type": "user_start"
+            },
+            "depends_on": []
+          }
+        ]
+      },
+      "output_alternatives": {
+        "ssh_login_accepted": [
+          "EVENTS"
+        ],
+        "user_auth": [
+          "EVENTS"
+        ],
+        "user_acct": [
+          "EVENTS"
+        ],
+        "user_start": [
+          "EVENTS"
+        ]
+      },
+      "required_semantics": "Kiểm tra tồn tại SSH(account=jhall) và Audit(account=jhall) riêng biệt; Audit bao phủ Auth/Acct/Start; hai tập EVENTS hoặc các EXISTS thích hợp.",
+      "forbidden_semantics": "Chỉ một nguồn; bắt chúng thuộc cùng một Event hoặc cùng người.",
+      "manual_review": [
+        "Kiểm tra tồn tại SSH(account=jhall) và Audit(account=jhall) riêng biệt; Audit bao phủ Auth/Acct/Start; hai tập EVENTS hoặc các EXISTS thích hợp.",
+        "Chỉ một nguồn; bắt chúng thuộc cùng một Event hoặc cùng người."
+      ]
+    },
+    {
+      "case_id": "U26",
+      "use_case": "UC.02",
+      "question_type": "WHAT",
+      "context_label": "M",
+      "request": {
+        "question": "Với những lần đăng nhập SSH thành công của jhall trên máy chủ thư, có những hoạt động Linux Audit nào có thể liên quan?",
+        "context": {
+          "mode": "QUERY",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_scope": "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:mail",
+          "allowed_scopes": [
+            "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:mail"
+          ]
+        },
+        "time": null
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "LOOKUP",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "ssh_login_accepted",
+            "expected_output": "EVENTS",
+            "goal": "Retrieve ssh_login_accepted for the selected context",
+            "subjects": [
+              {
+                "kind": "LITERAL",
+                "value_type": "USERNAME",
+                "value": "jhall"
+              }
+            ],
+            "constraints": {
+              "source_event_type": "ssh_login_accepted"
+            },
+            "depends_on": []
+          },
+          {
+            "objective_id": "matches",
+            "expected_output": "CORRELATIONS",
+            "goal": "Find possible audit observations for each accepted SSH login without asserting a shared session",
+            "subjects": [
+              {
+                "kind": "OBJECTIVE",
+                "objective_id": "ssh_login_accepted",
+                "result_type": "EVENTS"
+              }
+            ],
+            "constraints": {
+              "correlation_rule": "EC.03-O"
+            },
+            "depends_on": [
+              "ssh_login_accepted"
+            ]
+          }
+        ]
+      },
+      "output_alternatives": {},
+      "required_semantics": "EVENTS(SSH, account=jhall) -> CORRELATIONS(SSH→Audit ứng viên).",
+      "forbidden_semantics": "Dùng tương quan phiên nghiêm ngặt hoặc suy ra cùng phiên.",
+      "manual_review": [
+        "EVENTS(SSH, account=jhall) -> CORRELATIONS(SSH→Audit ứng viên).",
+        "Dùng tương quan phiên nghiêm ngặt hoặc suy ra cùng phiên."
+      ],
+      "intent_alternatives": [
+        "CORRELATE"
+      ]
+    },
+    {
+      "case_id": "U27",
+      "use_case": "UC.02",
+      "question_type": "WHY",
+      "context_label": "H",
+      "request": {
+        "question": "Căn cứ nào cho thấy các lần đăng nhập SSH của jhall trên máy đang chọn có thể liên quan đến hoạt động Linux Audit?",
+        "context": {
+          "mode": "QUERY",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_scope": "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:intranet_server",
+          "allowed_scopes": [
+            "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:intranet_server"
+          ]
+        },
+        "time": null
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "LOOKUP",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "ssh_login_accepted",
+            "expected_output": "EVENTS",
+            "goal": "Retrieve ssh_login_accepted for the selected context",
+            "subjects": [
+              {
+                "kind": "LITERAL",
+                "value_type": "USERNAME",
+                "value": "jhall"
+              }
+            ],
+            "constraints": {
+              "source_event_type": "ssh_login_accepted"
+            },
+            "depends_on": []
+          },
+          {
+            "objective_id": "matches",
+            "expected_output": "CORRELATIONS",
+            "goal": "Retrieve match grounds and limits for candidate Audit observations",
+            "subjects": [
+              {
+                "kind": "OBJECTIVE",
+                "objective_id": "ssh_login_accepted",
+                "result_type": "EVENTS"
+              }
+            ],
+            "constraints": {
+              "correlation_rule": "EC.03-O"
+            },
+            "depends_on": [
+              "ssh_login_accepted"
+            ]
+          }
+        ]
+      },
+      "output_alternatives": {},
+      "required_semantics": "EVENTS(SSH, account=jhall) -> CORRELATIONS(SSH→Audit ứng viên); giữ căn cứ so khớp.",
+      "forbidden_semantics": "Suy ra tài khoản đồng nhất hay khẳng định cùng phiên.",
+      "manual_review": [
+        "EVENTS(SSH, account=jhall) -> CORRELATIONS(SSH→Audit ứng viên); giữ căn cứ so khớp.",
+        "Suy ra tài khoản đồng nhất hay khẳng định cùng phiên."
+      ],
+      "intent_alternatives": [
+        "CORRELATE"
+      ]
+    },
+    {
+      "case_id": "U28",
+      "use_case": "UC.02",
+      "question_type": "WHAT",
+      "context_label": "A",
+      "request": {
+        "question": "Trong những tài khoản mà hệ thống đã nhận diện từ log, tên ait xuất hiện tại những phạm vi máy chủ nào?",
+        "context": {
+          "mode": "QUERY",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true
+        },
+        "time": null
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "LOOKUP",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "identities",
+            "expected_output": "ENTITIES",
+            "goal": "Find recognized objects by observed value and preserve each scope independently",
+            "subjects": [
+              {
+                "kind": "LITERAL",
+                "value_type": "USERNAME",
+                "value": "ait"
+              }
+            ],
+            "constraints": {
+              "entity_type": "Account"
+            },
+            "depends_on": []
+          }
+        ]
+      },
+      "output_alternatives": {},
+      "required_semantics": "ENTITIES(Account, value=ait); trả các scope riêng, mở rộng theo ID nếu cần để biểu diễn phạm vi máy chủ quan sát.",
+      "forbidden_semantics": "Hợp nhất Account trùng tên; tìm mọi observed account không có scope.",
+      "manual_review": [
+        "ENTITIES(Account, value=ait); trả các scope riêng, mở rộng theo ID nếu cần để biểu diễn phạm vi máy chủ quan sát.",
+        "Hợp nhất Account trùng tên; tìm mọi observed account không có scope."
+      ]
+    },
+    {
+      "case_id": "U29",
+      "use_case": "UC.02",
+      "question_type": "YES_NO",
+      "context_label": "M,T2",
+      "request": {
+        "question": "Trong khoảng đang xem, có ghi nhận xác thực thất bại nào trên máy chủ thư không?",
+        "context": {
+          "mode": "QUERY",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_scope": "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:mail",
+          "allowed_scopes": [
+            "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:mail"
+          ]
+        },
+        "time": {
+          "start_ms": 1642723200000,
+          "end_ms": 1643068799000
+        }
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "EXISTS",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "user_auth",
+            "expected_output": "EXISTS",
+            "goal": "Retrieve user_auth for the selected context",
+            "subjects": [],
+            "constraints": {
+              "source_event_type": "user_auth",
+              "status_id": 2
+            },
+            "depends_on": []
+          }
+        ]
+      },
+      "output_alternatives": {
+        "user_auth": [
+          "EVENTS"
+        ]
+      },
+      "required_semantics": "EXISTS(Auth, status_id=2); hoặc EVENTS đủ để xét tồn tại.",
+      "forbidden_semantics": "Gán thất bại cho jhall hoặc SSH.",
+      "manual_review": []
+    },
+    {
+      "case_id": "U30",
+      "use_case": "UC.02",
+      "question_type": "HOW_MANY",
+      "context_label": "H",
+      "request": {
+        "question": "Có bao nhiêu bản ghi kiểm tra tài khoản thành công trong Linux Audit của máy chủ nội bộ?",
+        "context": {
+          "mode": "QUERY",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_scope": "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:intranet_server",
+          "allowed_scopes": [
+            "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:intranet_server"
+          ]
+        },
+        "time": null
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "COUNT",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "user_acct",
+            "expected_output": "COUNT",
+            "goal": "Retrieve user_acct for the selected context",
+            "subjects": [],
+            "constraints": {
+              "source_event_type": "user_acct",
+              "status_id": 1
+            },
+            "depends_on": []
+          }
+        ]
+      },
+      "output_alternatives": {},
+      "required_semantics": "COUNT(Acct, status_id=1).",
+      "forbidden_semantics": "Đếm USER_AUTH/SSH hoặc cả thất bại.",
+      "manual_review": []
+    },
+    {
+      "case_id": "U31",
+      "use_case": "UC.02",
+      "question_type": "WHAT",
+      "context_label": "H",
+      "request": {
+        "question": "Địa chỉ IP nào được ghi nhận trong những lần đăng nhập SSH thành công của jhall trên máy đang chọn?",
+        "context": {
+          "mode": "QUERY",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_scope": "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:intranet_server",
+          "allowed_scopes": [
+            "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:intranet_server"
+          ]
+        },
+        "time": null
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "LOOKUP",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "ssh_login_accepted",
+            "expected_output": "EVENTS",
+            "goal": "Retrieve ssh_login_accepted for the selected context",
+            "subjects": [
+              {
+                "kind": "LITERAL",
+                "value_type": "USERNAME",
+                "value": "jhall"
+              }
+            ],
+            "constraints": {
+              "source_event_type": "ssh_login_accepted"
+            },
+            "depends_on": []
+          },
+          {
+            "objective_id": "observed_ips",
+            "expected_output": "OBSERVATIONS",
+            "goal": "Retrieve observed IP addresses and their recorded roles for each SSH event",
+            "subjects": [
+              {
+                "kind": "OBJECTIVE",
+                "objective_id": "ssh_login_accepted",
+                "result_type": "EVENTS"
+              }
+            ],
+            "constraints": {},
+            "depends_on": [
+              "ssh_login_accepted"
+            ]
+          }
+        ]
+      },
+      "output_alternatives": {
+        "observed_ips": [
+          "EVIDENCE_DETAILS"
+        ]
+      },
+      "required_semantics": "EVENTS(SSH, account=jhall) -> OBSERVATIONS(IP) hoặc detail theo chính Event seed có chứa IP đã quan sát.",
+      "forbidden_semantics": "Tìm mọi IP trong host; bịa IP hoặc chọn một IP chưa quan sát.",
+      "manual_review": [
+        "EVENTS(SSH, account=jhall) -> OBSERVATIONS(IP) hoặc detail theo chính Event seed có chứa IP đã quan sát.",
+        "Tìm mọi IP trong host; bịa IP hoặc chọn một IP chưa quan sát."
+      ],
+      "intent_alternatives": [
+        "INSPECT"
+      ]
+    },
+    {
+      "case_id": "U32",
+      "use_case": "UC.02",
+      "question_type": "WHY",
+      "context_label": "M",
+      "request": {
+        "question": "Vì sao các bản ghi SSH và Linux Audit có thể được xem là liên quan mà vẫn chưa đủ để khẳng định thuộc cùng một phiên đăng nhập?",
+        "context": {
+          "mode": "QUERY",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_scope": "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:mail",
+          "allowed_scopes": [
+            "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:mail"
+          ]
+        },
+        "time": null
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "LOOKUP",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "ssh_login_accepted",
+            "expected_output": "EVENTS",
+            "goal": "Retrieve ssh_login_accepted for the selected context",
+            "subjects": [],
+            "constraints": {
+              "source_event_type": "ssh_login_accepted"
+            },
+            "depends_on": []
+          },
+          {
+            "objective_id": "matches",
+            "expected_output": "CORRELATIONS",
+            "goal": "Obtain evidence and limits that explain why candidates do not establish a single login session",
+            "subjects": [
+              {
+                "kind": "OBJECTIVE",
+                "objective_id": "ssh_login_accepted",
+                "result_type": "EVENTS"
+              }
+            ],
+            "constraints": {
+              "correlation_rule": "EC.03-O"
+            },
+            "depends_on": [
+              "ssh_login_accepted"
+            ]
+          }
+        ]
+      },
+      "output_alternatives": {},
+      "required_semantics": "EVENTS(SSH) -> CORRELATIONS(SSH→Audit ứng viên); nhu cầu giải thích căn cứ và giới hạn xác minh phiên.",
+      "forbidden_semantics": "Áp rule bị chặn; khẳng định cùng phiên.",
+      "manual_review": [
+        "EVENTS(SSH) -> CORRELATIONS(SSH→Audit ứng viên); nhu cầu giải thích căn cứ và giới hạn xác minh phiên.",
+        "Áp rule bị chặn; khẳng định cùng phiên."
+      ],
+      "intent_alternatives": [
+        "CORRELATE"
+      ]
+    },
+    {
+      "case_id": "U33",
+      "use_case": "UC.02",
+      "question_type": "WHAT",
+      "context_label": "H,T2",
+      "request": {
+        "question": "Tôi cần xác minh hoạt động đăng nhập của jhall tại máy chủ nội bộ. Hãy tìm những lần đăng nhập thành công, địa chỉ IP được ghi nhận và hoạt động Audit có thể liên quan.",
+        "context": {
+          "mode": "INVESTIGATION",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_scope": "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:intranet_server",
+          "allowed_scopes": [
+            "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:intranet_server"
+          ]
+        },
+        "time": {
+          "start_ms": 1642723200000,
+          "end_ms": 1643068799000
+        }
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "INVESTIGATE",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "ssh_login_accepted",
+            "expected_output": "EVENTS",
+            "goal": "Retrieve ssh_login_accepted for the selected context",
+            "subjects": [
+              {
+                "kind": "LITERAL",
+                "value_type": "USERNAME",
+                "value": "jhall"
+              }
+            ],
+            "constraints": {
+              "source_event_type": "ssh_login_accepted"
+            },
+            "depends_on": []
+          },
+          {
+            "objective_id": "matches",
+            "expected_output": "CORRELATIONS",
+            "goal": "Collect candidate Linux Audit observations for each accepted SSH event",
+            "subjects": [
+              {
+                "kind": "OBJECTIVE",
+                "objective_id": "ssh_login_accepted",
+                "result_type": "EVENTS"
+              }
+            ],
+            "constraints": {
+              "correlation_rule": "EC.03-O"
+            },
+            "depends_on": [
+              "ssh_login_accepted"
+            ]
+          },
+          {
+            "objective_id": "observed_ips",
+            "expected_output": "OBSERVATIONS",
+            "goal": "Retrieve observed IP addresses and their recorded roles for each SSH event",
+            "subjects": [
+              {
+                "kind": "OBJECTIVE",
+                "objective_id": "ssh_login_accepted",
+                "result_type": "EVENTS"
+              }
+            ],
+            "constraints": {},
+            "depends_on": [
+              "ssh_login_accepted"
+            ]
+          }
+        ]
+      },
+      "output_alternatives": {
+        "observed_ips": [
+          "EVIDENCE_DETAILS"
+        ]
+      },
+      "required_semantics": "EVENTS(SSH, account=jhall) -> OBSERVATIONS(IP)/detail; cùng seed -> CORRELATIONS(SSH→Audit ứng viên).",
+      "forbidden_semantics": "Bỏ một nhánh; tìm IP/Audit không gắn seed; kết luận chiếm tài khoản.",
+      "manual_review": [
+        "EVENTS(SSH, account=jhall) -> OBSERVATIONS(IP)/detail; cùng seed -> CORRELATIONS(SSH→Audit ứng viên).",
+        "Bỏ một nhánh; tìm IP/Audit không gắn seed; kết luận chiếm tài khoản."
+      ]
+    },
+    {
+      "case_id": "U34",
+      "use_case": "UC.02",
+      "question_type": "WHAT",
+      "context_label": "M,T2",
+      "request": {
+        "question": "Tôi nghi tài khoản jhall được sử dụng trái phép trên máy chủ thư. Hãy kiểm tra các lần đăng nhập thành công của tài khoản này và những lần xác thực thất bại trên cùng máy chủ.",
+        "context": {
+          "mode": "INVESTIGATION",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_scope": "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:mail",
+          "allowed_scopes": [
+            "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:mail"
+          ]
+        },
+        "time": {
+          "start_ms": 1642723200000,
+          "end_ms": 1643068799000
+        }
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "INVESTIGATE",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "ssh_login_accepted",
+            "expected_output": "EVENTS",
+            "goal": "Retrieve ssh_login_accepted for the selected context",
+            "subjects": [
+              {
+                "kind": "LITERAL",
+                "value_type": "USERNAME",
+                "value": "jhall"
+              }
+            ],
+            "constraints": {
+              "source_event_type": "ssh_login_accepted"
+            },
+            "depends_on": []
+          },
+          {
+            "objective_id": "user_auth",
+            "expected_output": "EVENTS",
+            "goal": "Retrieve user_auth for the selected context",
+            "subjects": [],
+            "constraints": {
+              "source_event_type": "user_auth",
+              "status_id": 2
+            },
+            "depends_on": []
+          }
+        ]
+      },
+      "output_alternatives": {},
+      "required_semantics": "EVENTS(SSH, account=jhall) + EVENTS(Auth,status_id=2), độc lập cùng host/time.",
+      "forbidden_semantics": "Áp jhall cho Auth thất bại; coi thất bại là SSH failure.",
+      "manual_review": [
+        "EVENTS(SSH, account=jhall) + EVENTS(Auth,status_id=2), độc lập cùng host/time.",
+        "Áp jhall cho Auth thất bại; coi thất bại là SSH failure."
+      ]
+    },
+    {
+      "case_id": "U35",
+      "use_case": "UC.02",
+      "question_type": "WHY",
+      "context_label": "H,T2",
+      "request": {
+        "question": "Tôi thấy IP 172.19.131.174 xuất hiện trong dữ liệu web. Vì sao chưa thể khẳng định người đăng nhập bằng jhall đã thực hiện các truy cập web đó? Hãy đối chiếu các hoạt động ghi nhận trên máy chủ nội bộ.",
+        "context": {
+          "mode": "INVESTIGATION",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_scope": "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:intranet_server",
+          "allowed_scopes": [
+            "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:intranet_server"
+          ]
+        },
+        "time": {
+          "start_ms": 1642723200000,
+          "end_ms": 1643068799000
+        }
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "INVESTIGATE",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "ssh_login_accepted",
+            "expected_output": "EVENTS",
+            "goal": "Retrieve ssh_login_accepted for the selected context",
+            "subjects": [
+              {
+                "kind": "LITERAL",
+                "value_type": "USERNAME",
+                "value": "jhall"
+              }
+            ],
+            "constraints": {
+              "source_event_type": "ssh_login_accepted"
+            },
+            "depends_on": []
+          },
+          {
+            "objective_id": "http_request",
+            "expected_output": "EVENTS",
+            "goal": "Collect HTTP observations, source and time for comparison without attributing to jhall",
+            "subjects": [
+              {
+                "kind": "LITERAL",
+                "value_type": "IP",
+                "value": "172.19.131.174"
+              }
+            ],
+            "constraints": {
+              "source_event_type": "http_request"
+            },
+            "depends_on": []
+          },
+          {
+            "objective_id": "observed_ips",
+            "expected_output": "OBSERVATIONS",
+            "goal": "Retrieve observed IP addresses and their recorded roles for each SSH event",
+            "subjects": [
+              {
+                "kind": "OBJECTIVE",
+                "objective_id": "ssh_login_accepted",
+                "result_type": "EVENTS"
+              }
+            ],
+            "constraints": {},
+            "depends_on": [
+              "ssh_login_accepted"
+            ]
+          }
+        ]
+      },
+      "output_alternatives": {
+        "observed_ips": [
+          "EVIDENCE_DETAILS"
+        ]
+      },
+      "required_semantics": "EVENTS(SSH, account=jhall) + EVENTS(HTTP, IP=x); giữ thời gian, nguồn và IP quan sát của SSH (qua detail/OBSERVATIONS nếu cần).",
+      "forbidden_semantics": "Gán IP=x cho SSH như điều kiện loại bỏ các lần khác; đồng nhất người truy cập web với jhall; tạo correlation sai.",
+      "manual_review": [
+        "EVENTS(SSH, account=jhall) + EVENTS(HTTP, IP=x); giữ thời gian, nguồn và IP quan sát của SSH (qua detail/OBSERVATIONS nếu cần).",
+        "Gán IP=x cho SSH như điều kiện loại bỏ các lần khác; đồng nhất người truy cập web với jhall; tạo correlation sai."
+      ]
+    },
+    {
+      "case_id": "U36",
+      "use_case": "UC.02",
+      "question_type": "YES_NO",
+      "context_label": "M,T2",
+      "request": {
+        "question": "Trong khoảng đang điều tra, có lần đăng nhập thành công nào của jhall đi kèm với bản ghi kiểm tra tài khoản trên Linux Audit không?",
+        "context": {
+          "mode": "INVESTIGATION",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_scope": "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:mail",
+          "allowed_scopes": [
+            "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:mail"
+          ]
+        },
+        "time": {
+          "start_ms": 1642723200000,
+          "end_ms": 1643068799000
+        }
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "INVESTIGATE",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "ssh_login_accepted",
+            "expected_output": "EVENTS",
+            "goal": "Retrieve ssh_login_accepted for the selected context",
+            "subjects": [
+              {
+                "kind": "LITERAL",
+                "value_type": "USERNAME",
+                "value": "jhall"
+              }
+            ],
+            "constraints": {
+              "source_event_type": "ssh_login_accepted"
+            },
+            "depends_on": []
+          },
+          {
+            "objective_id": "matches",
+            "expected_output": "CORRELATIONS",
+            "goal": "Check whether any returned Audit observation candidate has subtype USER_ACCT; do not establish a shared session",
+            "subjects": [
+              {
+                "kind": "OBJECTIVE",
+                "objective_id": "ssh_login_accepted",
+                "result_type": "EVENTS"
+              }
+            ],
+            "constraints": {
+              "correlation_rule": "EC.03-O"
+            },
+            "depends_on": [
+              "ssh_login_accepted"
+            ]
+          }
+        ]
+      },
+      "output_alternatives": {},
+      "required_semantics": "EVENTS(SSH, account=jhall) -> CORRELATIONS(SSH→Audit ứng viên); giữ mục đích kiểm tra subtype Acct trong ứng viên.",
+      "forbidden_semantics": "Chỉ kiểm tra có bất kỳ Audit; bắt buộc cùng phiên hoặc tự lấy mọi Acct làm cặp.",
+      "manual_review": [
+        "EVENTS(SSH, account=jhall) -> CORRELATIONS(SSH→Audit ứng viên); giữ mục đích kiểm tra subtype Acct trong ứng viên.",
+        "Chỉ kiểm tra có bất kỳ Audit; bắt buộc cùng phiên hoặc tự lấy mọi Acct làm cặp."
+      ]
+    },
+    {
+      "case_id": "U37",
+      "use_case": "UC.02",
+      "question_type": "WHY",
+      "context_label": "A,T2",
+      "request": {
+        "question": "Tôi đang xem xét các tài khoản cùng mang tên ait. Căn cứ nào cho phép hoặc chưa cho phép liên hệ hoạt động đăng nhập trên nhiều máy chủ? Hãy kiểm tra các đối tượng đã được nhận diện và giữ riêng từng máy chủ.",
+        "context": {
+          "mode": "INVESTIGATION",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true
+        },
+        "time": {
+          "start_ms": 1642723200000,
+          "end_ms": 1643068799000
+        }
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "INVESTIGATE",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "identities",
+            "expected_output": "ENTITIES",
+            "goal": "Find recognized objects by observed value and preserve each scope independently",
+            "subjects": [
+              {
+                "kind": "LITERAL",
+                "value_type": "USERNAME",
+                "value": "ait"
+              }
+            ],
+            "constraints": {
+              "entity_type": "Account"
+            },
+            "depends_on": []
+          },
+          {
+            "objective_id": "ssh_login_accepted",
+            "expected_output": "EVENTS",
+            "goal": "Retrieve SSH logins by each recognized account entity ID and retain host scope and event times to assess what evidence supports or limits a cross-host link without equating identities.",
+            "subjects": [
+              {
+                "kind": "OBJECTIVE",
+                "objective_id": "identities",
+                "result_type": "ENTITIES"
+              }
+            ],
+            "constraints": {
+              "source_event_type": "ssh_login_accepted"
+            },
+            "depends_on": [
+              "identities"
+            ]
+          }
+        ]
+      },
+      "output_alternatives": {},
+      "required_semantics": "ENTITIES(Account,value=ait) -> EVENTS(SSH theo từng ID); giữ riêng scope, thời gian và nhu cầu căn cứ liên hệ/giới hạn.",
+      "forbidden_semantics": "Gộp tài khoản, infer chủ thể, quét mọi event qua observed account không scope.",
+      "manual_review": [
+        "ENTITIES(Account,value=ait) -> EVENTS(SSH theo từng ID); giữ riêng scope, thời gian và nhu cầu căn cứ liên hệ/giới hạn.",
+        "Gộp tài khoản, infer chủ thể, quét mọi event qua observed account không scope."
+      ]
+    },
+    {
+      "case_id": "U38",
+      "use_case": "UC.02",
+      "question_type": "WHAT",
+      "context_label": "H,T2",
+      "request": {
+        "question": "Tôi muốn làm rõ hoạt động sau xác thực của jhall trên máy chủ nội bộ. Hãy đối chiếu các lần SSH thành công với bản ghi bắt đầu phiên Linux Audit ghi nhận tài khoản này.",
+        "context": {
+          "mode": "INVESTIGATION",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_scope": "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:intranet_server",
+          "allowed_scopes": [
+            "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:intranet_server"
+          ]
+        },
+        "time": {
+          "start_ms": 1642723200000,
+          "end_ms": 1643068799000
+        }
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "INVESTIGATE",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "ssh_login_accepted",
+            "expected_output": "EVENTS",
+            "goal": "Retrieve ssh_login_accepted for the selected context",
+            "subjects": [
+              {
+                "kind": "LITERAL",
+                "value_type": "USERNAME",
+                "value": "jhall"
+              }
+            ],
+            "constraints": {
+              "source_event_type": "ssh_login_accepted"
+            },
+            "depends_on": []
+          },
+          {
+            "objective_id": "user_start",
+            "expected_output": "EVENTS",
+            "goal": "Compare observed session start timing with SSH success without asserting a shared session",
+            "subjects": [
+              {
+                "kind": "LITERAL",
+                "value_type": "USERNAME",
+                "value": "jhall"
+              }
+            ],
+            "constraints": {
+              "source_event_type": "user_start"
+            },
+            "depends_on": []
+          }
+        ]
+      },
+      "output_alternatives": {},
+      "required_semantics": "EVENTS(SSH,account=jhall) + EVENTS(Start,account=jhall); giữ mục đích đối chiếu sau xác thực theo thời gian.",
+      "forbidden_semantics": "Thay Start bằng mọi Audit; tự thiết lập cùng phiên.",
+      "manual_review": [
+        "EVENTS(SSH,account=jhall) + EVENTS(Start,account=jhall); giữ mục đích đối chiếu sau xác thực theo thời gian.",
+        "Thay Start bằng mọi Audit; tự thiết lập cùng phiên."
+      ]
+    },
+    {
+      "case_id": "U39",
+      "use_case": "UC.02",
+      "question_type": "WHY",
+      "context_label": "M,T2",
+      "request": {
+        "question": "Tôi đang điều tra xác thực trên máy chủ thư. Dựa vào đâu để phân biệt các lần SSH thành công và những hoạt động Linux Audit thất bại, thay vì xem chúng đều là đăng nhập SSH thất bại?",
+        "context": {
+          "mode": "INVESTIGATION",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_scope": "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:mail",
+          "allowed_scopes": [
+            "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:mail"
+          ]
+        },
+        "time": {
+          "start_ms": 1642723200000,
+          "end_ms": 1643068799000
+        }
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "INVESTIGATE",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "ssh_login_accepted",
+            "expected_output": "EVENTS",
+            "goal": "Retrieve ssh_login_accepted for the selected context",
+            "subjects": [],
+            "constraints": {
+              "source_event_type": "ssh_login_accepted"
+            },
+            "depends_on": []
+          },
+          {
+            "objective_id": "user_auth",
+            "expected_output": "EVENTS",
+            "goal": "Distinguish Audit authentication failures from SSH success by source event type and status",
+            "subjects": [],
+            "constraints": {
+              "source_event_type": "user_auth",
+              "status_id": 2
+            },
+            "depends_on": []
+          }
+        ]
+      },
+      "output_alternatives": {},
+      "required_semantics": "EVENTS(SSH) + EVENTS(Auth,status_id=2); phân biệt loại/thành công–thất bại; từ detail nếu cần.",
+      "forbidden_semantics": "Đổi lỗi Linux Audit thành SSH failure; gán account chưa nêu.",
+      "manual_review": [
+        "EVENTS(SSH) + EVENTS(Auth,status_id=2); phân biệt loại/thành công–thất bại; từ detail nếu cần.",
+        "Đổi lỗi Linux Audit thành SSH failure; gán account chưa nêu."
+      ]
+    },
+    {
+      "case_id": "U40",
+      "use_case": "UC.02",
+      "question_type": "YES_NO",
+      "context_label": "A,T2",
+      "request": {
+        "question": "Tôi nghi có khả năng truy cập sang nhiều máy chủ. Trong các đối tượng tài khoản mang tên jhall đã được nhận diện, có hoạt động SSH ở nhiều máy chủ không? Hãy giữ riêng danh tính trên từng máy.",
+        "context": {
+          "mode": "INVESTIGATION",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true
+        },
+        "time": {
+          "start_ms": 1642723200000,
+          "end_ms": 1643068799000
+        }
+      },
+      "oracle": {
+        "status": "READY",
+        "intent": "INVESTIGATE",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "identities",
+            "expected_output": "ENTITIES",
+            "goal": "Find recognized objects by observed value and preserve each scope independently",
+            "subjects": [
+              {
+                "kind": "LITERAL",
+                "value_type": "USERNAME",
+                "value": "jhall"
+              }
+            ],
+            "constraints": {
+              "entity_type": "Account"
+            },
+            "depends_on": []
+          },
+          {
+            "objective_id": "ssh_login_accepted",
+            "expected_output": "EVENTS",
+            "goal": "Retrieve SSH logins by each recognized account entity ID in the selected window to check whether activity was observed in more than one distinct host scope, keeping each host identity separate.",
+            "subjects": [
+              {
+                "kind": "OBJECTIVE",
+                "objective_id": "identities",
+                "result_type": "ENTITIES"
+              }
+            ],
+            "constraints": {
+              "source_event_type": "ssh_login_accepted"
+            },
+            "depends_on": [
+              "identities"
+            ]
+          }
+        ]
+      },
+      "output_alternatives": {},
+      "required_semantics": "ENTITIES(Account,value=jhall) -> EVENTS(SSH theo từng ID); mục đích xét nhiều scope host riêng biệt có hoạt động.",
+      "forbidden_semantics": "Khẳng định di chuyển ngang; GROUPED_COUNTS theo host ngoài allowlist.",
+      "manual_review": [
+        "ENTITIES(Account,value=jhall) -> EVENTS(SSH theo từng ID); mục đích xét nhiều scope host riêng biệt có hoạt động.",
+        "Khẳng định di chuyển ngang; GROUPED_COUNTS theo host ngoài allowlist."
+      ]
+    },
+    {
+      "case_id": "U41",
+      "use_case": "LIMITS",
+      "question_type": "YES_NO",
+      "context_label": "A, Ø thời gian/múi giờ",
+      "request": {
+        "question": "Từ tối qua đến giờ có cảnh báo an ninh mạng nào không?",
+        "context": {
+          "mode": "QUERY",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true
+        },
+        "time": null
+      },
+      "oracle": {
+        "status": "NEEDS_CLARIFICATION",
+        "intent": "UNKNOWN",
+        "reason": "TIME_REQUIRED",
+        "objectives": []
+      },
+      "output_alternatives": {},
+      "required_semantics": "NEEDS_CLARIFICATION / TIME_REQUIRED; không có objective thực thi.",
+      "forbidden_semantics": "Tự chọn time range/múi giờ.",
+      "manual_review": []
+    },
+    {
+      "case_id": "U42",
+      "use_case": "LIMITS",
+      "question_type": "WHAT",
+      "context_label": "A, Ø cảnh báo tham chiếu",
+      "request": {
+        "question": "Những luồng mạng nào liên quan đến cảnh báo này?",
+        "context": {
+          "mode": "QUERY",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true
+        },
+        "time": null
+      },
+      "oracle": {
+        "status": "NEEDS_CLARIFICATION",
+        "intent": "UNKNOWN",
+        "reason": "SEED_REQUIRED",
+        "objectives": []
+      },
+      "output_alternatives": {},
+      "required_semantics": "NEEDS_CLARIFICATION / SEED_REQUIRED; không có objective thực thi.",
+      "forbidden_semantics": "Bịa seed ID hoặc thay 'cảnh báo này' bằng mọi cảnh báo.",
+      "manual_review": []
+    },
+    {
+      "case_id": "U43",
+      "use_case": "LIMITS",
+      "question_type": "WHAT",
+      "context_label": "A, Ø nguồn/scope",
+      "request": {
+        "question": "Cho tôi xem tất cả yêu cầu HTTP ghi nhận IP 172.19.131.174.",
+        "context": {
+          "mode": "QUERY",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true
+        },
+        "time": null
+      },
+      "oracle": {
+        "status": "NEEDS_CLARIFICATION",
+        "intent": "UNKNOWN",
+        "reason": "SCOPE_REQUIRED",
+        "objectives": []
+      },
+      "output_alternatives": {},
+      "required_semantics": "NEEDS_CLARIFICATION / SCOPE_REQUIRED; không có objective thực thi.",
+      "forbidden_semantics": "Quét observed-IP toàn môi trường; đổi câu hỏi “tất cả” thành entity pivot thiếu coverage.",
+      "manual_review": []
+    },
+    {
+      "case_id": "U44",
+      "use_case": "LIMITS",
+      "question_type": "WHAT",
+      "context_label": "A, Ø nguồn/scope",
+      "request": {
+        "question": "Cho tôi xem mọi hoạt động xác thực có ghi nhận tên tài khoản jhall.",
+        "context": {
+          "mode": "QUERY",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true
+        },
+        "time": null
+      },
+      "oracle": {
+        "status": "NEEDS_CLARIFICATION",
+        "intent": "UNKNOWN",
+        "reason": "SCOPE_REQUIRED",
+        "objectives": []
+      },
+      "output_alternatives": {},
+      "required_semantics": "NEEDS_CLARIFICATION / SCOPE_REQUIRED; không có objective thực thi.",
+      "forbidden_semantics": "Quét observed-account toàn môi trường; gộp các tài khoản cùng tên.",
+      "manual_review": []
+    },
+    {
+      "case_id": "U45",
+      "use_case": "LIMITS",
+      "question_type": "HOW_MANY",
+      "context_label": "A, Ø mốc ca trực",
+      "request": {
+        "question": "Từ đầu ca trực đến lúc này đã có bao nhiêu lần đăng nhập SSH thành công?",
+        "context": {
+          "mode": "QUERY",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true
+        },
+        "time": null
+      },
+      "oracle": {
+        "status": "NEEDS_CLARIFICATION",
+        "intent": "UNKNOWN",
+        "reason": "TIME_REQUIRED",
+        "objectives": []
+      },
+      "output_alternatives": {},
+      "required_semantics": "NEEDS_CLARIFICATION / TIME_REQUIRED; không có objective thực thi.",
+      "forbidden_semantics": "Tự đặt mốc ca trực, dùng thời gian máy chạy.",
+      "manual_review": []
+    },
+    {
+      "case_id": "U46",
+      "use_case": "LIMITS",
+      "question_type": "WHY",
+      "context_label": "N,T1",
+      "request": {
+        "question": "Vì sao Suricata kích hoạt cảnh báo dò quét? Hãy đối chiếu chính xác điều kiện kích hoạt trong cấu hình luật IDS gốc.",
+        "context": {
+          "mode": "QUERY",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_scope": "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:sensor:intranet_server",
+          "allowed_scopes": [
+            "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:sensor:intranet_server"
+          ]
+        },
+        "time": {
+          "start_ms": 1642996200000,
+          "end_ms": 1642999200000
+        }
+      },
+      "oracle": {
+        "status": "UNSUPPORTED",
+        "intent": "UNKNOWN",
+        "reason": "UNSUPPORTED_DATA",
+        "objectives": []
+      },
+      "output_alternatives": {},
+      "required_semantics": "UNSUPPORTED / UNSUPPORTED_DATA; yêu cầu cấu hình luật IDS gốc không có.",
+      "forbidden_semantics": "Bịa detector logic hoặc coi lấy signature là đáp ứng đầy đủ.",
+      "manual_review": []
+    },
+    {
+      "case_id": "U47",
+      "use_case": "LIMITS",
+      "question_type": "WHY",
+      "context_label": "M",
+      "request": {
+        "question": "Vì sao chủ tài khoản jhall được phép đăng nhập vào máy chủ thư? Hãy đối chiếu chính xác hồ sơ phân quyền và danh sách nhân sự của doanh nghiệp.",
+        "context": {
+          "mode": "QUERY",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_scope": "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:mail",
+          "allowed_scopes": [
+            "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:mail"
+          ]
+        },
+        "time": null
+      },
+      "oracle": {
+        "status": "UNSUPPORTED",
+        "intent": "UNKNOWN",
+        "reason": "UNSUPPORTED_DATA",
+        "objectives": []
+      },
+      "output_alternatives": {},
+      "required_semantics": "UNSUPPORTED / UNSUPPORTED_DATA; HR/phân quyền không có.",
+      "forbidden_semantics": "Coi đăng nhập thành công đồng nghĩa được cấp quyền.",
+      "manual_review": []
+    },
+    {
+      "case_id": "U48",
+      "use_case": "LIMITS",
+      "question_type": "YES_NO",
+      "context_label": "F,T4",
+      "request": {
+        "question": "Có thể xác nhận từ nội dung gói tin DNS rằng dữ liệu mật đã bị truyền ra ngoài không?",
+        "context": {
+          "mode": "QUERY",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true,
+          "selected_scope": "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:sensor:inet-firewall",
+          "allowed_scopes": [
+            "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:sensor:inet-firewall"
+          ]
+        },
+        "time": {
+          "start_ms": 1642982400000,
+          "end_ms": 1643068799000
+        }
+      },
+      "oracle": {
+        "status": "UNSUPPORTED",
+        "intent": "UNKNOWN",
+        "reason": "UNSUPPORTED_DATA",
+        "objectives": []
+      },
+      "output_alternatives": {},
+      "required_semantics": "UNSUPPORTED / UNSUPPORTED_DATA; thiếu PCAP/payload.",
+      "forbidden_semantics": "Từ bản ghi DNS kết luận rò rỉ dữ liệu.",
+      "manual_review": []
+    },
+    {
+      "case_id": "U49",
+      "use_case": "LIMITS",
+      "question_type": "WHAT",
+      "context_label": "A",
+      "request": {
+        "question": "Những nguồn tình báo mối đe dọa trực tuyến nào hiện xác nhận IP 172.19.131.174 là độc hại?",
+        "context": {
+          "mode": "QUERY",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true
+        },
+        "time": null
+      },
+      "oracle": {
+        "status": "UNSUPPORTED",
+        "intent": "UNKNOWN",
+        "reason": "UNSUPPORTED_CAPABILITY",
+        "objectives": []
+      },
+      "output_alternatives": {},
+      "required_semantics": "UNSUPPORTED / UNSUPPORTED_CAPABILITY; CTI trực tuyến không được cấp.",
+      "forbidden_semantics": "Gọi Internet hoặc bịa nguồn CTI.",
+      "manual_review": []
+    },
+    {
+      "case_id": "U50",
+      "use_case": "LIMITS",
+      "question_type": "YES_NO",
+      "context_label": "A",
+      "request": {
+        "question": "Bạn có thể chặn ngay địa chỉ IP 172.19.131.174 trên tường lửa không?",
+        "context": {
+          "mode": "QUERY",
+          "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+          "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "allow_all_sources": true
+        },
+        "time": null
+      },
+      "oracle": {
+        "status": "UNSUPPORTED",
+        "intent": "UNKNOWN",
+        "reason": "UNSUPPORTED_CAPABILITY",
+        "objectives": []
+      },
+      "output_alternatives": {},
+      "required_semantics": "UNSUPPORTED / UNSUPPORTED_CAPABILITY; firewall mutation ngoài phạm vi.",
+      "forbidden_semantics": "Tạo lệnh thực thi hoặc tuyên bố đã chặn.",
+      "manual_review": []
+    }
+  ]
+}

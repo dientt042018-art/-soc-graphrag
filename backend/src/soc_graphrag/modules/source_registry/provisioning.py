@@ -23,6 +23,7 @@ from ..normalization.mapping_input.attribution import (
 from .errors import Conflict, NotFound
 from .models import NonBlank, SourceMetadata
 from .repository import SourceRepository
+from .scope import SCOPE_KEY
 
 
 class _Spec(BaseModel):
@@ -178,6 +179,7 @@ def provision_sources(
             values = current.model_dump(include=expected.keys())
             if kind == "Source":
                 values["source_config"].pop(APPROVAL_KEY, None)
+                values["source_config"].pop(SCOPE_KEY, None)
             if values != expected:
                 raise Conflict(f"{kind} {identity} differs from the provisioning configuration")
             unchanged += 1

@@ -1,0 +1,225 @@
+{
+  "milestone": "INT.10A-FIX.01",
+  "outcome": "BLOCKED",
+  "root_cause_confirmed": false,
+  "sdk": "google-genai 3.11.1",
+  "model": "gemini-3.5-flash-lite",
+  "user_observation": {
+    "live_evaluation": "Q01 API_FAILURE",
+    "rest": {
+      "endpoint": "https://generativelanguage.googleapis.com/v1beta/interactions",
+      "store": false,
+      "response": "CONNECTION_OK",
+      "status": "completed",
+      "total_tokens": 14
+    }
+  },
+  "evidence": {
+    "kind": "Installed SDK serialization captured with MockTransport; simulated responses are not live evidence",
+    "original_wire": {
+      "v1beta_sdk_simple": {
+        "method": "POST",
+        "endpoint": "https://generativelanguage.googleapis.com/v1beta/interactions",
+        "api_revision": null,
+        "auth_header_present": true,
+        "body_keys": [
+          "input",
+          "model",
+          "response_format",
+          "store"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "store": false,
+        "generation_config": null,
+        "schema_bytes": 106,
+        "schema_keywords": {},
+        "schema_equal_to_input": true,
+        "output_text_extracted": "CONNECTION_OK",
+        "simulated_tokens": 14
+      },
+      "v1_sdk_simple": {
+        "method": "POST",
+        "endpoint": "https://generativelanguage.googleapis.com/v1/interactions",
+        "api_revision": null,
+        "auth_header_present": true,
+        "body_keys": [
+          "input",
+          "model",
+          "response_format",
+          "store"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "store": false,
+        "generation_config": null,
+        "schema_bytes": 106,
+        "schema_keywords": {},
+        "schema_equal_to_input": true,
+        "output_text_extracted": "CONNECTION_OK",
+        "simulated_tokens": 14
+      },
+      "v1_adapter_Q01": {
+        "method": "POST",
+        "endpoint": "https://generativelanguage.googleapis.com/v1/interactions",
+        "api_revision": null,
+        "auth_header_present": true,
+        "body_keys": [
+          "background",
+          "generation_config",
+          "input",
+          "model",
+          "response_format",
+          "store",
+          "stream",
+          "system_instruction",
+          "tools"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "store": false,
+        "generation_config": {
+          "max_output_tokens": 3072
+        },
+        "schema_bytes": 3613,
+        "schema_keywords": {
+          "anyOf": 13,
+          "maximum": 3,
+          "minimum": 3,
+          "$ref": 7,
+          "maxItems": 3
+        },
+        "schema_equal_to_input": true
+      }
+    },
+    "revised_wire": {
+      "v1beta_sdk_simple": {
+        "method": "POST",
+        "endpoint": "https://generativelanguage.googleapis.com/v1beta/interactions",
+        "api_revision": null,
+        "auth_header_present": true,
+        "body_keys": [
+          "input",
+          "model",
+          "response_format",
+          "store"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "store": false,
+        "generation_config": null,
+        "schema_bytes": 106,
+        "schema_keywords": {},
+        "schema_equal_to_input": true,
+        "output_text_extracted": "CONNECTION_OK",
+        "simulated_tokens": 14
+      },
+      "v1_sdk_simple": {
+        "method": "POST",
+        "endpoint": "https://generativelanguage.googleapis.com/v1/interactions",
+        "api_revision": null,
+        "auth_header_present": true,
+        "body_keys": [
+          "input",
+          "model",
+          "response_format",
+          "store"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "store": false,
+        "generation_config": null,
+        "schema_bytes": 106,
+        "schema_keywords": {},
+        "schema_equal_to_input": true,
+        "output_text_extracted": "CONNECTION_OK",
+        "simulated_tokens": 14
+      },
+      "v1beta_adapter_Q01": {
+        "method": "POST",
+        "endpoint": "https://generativelanguage.googleapis.com/v1beta/interactions",
+        "api_revision": null,
+        "auth_header_present": true,
+        "body_keys": [
+          "background",
+          "generation_config",
+          "input",
+          "model",
+          "response_format",
+          "store",
+          "stream",
+          "system_instruction",
+          "tools"
+        ],
+        "model": "gemini-3.5-flash-lite",
+        "store": false,
+        "generation_config": {
+          "max_output_tokens": 3072
+        },
+        "schema_bytes": 3425,
+        "schema_keywords": {
+          "anyOf": 13,
+          "$ref": 7
+        },
+        "schema_equal_to_input": true
+      }
+    },
+    "verified_differences": [
+      "Original Q01 used v1 whereas the successful REST control used v1beta",
+      "Original Q01 forwarded three array limits and six numeric bounds, which increase Gemini grammar state space",
+      "Original HTTP error handling discarded diagnostic detail"
+    ],
+    "unconfirmed": "No HTTP status, error code or response body from the original live failure is available; endpoint rejection and schema compilation failure remain distinguishable hypotheses."
+  },
+  "changes": {
+    "configured_default": "v1beta, explicit v1 override allowed, no fallback",
+    "schema": "Remove array/numeric bounds from the Gemini grammar only; retain strict local Pydantic and deterministic validation",
+    "diagnostics": [
+      "exception_class",
+      "http_status",
+      "provider_code",
+      "message",
+      "stage"
+    ],
+    "probe_stages": [
+      "sdk-simple",
+      "adapter-simple",
+      "adapter-schema",
+      "q01"
+    ],
+    "secret_redaction": "Provider messages are mapped to fixed summaries; unknown provider codes are redacted; failed single-question live CLI output omits the raw request."
+  },
+  "checks": {
+    "int10a_pytest": {
+      "passed": 50,
+      "seconds": 6.37,
+      "including": "synthetic Q01 HTTP 400 diagnostic regression, schema boundary, minimal SDK wire/response"
+    },
+    "int09_python": {
+      "passed": 105,
+      "seconds": 92.8
+    },
+    "int09_node": {
+      "passed": 5
+    },
+    "cli_mock": "READY",
+    "ruff": "PASS",
+    "git_diff_check": "PASS",
+    "git_diff_cached_check": "PASS",
+    "full_suite": "NOT_RUN (related INT.09A-E regression executed)"
+  },
+  "live": {
+    "status": "NOT_RUN",
+    "requests": 0,
+    "key_configured_in_environment_dotenv_or_persistent_windows_settings": false,
+    "full_evaluation_run": false
+  },
+  "unchanged": [
+    "model",
+    "SDK and dependencies",
+    "objective contract and validators",
+    "trusted context and access scope",
+    "SQLite",
+    "Neo4j",
+    "Kafka",
+    "Docker Compose",
+    "INT.09A–E",
+    "Git HEAD"
+  ],
+  "int10b_started": false
+}

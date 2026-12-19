@@ -1,5 +1,6 @@
-"""Apply the MP.01 eligibility gates to assessed evidence and Toolkit results."""
+"""Decide technical eligibility; investigative evidence quality is not assessed."""
 
+import re
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -8,14 +9,14 @@ from .event_builder import EventBuildStatus
 from .evidence_quality import (
     EvidenceInput,
     EvidenceQualityAssessment,
-    EvidenceQualityEngine,
     EvidenceQualityStatus,
+    assess_technical_integrity,
 )
 from .reporting import MappingStatus
 from .toolkit_adapter import ToolkitProcessingResult
 from .toolkit_reports import SchemaValidationStatus
 
-DECISION_POLICY_VERSION = "1.2.0"
+DECISION_POLICY_VERSION = "2.0.0"
 
 
 class ProcessingStatus(StrEnum):
@@ -137,18 +138,55 @@ _VALIDATION_STAGES = frozenset(
 )
 
 
-class ProcessingDecisionEngine:
-    def __init__(self, evidence_engine: EvidenceQualityEngine | None = None):
-        self.evidence_engine = (
-            evidence_engine if evidence_engine is not None else EvidenceQualityEngine()
-        )
+# A schema report may be INVALID solely because an OCSF-required field outside
+# the internal contract is absent. Preserve the real report/status, never relabel it.
+_INTERNAL_REQUIRED = frozenset({"time", "class_uid", "activity_id", "type_uid", "category_uid", "metadata", "metadata.version"})
 
+
+def _actually_missing(event: dict | None, path: str | None) -> bool:
+    # Only resolve unambiguous concrete paths. Do not infer that an arbitrary
+    # constraint violation or wildcard report represents a missing field.
+    if event is None or path is None or not re.fullmatch(
+        r"[A-Za-z0-9_-]+(?:\[[0-9]+\]|\.[A-Za-z0-9_-]+)*", path
+    ):
+        return False
+    value = event
+    parts = re.findall(r"[A-Za-z0-9_-]+|\[[0-9]+\]", path)
+    for part in parts:
+        if part.startswith("["):
+            if not isinstance(value, list):
+                return False
+            index = int(part[1:-1])
+            if index >= len(value):
+                return False
+            value = value[index]
+        else:
+            if not isinstance(value, dict):
+                return False
+            if part not in value:
+                return True
+            value = value[part]
+    return False
+
+
+def schema_report_acceptable(status, findings, event=None) -> bool:
+    errors = tuple(f for f in findings if f.severity == "error")
+    if status in _GOOD_VALIDATION:
+        return not errors
+    return status is SchemaValidationStatus.INVALID and bool(errors) and all(
+        f.code == "validation_attribute_required_missing"
+        and f.target_path not in _INTERNAL_REQUIRED
+        and _actually_missing(event, f.target_path)
+        for f in errors
+    )
+
+
+class ProcessingDecisionEngine:
     def decide(self, unit: EvidenceInput) -> ProcessingDecisionResult:
         toolkit = unit.toolkit
         validation = toolkit.validation
         enrichment = toolkit.enrichment
-        assessment = self.evidence_engine.assess(unit)
-        policy = self.evidence_engine.policy_for(unit)
+        assessment = assess_technical_integrity(unit)
         blockers = []
         warnings = []
         classification = unit.classification
@@ -184,13 +222,6 @@ class ProcessingDecisionEngine:
                     "Toolkit must retain a final Candidate Event.",
                 )
             )
-        if assessment.status is not EvidenceQualityStatus.SATISFIED:
-            blockers.append(
-                DecisionIssue(
-                    f"EVIDENCE_{assessment.status}",
-                    "The applicable evidence policy must be satisfied.",
-                )
-            )
         for criterion in assessment.criteria:
             for issue in criterion.issues:
                 target = (
@@ -201,10 +232,15 @@ class ProcessingDecisionEngine:
                 )
                 target.append(DecisionIssue(issue.code, issue.message))
 
+        try:
+            assessment_event = toolkit.final_candidate_event
+        except ValueError:
+            assessment_event = None
         if validation.status is SchemaValidationStatus.INVALID:
-            blockers.append(
-                DecisionIssue("SCHEMA_INVALID", "Toolkit reported OCSF validation errors.")
-            )
+            if schema_report_acceptable(validation.status, validation.findings, assessment_event):
+                warnings.append(DecisionIssue("OCSF_REQUIRED_FIELDS_MISSING", "OCSF conformance is incomplete; internal technical checks still apply."))
+            else:
+                blockers.append(DecisionIssue("SCHEMA_INVALID", "Toolkit reported errors other than permitted missing OCSF fields."))
         elif validation.status is SchemaValidationStatus.NOT_RUN:
             blockers.append(
                 DecisionIssue(
@@ -221,19 +257,9 @@ class ProcessingDecisionEngine:
                 )
             )
 
-        warning_codes = policy.allowed_warning_codes if policy else frozenset()
         for finding in validation.findings:
             if finding.severity == "warning":
-                issue = DecisionIssue(finding.code, finding.message)
-                if finding.code in warning_codes:
-                    warnings.append(issue)
-                else:
-                    blockers.append(
-                        DecisionIssue(
-                            "TOOLKIT_WARNING_NOT_ALLOWED",
-                            f"Toolkit warning {finding.code} is outside the policy allowlist.",
-                        )
-                    )
+                warnings.append(DecisionIssue(finding.code, finding.message))
             elif finding.severity == "error" and validation.status in _GOOD_VALIDATION:
                 blockers.append(
                     DecisionIssue(
@@ -253,15 +279,12 @@ class ProcessingDecisionEngine:
 
         original_eligible = (
             enrichment.status == "FAILED"
-            and policy is not None
-            and policy.enrichment_optional
             and toolkit.original is not None
             and toolkit.final == toolkit.original
             and toolkit.validation == toolkit.original_validation
             and validation.status in _GOOD_VALIDATION
             and validation.payload_sha256 == toolkit.original.sha256
             and validation.report_reference is not None
-            and assessment.status is EvidenceQualityStatus.SATISFIED
         )
         if enrichment.status not in (
             "NOT_REQUESTED",
@@ -334,7 +357,7 @@ class ProcessingDecisionEngine:
             reasons = (
                 DecisionIssue(
                     "PROCESSING_GATES_SATISFIED",
-                    "Classification, mapping, validation and evidence quality passed.",
+                    "Classification, mapping and technical validation passed; investigative quality not assessed.",
                 ),
             )
         return ProcessingDecisionResult(

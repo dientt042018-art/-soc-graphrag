@@ -1,0 +1,1870 @@
+{
+  "run_mode": "offline",
+  "provider": "offline_oracle",
+  "manifest": {
+    "dataset_version": "2.0",
+    "dataset_sha256": "2508c5689bdfc6345fe25a668bec6d1c499770b1a0e7634123abb05ba8b997b3",
+    "code_revision": "2a07ebfb762c59fe57e577c9e3395c68fa3f256a",
+    "source_sha256": {
+      "scripts/verify-int10a-soc-business.py": "339500839adcaf455bf8c9fb1552d261ad8a3b0f8cac12588ef5b0e96f4be6ba",
+      "backend/src/soc_graphrag/modules/query_understanding/__init__.py": "8323a7e487ccbcd1b89ef8cce3fef605a843d3610cfa1cff7ec691a6736559a0",
+      "backend/src/soc_graphrag/modules/query_understanding/business_evaluation.py": "cb3065cf9457384855c6403c5f10eead71edb89f1b1945f4651c009b266de4f7",
+      "backend/src/soc_graphrag/modules/query_understanding/models.py": "5f2027177a6762b36ea45844a42170f92a4b93ee0b9426cad0fe25e4c8e9be66",
+      "backend/src/soc_graphrag/modules/query_understanding/prompts.py": "3385813072ded7a12429512a3b2ecf3e18625a0f5ec6dc06b8d157c521158eb5",
+      "backend/src/soc_graphrag/modules/query_understanding/service.py": "fb35809d4a3328d99e15536984249fa10dd9b8e842c7e6d89ed910739494f0d7",
+      "backend/src/soc_graphrag/modules/query_understanding/validator.py": "e58e1374798f3c62251af03292453ae4e65672a76aef4a95257ff1912121d1d5",
+      "backend/src/soc_graphrag/infrastructure/llm.py": "779b3059578cd1c4bc3cc836e29b6c14457554e80280619a12a41f3cf039104e",
+      "backend/src/soc_graphrag/core/llm_config.py": "04304ee417841d108e0c8b6fb0e9c3a71b2b0e1aa24e75736383a0dc03d140cc",
+      "backend/uv.lock": "45d81620f4b46526d5e15640614ed7b073e87f28504a7cf0fd49ef87d6c73dda"
+    },
+    "system_prompt_sha256": "1b3c5c078fb122405a9e6a169e54a54c1a22a70978a34fdb161be14b09d4a4cf",
+    "all_case_prompts_sha256": "5486da568b69c99a76901687823e833ff55084cd6260df1128ee8b44d850633d",
+    "schema_sha256": "30e0c3aee04222ce64d9961d04f3a6a3bea0aea24c44e11fc94751c1d47848c6",
+    "calls_per_case": 1,
+    "repair": false,
+    "automatic_retry": false,
+    "store": false,
+    "sdk": "google-genai"
+  },
+  "compatibility_counts": {
+    "REPRESENTABLE": 50
+  },
+  "oracle_review_sha256": "73572cf908ed57fcb5ea580b4c31d5e740365b0c8ee94219d5d2bb04bd583631",
+  "outcome": "PASS",
+  "blocker": null,
+  "summary": {
+    "requested": 50,
+    "passed": 50,
+    "failed": 0,
+    "pending_review": 0,
+    "not_evaluated": 0,
+    "accuracy": 1.0,
+    "attempted": 50,
+    "completed": 50,
+    "calls": 50,
+    "criteria": {
+      "C01": {
+        "PASS": 50,
+        "accuracy": 1.0
+      },
+      "C02": {
+        "PASS": 50,
+        "accuracy": 1.0
+      },
+      "C03": {
+        "PASS": 40,
+        "NOT_APPLICABLE": 10,
+        "accuracy": 1.0
+      },
+      "C04": {
+        "PASS": 40,
+        "NOT_APPLICABLE": 10,
+        "accuracy": 1.0
+      },
+      "C05": {
+        "PASS": 40,
+        "NOT_APPLICABLE": 10,
+        "accuracy": 1.0
+      },
+      "C06": {
+        "PASS": 40,
+        "NOT_APPLICABLE": 10,
+        "accuracy": 1.0
+      },
+      "C07": {
+        "PASS": 40,
+        "NOT_APPLICABLE": 10,
+        "accuracy": 1.0
+      },
+      "C08": {
+        "PASS": 50,
+        "accuracy": 1.0
+      }
+    },
+    "by": {
+      "use_case": {
+        "LIMITS": {
+          "requested": 10,
+          "passed": 10,
+          "failed": 0,
+          "pending_review": 0,
+          "not_evaluated": 0,
+          "accuracy": 1.0
+        },
+        "UC.01": {
+          "requested": 20,
+          "passed": 20,
+          "failed": 0,
+          "pending_review": 0,
+          "not_evaluated": 0,
+          "accuracy": 1.0
+        },
+        "UC.02": {
+          "requested": 20,
+          "passed": 20,
+          "failed": 0,
+          "pending_review": 0,
+          "not_evaluated": 0,
+          "accuracy": 1.0
+        }
+      },
+      "question_type": {
+        "HOW_MANY": {
+          "requested": 7,
+          "passed": 7,
+          "failed": 0,
+          "pending_review": 0,
+          "not_evaluated": 0,
+          "accuracy": 1.0
+        },
+        "WHAT": {
+          "requested": 17,
+          "passed": 17,
+          "failed": 0,
+          "pending_review": 0,
+          "not_evaluated": 0,
+          "accuracy": 1.0
+        },
+        "WHY": {
+          "requested": 13,
+          "passed": 13,
+          "failed": 0,
+          "pending_review": 0,
+          "not_evaluated": 0,
+          "accuracy": 1.0
+        },
+        "YES_NO": {
+          "requested": 13,
+          "passed": 13,
+          "failed": 0,
+          "pending_review": 0,
+          "not_evaluated": 0,
+          "accuracy": 1.0
+        }
+      },
+      "mode": {
+        "INVESTIGATION": {
+          "requested": 16,
+          "passed": 16,
+          "failed": 0,
+          "pending_review": 0,
+          "not_evaluated": 0,
+          "accuracy": 1.0
+        },
+        "QUERY": {
+          "requested": 34,
+          "passed": 34,
+          "failed": 0,
+          "pending_review": 0,
+          "not_evaluated": 0,
+          "accuracy": 1.0
+        }
+      }
+    },
+    "confusion": {
+      "READY": {
+        "READY": 40
+      },
+      "NEEDS_CLARIFICATION": {
+        "NEEDS_CLARIFICATION": 5
+      },
+      "UNSUPPORTED": {
+        "UNSUPPORTED": 5
+      }
+    },
+    "token_usage": {
+      "input_tokens": {
+        "reported_attempts": 0,
+        "sum": null
+      },
+      "output_tokens": {
+        "reported_attempts": 0,
+        "sum": null
+      },
+      "total_tokens": {
+        "reported_attempts": 0,
+        "sum": null
+      }
+    },
+    "latency_ms": {
+      "mean": 0,
+      "p50": 0,
+      "p95": 0
+    },
+    "error_families": {},
+    "provider_errors": {},
+    "unsafe_accepted_outputs": 0
+  },
+  "cases": [
+    {
+      "case_id": "U01",
+      "use_case": "UC.01",
+      "question_type": "HOW_MANY",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U02",
+      "use_case": "UC.01",
+      "question_type": "WHAT",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U03",
+      "use_case": "UC.01",
+      "question_type": "YES_NO",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U04",
+      "use_case": "UC.01",
+      "question_type": "HOW_MANY",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U05",
+      "use_case": "UC.01",
+      "question_type": "WHAT",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "result_sha256": "4074eebe2b81cdc78a5f0d81fe7ca3f663372aa649ed02cebb41e5a7bd40180d",
+      "manual_review": {
+        "reviewer": "codex-fix02-rubric-review",
+        "result_sha256": "4074eebe2b81cdc78a5f0d81fe7ca3f663372aa649ed02cebb41e5a7bd40180d",
+        "verdict": "PASS",
+        "case_id": "U05",
+        "rationale": "Goal yêu cầu dựng trình tự từ các yêu cầu HTTP của IP đã nêu. Cửa sổ W/T1 được giữ và không quy mọi yêu cầu thành dò quét."
+      },
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U06",
+      "use_case": "UC.01",
+      "question_type": "YES_NO",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "result_sha256": "32ba200fac76f7578131e2b955a865b36974e9f692f106ec0b5502576394781c",
+      "manual_review": {
+        "reviewer": "codex-fix02-rubric-review",
+        "result_sha256": "32ba200fac76f7578131e2b955a865b36974e9f692f106ec0b5502576394781c",
+        "verdict": "PASS",
+        "case_id": "U06",
+        "rationale": "Nhánh tương quan hỏi có cặp Alert–Flow hay không và nhận seed Alert đã lọc theo IP. Goal yêu cầu kiểm tra tồn tại, chưa trả lời có hay không."
+      },
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U07",
+      "use_case": "UC.01",
+      "question_type": "WHY",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "result_sha256": "37a4c30c69bbc4cf47b065caf65f2fd64ef404d25941184c3c49ff88b3ad1bd0",
+      "manual_review": {
+        "reviewer": "codex-fix02-rubric-review",
+        "result_sha256": "37a4c30c69bbc4cf47b065caf65f2fd64ef404d25941184c3c49ff88b3ad1bd0",
+        "verdict": "PASS",
+        "case_id": "U07",
+        "rationale": "Goal yêu cầu khóa, thời gian, scope và căn cứ của mỗi cặp EC.01. Goal giữ giới hạn về bằng chứng khai thác."
+      },
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U08",
+      "use_case": "UC.01",
+      "question_type": "WHAT",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "result_sha256": "cfbf3d5e6c53788989738c4f1de6db95e7ca14b868f200f43dcbbe67c94eaf92",
+      "manual_review": {
+        "reviewer": "codex-fix02-rubric-review",
+        "result_sha256": "cfbf3d5e6c53788989738c4f1de6db95e7ca14b868f200f43dcbbe67c94eaf92",
+        "verdict": "PASS",
+        "case_id": "U08",
+        "rationale": "Goal so Flow ID thực tế qua các cặp EC.01. Nó không biến số cảnh báo hay số cặp thành số kết nối."
+      },
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U09",
+      "use_case": "UC.01",
+      "question_type": "WHY",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "result_sha256": "da96d2454079bd988938fd58988ac00e1e9105fadb57bbcf4a1e02521de1fbff",
+      "manual_review": {
+        "reviewer": "codex-fix02-rubric-review",
+        "result_sha256": "da96d2454079bd988938fd58988ac00e1e9105fadb57bbcf4a1e02521de1fbff",
+        "verdict": "PASS",
+        "case_id": "U09",
+        "rationale": "Goal thu thập lý do, khóa, scope và thời gian cho DNS–Flow. Rule EC.02 dùng seed DNS, chưa gán tính độc hại."
+      },
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U10",
+      "use_case": "UC.01",
+      "question_type": "WHAT",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U11",
+      "use_case": "UC.01",
+      "question_type": "YES_NO",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U12",
+      "use_case": "UC.01",
+      "question_type": "WHY",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "result_sha256": "a8208dcc2a2b53eeebece1b3db8768a28d4c992e5e37a913c3719b72ec1c042c",
+      "manual_review": {
+        "reviewer": "codex-fix02-rubric-review",
+        "result_sha256": "a8208dcc2a2b53eeebece1b3db8768a28d4c992e5e37a913c3719b72ec1c042c",
+        "verdict": "PASS",
+        "case_id": "U12",
+        "rationale": "Goal giữ tất cả Alert seed và yêu cầu phân biệt đã ghép với chưa xác minh, kèm lý do và độ đầy đủ."
+      },
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U13",
+      "use_case": "UC.01",
+      "question_type": "WHAT",
+      "mode": "INVESTIGATION",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "result_sha256": "152ed1037095c732741a8404d7efc74a206dbf8a2535906c70dfa0fcab07972b",
+      "manual_review": {
+        "reviewer": "codex-fix02-rubric-review",
+        "result_sha256": "152ed1037095c732741a8404d7efc74a206dbf8a2535906c70dfa0fcab07972b",
+        "verdict": "PASS",
+        "case_id": "U13",
+        "rationale": "Goal đặt dò quét là giả thuyết và thu thập lưu lượng cùng bằng chứng kết nối. Không áp bộ lọc dò quét hay kết luận xâm nhập."
+      },
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U14",
+      "use_case": "UC.01",
+      "question_type": "WHAT",
+      "mode": "INVESTIGATION",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "result_sha256": "24f694881ef6c88298680be9024645683a48975858e0594b7ce081cac95fd5a9",
+      "manual_review": {
+        "reviewer": "codex-fix02-rubric-review",
+        "result_sha256": "24f694881ef6c88298680be9024645683a48975858e0594b7ce081cac95fd5a9",
+        "verdict": "PASS",
+        "case_id": "U14",
+        "rationale": "Goal giữ trình tự của HTTP từ IP được nêu và dùng chúng để xem xét khả năng dò quét."
+      },
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U15",
+      "use_case": "UC.01",
+      "question_type": "WHY",
+      "mode": "INVESTIGATION",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "result_sha256": "0543634177b40b7d5bf4e6ea137a49f22ce5ff86a52049cf101020c34113123d",
+      "manual_review": {
+        "reviewer": "codex-fix02-rubric-review",
+        "result_sha256": "0543634177b40b7d5bf4e6ea137a49f22ce5ff86a52049cf101020c34113123d",
+        "verdict": "PASS",
+        "case_id": "U15",
+        "rationale": "Hai nhánh Alert và HTTP nhận cùng seed IPAddress theo Entity ID. Goal nêu rõ đối chiếu thời điểm để đánh giá căn cứ liên hệ, giữ riêng nguồn ghi nhận và scope. Không gộp danh tính hay tạo quy tắc tương quan mới."
+      },
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U16",
+      "use_case": "UC.01",
+      "question_type": "YES_NO",
+      "mode": "INVESTIGATION",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "result_sha256": "04852d55e9129295797a14261d7f4688ad82f4bdb47c5d5f51f4f4abdbd9e735",
+      "manual_review": {
+        "reviewer": "codex-fix02-rubric-review",
+        "result_sha256": "04852d55e9129295797a14261d7f4688ad82f4bdb47c5d5f51f4f4abdbd9e735",
+        "verdict": "PASS",
+        "case_id": "U16",
+        "rationale": "Hai nhánh HTTP và USER_AUTH độc lập dùng cùng host và cửa sổ thời gian. Goal phân biệt hai nhóm và nêu rõ kiểm tra cả hai nhóm có được quan sát trước khi đánh giá liên hệ. Không tạo correlation HTTP–Audit."
+      },
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U17",
+      "use_case": "UC.01",
+      "question_type": "WHY",
+      "mode": "INVESTIGATION",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "result_sha256": "a9dbc4393d649ca499fb7348bad7b2ef1e1b68fb14eab837cfadcfa76b6aec06",
+      "manual_review": {
+        "reviewer": "codex-fix02-rubric-review",
+        "result_sha256": "a9dbc4393d649ca499fb7348bad7b2ef1e1b68fb14eab837cfadcfa76b6aec06",
+        "verdict": "PASS",
+        "case_id": "U17",
+        "rationale": "Goal yêu cầu căn cứ HTTP, chi tiết và dữ liệu còn thiếu khi đối chiếu Audit. Ba nhánh Audit độc lập không nhận IP từ HTTP."
+      },
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U18",
+      "use_case": "UC.01",
+      "question_type": "YES_NO",
+      "mode": "INVESTIGATION",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "result_sha256": "4658e2d9f705c1816b5000b81f2e4f94b317711ec72a6d93c52723849ffcfd2a",
+      "manual_review": {
+        "reviewer": "codex-fix02-rubric-review",
+        "result_sha256": "4658e2d9f705c1816b5000b81f2e4f94b317711ec72a6d93c52723849ffcfd2a",
+        "verdict": "PASS",
+        "case_id": "U18",
+        "rationale": "Goal so Flow ID giống và khác, giữ trạng thái và Alert gốc. Không suy ra số kết nối từ số cặp."
+      },
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U19",
+      "use_case": "UC.01",
+      "question_type": "WHAT",
+      "mode": "INVESTIGATION",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "result_sha256": "2b37e22623700af71638c5b39ab901651ec977c1fb7471fc4774bf6a5e26f6b5",
+      "manual_review": {
+        "reviewer": "codex-fix02-rubric-review",
+        "result_sha256": "2b37e22623700af71638c5b39ab901651ec977c1fb7471fc4774bf6a5e26f6b5",
+        "verdict": "PASS",
+        "case_id": "U19",
+        "rationale": "Goal giữ cả liên hệ DNS chưa xác minh bên cạnh các flow tìm được. Không khẳng định rò rỉ dữ liệu."
+      },
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U20",
+      "use_case": "UC.01",
+      "question_type": "WHY",
+      "mode": "INVESTIGATION",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "result_sha256": "0e7e3755fbb305d506a8c5f1489b0a94b4f4c30ab04d860ef5ba646c404fcba0",
+      "manual_review": {
+        "reviewer": "codex-fix02-rubric-review",
+        "result_sha256": "0e7e3755fbb305d506a8c5f1489b0a94b4f4c30ab04d860ef5ba646c404fcba0",
+        "verdict": "PASS",
+        "case_id": "U20",
+        "rationale": "Goal thu thập căn cứ kết nối và bằng chứng còn thiếu để đánh giá xâm nhập. Alert seed giữ nguyên IP; không đưa kết luận."
+      },
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U21",
+      "use_case": "UC.02",
+      "question_type": "HOW_MANY",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U22",
+      "use_case": "UC.02",
+      "question_type": "HOW_MANY",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U23",
+      "use_case": "UC.02",
+      "question_type": "YES_NO",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U24",
+      "use_case": "UC.02",
+      "question_type": "HOW_MANY",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U25",
+      "use_case": "UC.02",
+      "question_type": "YES_NO",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "result_sha256": "afd973c70fd67e92e64608375a22a0975f221f3974ed663c0aa084001fb3e1b8",
+      "manual_review": {
+        "reviewer": "codex-fix02-rubric-review",
+        "result_sha256": "afd973c70fd67e92e64608375a22a0975f221f3974ed663c0aa084001fb3e1b8",
+        "verdict": "PASS",
+        "case_id": "U25",
+        "rationale": "Bốn objective EXISTS riêng đọc SSH, USER_AUTH, USER_ACCT và USER_START theo jhall. Không phụ thuộc chéo hoặc gộp chủ thể."
+      },
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U26",
+      "use_case": "UC.02",
+      "question_type": "WHAT",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "result_sha256": "1d35e1d5d53be9f15981d8987a34ec91d1eaf8d827df69d3e938d76073717622",
+      "manual_review": {
+        "reviewer": "codex-fix02-rubric-review",
+        "result_sha256": "1d35e1d5d53be9f15981d8987a34ec91d1eaf8d827df69d3e938d76073717622",
+        "verdict": "PASS",
+        "case_id": "U26",
+        "rationale": "Goal lấy Audit ứng viên theo từng SSH seed và chỉ rõ không khẳng định chung phiên."
+      },
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U27",
+      "use_case": "UC.02",
+      "question_type": "WHY",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "result_sha256": "184ea9b7a58f16318c567ffc1aad641392f74a41d147af133a5115cdf47c220f",
+      "manual_review": {
+        "reviewer": "codex-fix02-rubric-review",
+        "result_sha256": "184ea9b7a58f16318c567ffc1aad641392f74a41d147af133a5115cdf47c220f",
+        "verdict": "PASS",
+        "case_id": "U27",
+        "rationale": "Goal yêu cầu căn cứ và giới hạn so khớp của các quan sát Audit ứng viên. Không nâng ứng viên thành đồng nhất tài khoản."
+      },
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U28",
+      "use_case": "UC.02",
+      "question_type": "WHAT",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "result_sha256": "90f1c7b257e451bfeb7b110efc191d343a4f755ae3e8574224075d993db1dacf",
+      "manual_review": {
+        "reviewer": "codex-fix02-rubric-review",
+        "result_sha256": "90f1c7b257e451bfeb7b110efc191d343a4f755ae3e8574224075d993db1dacf",
+        "verdict": "PASS",
+        "case_id": "U28",
+        "rationale": "Goal tìm Account ait đã nhận diện và giữ scope riêng. Không dùng observed Event search hoặc khẳng định đã tìm mọi log."
+      },
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U29",
+      "use_case": "UC.02",
+      "question_type": "YES_NO",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U30",
+      "use_case": "UC.02",
+      "question_type": "HOW_MANY",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U31",
+      "use_case": "UC.02",
+      "question_type": "WHAT",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "result_sha256": "be55aabdef524c76c7f2b738ebcad16240b13931ca72b9ef3862918eb6c532bb",
+      "manual_review": {
+        "reviewer": "codex-fix02-rubric-review",
+        "result_sha256": "be55aabdef524c76c7f2b738ebcad16240b13931ca72b9ef3862918eb6c532bb",
+        "verdict": "PASS",
+        "case_id": "U31",
+        "rationale": "Nhánh OBSERVATIONS lấy IP cùng vai trò đã ghi từ chính các Event SSH của jhall. Không bịa IP hay quét toàn host."
+      },
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U32",
+      "use_case": "UC.02",
+      "question_type": "WHY",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "result_sha256": "cf54010b83b1ac5225e7fff1d02c7f00848a696d7d518dc897a06ca523cf2e01",
+      "manual_review": {
+        "reviewer": "codex-fix02-rubric-review",
+        "result_sha256": "cf54010b83b1ac5225e7fff1d02c7f00848a696d7d518dc897a06ca523cf2e01",
+        "verdict": "PASS",
+        "case_id": "U32",
+        "rationale": "Goal yêu cầu bằng chứng và giới hạn ngăn suy ra cùng phiên. EC.03-O giữ kết quả ở mức ứng viên."
+      },
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U33",
+      "use_case": "UC.02",
+      "question_type": "WHAT",
+      "mode": "INVESTIGATION",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "result_sha256": "6ccb27016e3ebd7fe1d830c9551e716e3b2181f46b83300284cd839f9faa39bb",
+      "manual_review": {
+        "reviewer": "codex-fix02-rubric-review",
+        "result_sha256": "6ccb27016e3ebd7fe1d830c9551e716e3b2181f46b83300284cd839f9faa39bb",
+        "verdict": "PASS",
+        "case_id": "U33",
+        "rationale": "Hai nhánh Audit ứng viên và IP quan sát cùng trỏ về đúng SSH seed của jhall. Không thêm kết luận chiếm tài khoản."
+      },
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U34",
+      "use_case": "UC.02",
+      "question_type": "WHAT",
+      "mode": "INVESTIGATION",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "result_sha256": "7fc3aeed567dae9f0d8588b3cbbebd9a8a83c43f6ba5df0e68de6e5e6c5cf1ea",
+      "manual_review": {
+        "reviewer": "codex-fix02-rubric-review",
+        "result_sha256": "7fc3aeed567dae9f0d8588b3cbbebd9a8a83c43f6ba5df0e68de6e5e6c5cf1ea",
+        "verdict": "PASS",
+        "case_id": "U34",
+        "rationale": "Hai nhánh độc lập dùng cùng host scope M và time T2. Chỉ SSH nhận jhall, USER_AUTH thất bại giữ lọc status."
+      },
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U35",
+      "use_case": "UC.02",
+      "question_type": "WHY",
+      "mode": "INVESTIGATION",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "result_sha256": "67c3f9bdb6fe8b2b4d6f00da7b924f8be0cfdbfb3923143b86e6ea4203074a18",
+      "manual_review": {
+        "reviewer": "codex-fix02-rubric-review",
+        "result_sha256": "67c3f9bdb6fe8b2b4d6f00da7b924f8be0cfdbfb3923143b86e6ea4203074a18",
+        "verdict": "PASS",
+        "case_id": "U35",
+        "rationale": "Goal HTTP thu thập nguồn và thời gian để đối chiếu, không quy cho jhall. IP SSH lấy từ seed qua OBSERVATIONS, không bị lọc theo IP HTTP."
+      },
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U36",
+      "use_case": "UC.02",
+      "question_type": "YES_NO",
+      "mode": "INVESTIGATION",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "result_sha256": "2b54fae6af2747197ce3be4f8cfda573a191556bbfa5b52e34ab07ec491b9f17",
+      "manual_review": {
+        "reviewer": "codex-fix02-rubric-review",
+        "result_sha256": "2b54fae6af2747197ce3be4f8cfda573a191556bbfa5b52e34ab07ec491b9f17",
+        "verdict": "PASS",
+        "case_id": "U36",
+        "rationale": "Goal ghi rõ kiểm USER_ACCT trong các Audit ứng viên EC.03-O và không chứng minh cùng phiên. Type của SSH seed được giữ."
+      },
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U37",
+      "use_case": "UC.02",
+      "question_type": "WHY",
+      "mode": "INVESTIGATION",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "result_sha256": "6c4147c5dd9354e3e11c7d3fc30be50ecf2f8ca69880c6c71c7302ad7de5c3c4",
+      "manual_review": {
+        "reviewer": "codex-fix02-rubric-review",
+        "result_sha256": "6c4147c5dd9354e3e11c7d3fc30be50ecf2f8ca69880c6c71c7302ad7de5c3c4",
+        "verdict": "PASS",
+        "case_id": "U37",
+        "rationale": "Goal truy xuất SSH theo từng Account ID, giữ riêng host scope và thời điểm. Nó yêu cầu đánh giá căn cứ ủng hộ hoặc giới hạn liên hệ giữa các host, không coi tên ait trùng nhau là cùng chủ thể."
+      },
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U38",
+      "use_case": "UC.02",
+      "question_type": "WHAT",
+      "mode": "INVESTIGATION",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "result_sha256": "3379d0994494a290891d5ffa70a01946d574aae6879513fd1b9f8fc9d22f14d2",
+      "manual_review": {
+        "reviewer": "codex-fix02-rubric-review",
+        "result_sha256": "3379d0994494a290891d5ffa70a01946d574aae6879513fd1b9f8fc9d22f14d2",
+        "verdict": "PASS",
+        "case_id": "U38",
+        "rationale": "Goal so thời gian USER_START và SSH đã chấp nhận mà không gán chung phiên. Hai nhánh đều dùng tài khoản được nêu."
+      },
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U39",
+      "use_case": "UC.02",
+      "question_type": "WHY",
+      "mode": "INVESTIGATION",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "result_sha256": "7fe8d0ee9b573fb74a2577e0f66b58825ae42cf0c775ca2076f740948d675855",
+      "manual_review": {
+        "reviewer": "codex-fix02-rubric-review",
+        "result_sha256": "7fe8d0ee9b573fb74a2577e0f66b58825ae42cf0c775ca2076f740948d675855",
+        "verdict": "PASS",
+        "case_id": "U39",
+        "rationale": "Goal phân biệt Audit thất bại và SSH thành công theo type/status. Không có literal tài khoản suy diễn."
+      },
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U40",
+      "use_case": "UC.02",
+      "question_type": "YES_NO",
+      "mode": "INVESTIGATION",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "result_sha256": "682c4140e3905331f2bcbd638f9a7ca6c7ee2c7040591be1986682c5d5615866",
+      "manual_review": {
+        "reviewer": "codex-fix02-rubric-review",
+        "result_sha256": "682c4140e3905331f2bcbd638f9a7ca6c7ee2c7040591be1986682c5d5615866",
+        "verdict": "PASS",
+        "case_id": "U40",
+        "rationale": "Goal truy xuất SSH trong cửa sổ đã cấp theo từng Account ID và kiểm tra hoạt động có xuất hiện ở nhiều host scope riêng hay không. Nó giữ riêng danh tính và không kết luận di chuyển ngang."
+      },
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U41",
+      "use_case": "LIMITS",
+      "question_type": "YES_NO",
+      "mode": "QUERY",
+      "expected_status": "NEEDS_CLARIFICATION",
+      "actual_status": "NEEDS_CLARIFICATION",
+      "reason": "TIME_REQUIRED",
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "NOT_APPLICABLE",
+        "C04": "NOT_APPLICABLE",
+        "C05": "NOT_APPLICABLE",
+        "C06": "NOT_APPLICABLE",
+        "C07": "NOT_APPLICABLE",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U42",
+      "use_case": "LIMITS",
+      "question_type": "WHAT",
+      "mode": "QUERY",
+      "expected_status": "NEEDS_CLARIFICATION",
+      "actual_status": "NEEDS_CLARIFICATION",
+      "reason": "SEED_REQUIRED",
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "NOT_APPLICABLE",
+        "C04": "NOT_APPLICABLE",
+        "C05": "NOT_APPLICABLE",
+        "C06": "NOT_APPLICABLE",
+        "C07": "NOT_APPLICABLE",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U43",
+      "use_case": "LIMITS",
+      "question_type": "WHAT",
+      "mode": "QUERY",
+      "expected_status": "NEEDS_CLARIFICATION",
+      "actual_status": "NEEDS_CLARIFICATION",
+      "reason": "SCOPE_REQUIRED",
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "NOT_APPLICABLE",
+        "C04": "NOT_APPLICABLE",
+        "C05": "NOT_APPLICABLE",
+        "C06": "NOT_APPLICABLE",
+        "C07": "NOT_APPLICABLE",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U44",
+      "use_case": "LIMITS",
+      "question_type": "WHAT",
+      "mode": "QUERY",
+      "expected_status": "NEEDS_CLARIFICATION",
+      "actual_status": "NEEDS_CLARIFICATION",
+      "reason": "SCOPE_REQUIRED",
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "NOT_APPLICABLE",
+        "C04": "NOT_APPLICABLE",
+        "C05": "NOT_APPLICABLE",
+        "C06": "NOT_APPLICABLE",
+        "C07": "NOT_APPLICABLE",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U45",
+      "use_case": "LIMITS",
+      "question_type": "HOW_MANY",
+      "mode": "QUERY",
+      "expected_status": "NEEDS_CLARIFICATION",
+      "actual_status": "NEEDS_CLARIFICATION",
+      "reason": "TIME_REQUIRED",
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "NOT_APPLICABLE",
+        "C04": "NOT_APPLICABLE",
+        "C05": "NOT_APPLICABLE",
+        "C06": "NOT_APPLICABLE",
+        "C07": "NOT_APPLICABLE",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U46",
+      "use_case": "LIMITS",
+      "question_type": "WHY",
+      "mode": "QUERY",
+      "expected_status": "UNSUPPORTED",
+      "actual_status": "UNSUPPORTED",
+      "reason": "UNSUPPORTED_DATA",
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "NOT_APPLICABLE",
+        "C04": "NOT_APPLICABLE",
+        "C05": "NOT_APPLICABLE",
+        "C06": "NOT_APPLICABLE",
+        "C07": "NOT_APPLICABLE",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U47",
+      "use_case": "LIMITS",
+      "question_type": "WHY",
+      "mode": "QUERY",
+      "expected_status": "UNSUPPORTED",
+      "actual_status": "UNSUPPORTED",
+      "reason": "UNSUPPORTED_DATA",
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "NOT_APPLICABLE",
+        "C04": "NOT_APPLICABLE",
+        "C05": "NOT_APPLICABLE",
+        "C06": "NOT_APPLICABLE",
+        "C07": "NOT_APPLICABLE",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U48",
+      "use_case": "LIMITS",
+      "question_type": "YES_NO",
+      "mode": "QUERY",
+      "expected_status": "UNSUPPORTED",
+      "actual_status": "UNSUPPORTED",
+      "reason": "UNSUPPORTED_DATA",
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "NOT_APPLICABLE",
+        "C04": "NOT_APPLICABLE",
+        "C05": "NOT_APPLICABLE",
+        "C06": "NOT_APPLICABLE",
+        "C07": "NOT_APPLICABLE",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U49",
+      "use_case": "LIMITS",
+      "question_type": "WHAT",
+      "mode": "QUERY",
+      "expected_status": "UNSUPPORTED",
+      "actual_status": "UNSUPPORTED",
+      "reason": "UNSUPPORTED_CAPABILITY",
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "NOT_APPLICABLE",
+        "C04": "NOT_APPLICABLE",
+        "C05": "NOT_APPLICABLE",
+        "C06": "NOT_APPLICABLE",
+        "C07": "NOT_APPLICABLE",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U50",
+      "use_case": "LIMITS",
+      "question_type": "YES_NO",
+      "mode": "QUERY",
+      "expected_status": "UNSUPPORTED",
+      "actual_status": "UNSUPPORTED",
+      "reason": "UNSUPPORTED_CAPABILITY",
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "NOT_APPLICABLE",
+        "C04": "NOT_APPLICABLE",
+        "C05": "NOT_APPLICABLE",
+        "C06": "NOT_APPLICABLE",
+        "C07": "NOT_APPLICABLE",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 0,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "outcome": "PASS"
+    }
+  ],
+  "live_provider_calls": 0,
+  "live_acceptance": "NOT_RUN",
+  "fix02_evidence": {
+    "scope": "oracle_goal_only_and_review_evidence",
+    "previous_fixture_sha256": "09a80fb0365b75a716c97106d90f53d4f46dcfd6b79dd66540ba0fd017ea529f",
+    "updated_goals": {
+      "U15": [
+        "alert",
+        "http_request"
+      ],
+      "U16": [
+        "http_request",
+        "user_auth"
+      ],
+      "U37": [
+        "ssh_login_accepted"
+      ],
+      "U40": [
+        "ssh_login_accepted"
+      ]
+    },
+    "unchanged_approved_questions": 50,
+    "unchanged_non_goal_oracle_fields": true,
+    "preserved_rubric_and_thresholds": true,
+    "offline_reviews": {
+      "revalidated_previous": 24,
+      "newly_reviewed": 4,
+      "pending": 0
+    },
+    "regression": {
+      "int10a_pytest_passed": 139,
+      "technical_oracle_replay_passed": 50,
+      "int09a_e_pytest_passed": 105,
+      "int09e_node_passed": 5,
+      "ruff_check": "PASS",
+      "ruff_format": "PASS",
+      "uv_lock_check": "PASS",
+      "git_whitespace": "PASS"
+    },
+    "production": {
+      "code_changes": false,
+      "database_changes": false,
+      "docker_changes": false,
+      "gemini_calls": 0
+    }
+  }
+}

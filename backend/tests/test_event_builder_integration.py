@@ -67,7 +67,11 @@ def snapshot():
                 "service": {"name": "sshd"},
                 "user": {"name": "fixture"},
                 "src_endpoint": {"ip": "192.0.2.5", "port": 1010},
-                "unmapped": {"openssh_auth_method": "password"},
+                "unmapped": {
+                    "openssh_auth_method": "password",
+                    "openssh_sshd_pid": 1,
+                    "openssh_observed_hostname": "fixture-host",
+                },
             },
         ),
         (

@@ -231,6 +231,7 @@ def test_ssh_accepts_documented_shapes_without_inventing_time(
     assert result.parsed_record.data == {
         "timestamp_text": "Jan  7 13:02:09",
         "hostname": "fixture-host",
+        "pid": 1,
         "program": "sshd",
         "result": "Accepted",
         "method": method,

@@ -1,0 +1,92 @@
+{
+  "format_version": 1,
+  "mapping_version": "1.0.0",
+  "class_uid": 2004,
+  "event_label": "DetectionFinding",
+  "source_mappings": {
+    "suricata.alert": {
+      "version": "0.1.0",
+      "digests": [
+        "844f2808e5a9b30e52be87b5de6a43cebaa975aeafbea5d0f0f40088ec77211b",
+        "c5987dae72346ef11e533ad57bdddec8052f05a99fdc9730ac2cdbeee0c3ae4d"
+      ],
+      "activities": [
+        1
+      ]
+    }
+  },
+  "properties": [
+    {
+      "property": "category_uid",
+      "path": "/category_uid",
+      "kind": "int"
+    },
+    {
+      "property": "severity_id",
+      "path": "/severity_id",
+      "kind": "int"
+    },
+    {
+      "property": "status_id",
+      "path": "/status_id",
+      "kind": "int"
+    },
+    {
+      "property": "activity_name",
+      "path": "/activity_name",
+      "kind": "text"
+    },
+    {
+      "property": "native_flow_id",
+      "path": "/unmapped/suricata_flow_id",
+      "kind": "flow_id"
+    },
+    {
+      "property": "native_protocol",
+      "path": "/unmapped/suricata_proto",
+      "kind": "text"
+    },
+    {
+      "property": "protocol_num",
+      "path": "/unmapped/suricata_proto",
+      "kind": "native_protocol"
+    },
+    {
+      "property": "finding_uid",
+      "path": "/finding_info/uid",
+      "kind": "text"
+    },
+    {
+      "property": "finding_title",
+      "path": "/finding_info/title",
+      "kind": "text"
+    },
+    {
+      "property": "analytic_uid",
+      "path": "/finding_info/analytic/uid",
+      "kind": "text"
+    },
+    {
+      "property": "analytic_name",
+      "path": "/finding_info/analytic/name",
+      "kind": "text"
+    },
+    {
+      "property": "analytic_category",
+      "path": "/finding_info/analytic/category",
+      "kind": "text"
+    },
+    {
+      "property": "analytic_type_id",
+      "path": "/finding_info/analytic/type_id",
+      "kind": "int"
+    }
+  ],
+  "entities": [],
+  "arrays": [
+    {
+      "path": "/evidences",
+      "mode": "finding_evidences"
+    }
+  ]
+}

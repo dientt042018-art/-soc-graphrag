@@ -1,4 +1,4 @@
-"""Integrate Toolkit validation and CDM processing decisions."""
+"""Validate the Candidate Event and decide technical eligibility."""
 
 from soc_graphrag.cdm_core.contracts import EventBuildStatus
 from soc_graphrag.cdm_core.mapping_engine.evidence_quality import (
@@ -57,7 +57,7 @@ class ValidationService:
             source=built.mapping.source_evidence,
         )
 
-        # The decision engine assesses evidence internally.
+        # The decision engine checks technical integrity, not investigative relevance.
         decision = self._decision_engine.decide(evidence_input)
 
         return ValidationGateResult(

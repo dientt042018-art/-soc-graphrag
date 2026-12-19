@@ -245,6 +245,19 @@ class MappingRuntimeExamples(MappingRuntimeCase):
             ("record#/timestamp_text", "context#/trusted_time_context"),
         )
 
+    def test_ssh_legacy_input_missing_new_fields_is_nonblocking(self):
+        result = self.execute(ssh())
+        self.assert_mapped(result)
+        self.assertTrue(result.committable)
+        self.assertEqual(
+            [(item.key, item.value) for item in result.unmapped_entries],
+            [("openssh_auth_method", "publickey")],
+        )
+        self.assertEqual(
+            {(issue.code, issue.source_ref) for issue in result.mapping_issues},
+            {("INPUT_MISSING", "record#/pid"), ("INPUT_MISSING", "record#/hostname")},
+        )
+
     def test_ssh_missing_time_context_does_not_guess(self):
         for context, code in (
             (None, "INPUT_MISSING"),
@@ -417,7 +430,9 @@ class MappingRuntimeRules(MappingRuntimeCase):
         prepared = self.prepare(config)
         executor = TransformExecutor()
         payload = ssh()
-        payload["parsed_record"]["data"]["shared"] = False
+        payload["parsed_record"]["data"].update(
+            pid=42, hostname="fixture-host", shared=False
+        )
         with patch.object(executor, "execute", wraps=executor.execute) as calls:
             success = self.execute(payload, prepared, executor=executor)
         self.assert_mapped(success)

@@ -368,6 +368,16 @@ _PROFILES = (
         3002,
         1,
         (
+            (
+                "linux_auth.ssh_login_accepted",
+                "0.1.3",
+                "665c38b790317d0a35dab9df69f0d4e2c20d2729f6b6d1177ec31b62aff70780",
+            ),
+            (
+                "linux_auth.ssh_login_accepted",
+                "0.1.3",
+                "4d762b437651f1f359967d189c8d661d36da791d541cfc7b639d7ba8b2cdcb8f",
+            ),
             ("linux_auth.ssh_login_accepted", "0.1.2", "0d91cd0af49d570156a726f9f00f134b1b1d864a9ac5a85240ea0195ea49bc81"),
             ("linux_auth.ssh_login_accepted", "0.1.2", "d7974208052ef2334350cd90a9578fd7a7df73eeb9c75a661cc2ef4e7fc4907f"),
             ("linux_auth.ssh_login_accepted", "0.1.1", "0405f018f95be35f8cff17d3e668a8eef98ea3797746eddd9350192faaf04d96"),

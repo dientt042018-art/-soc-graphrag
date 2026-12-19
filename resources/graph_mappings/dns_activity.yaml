@@ -1,0 +1,129 @@
+{
+  "format_version": 1,
+  "mapping_version": "1.0.0",
+  "class_uid": 4003,
+  "event_label": "DNSActivity",
+  "source_mappings": {
+    "suricata.dns": {
+      "version": "0.1.0",
+      "digests": [
+        "ba6b01e8b275e798c3e5c8609c53057ecf2445b6d036ed11bd2bac6a56b3e141",
+        "ed25ca2b393da1f5c37dad3970f5d62cbc5be907f508436f9016fcb6227eaa12"
+      ],
+      "activities": [
+        1,
+        2
+      ]
+    }
+  },
+  "properties": [
+    {
+      "property": "category_uid",
+      "path": "/category_uid",
+      "kind": "int"
+    },
+    {
+      "property": "severity_id",
+      "path": "/severity_id",
+      "kind": "int"
+    },
+    {
+      "property": "status_id",
+      "path": "/status_id",
+      "kind": "int"
+    },
+    {
+      "property": "activity_name",
+      "path": "/activity_name",
+      "kind": "text"
+    },
+    {
+      "property": "native_flow_id",
+      "path": "/unmapped/suricata_flow_id",
+      "kind": "flow_id"
+    },
+    {
+      "property": "protocol_num",
+      "path": "/connection_info/protocol_num",
+      "kind": "protocol"
+    },
+    {
+      "property": "src_ip",
+      "path": "/src_endpoint/ip",
+      "kind": "ip"
+    },
+    {
+      "property": "dst_ip",
+      "path": "/dst_endpoint/ip",
+      "kind": "ip"
+    },
+    {
+      "property": "src_port",
+      "path": "/src_endpoint/port",
+      "kind": "port"
+    },
+    {
+      "property": "dst_port",
+      "path": "/dst_endpoint/port",
+      "kind": "port"
+    },
+    {
+      "property": "dns_query_name",
+      "path": "/query/hostname",
+      "kind": "text"
+    },
+    {
+      "property": "dns_query_type",
+      "path": "/query/type",
+      "kind": "text"
+    },
+    {
+      "property": "packet_uid",
+      "path": "/query/packet_uid",
+      "kind": "int"
+    },
+    {
+      "property": "rcode",
+      "path": "/rcode",
+      "kind": "text"
+    },
+    {
+      "property": "rcode_id",
+      "path": "/rcode_id",
+      "kind": "int"
+    }
+  ],
+  "entities": [
+    {
+      "path": "/src_endpoint/ip",
+      "entity": "IPAddress",
+      "relationship": "SOURCE_IP",
+      "kind": "ip",
+      "qualifiers": {
+        "port": "/src_endpoint/port"
+      }
+    },
+    {
+      "path": "/dst_endpoint/ip",
+      "entity": "IPAddress",
+      "relationship": "DESTINATION_IP",
+      "kind": "ip",
+      "qualifiers": {
+        "port": "/dst_endpoint/port"
+      }
+    },
+    {
+      "path": "/query/hostname",
+      "entity": "Domain",
+      "relationship": "QUERIES_DOMAIN",
+      "kind": "domain",
+      "qualifiers": {}
+    }
+  ],
+  "arrays": [
+    {
+      "path": "/answers",
+      "mode": "dns_answers"
+    }
+  ]
+}

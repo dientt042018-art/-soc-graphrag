@@ -180,9 +180,9 @@ class DecisionCase(EventBuilderCase):
 
 
 class CommonEvidenceTests(DecisionCase):
-    def test_complete_handoff_exposes_identity_references_and_all_five_dimensions(self):
+    def test_complete_handoff_exposes_identity_and_technical_checks(self):
         unit = self.build_input(flow(), unit_id="common")
-        result = self.decide(unit, Decision.READY, Quality.SATISFIED)
+        result = self.decide(unit, Decision.READY, Quality.NOT_ASSESSED)
         self.assertEqual(result.processing_unit_id, "common")
         self.assertEqual(result.processing_run_id, "fixture-run")
         self.assertEqual(result.environment_id, "fixture-environment")
@@ -192,11 +192,10 @@ class CommonEvidenceTests(DecisionCase):
         self.assertEqual(result.event_build_status, "BUILT")
         self.assertEqual(result.mapping_status, "MAPPED")
         self.assertEqual(result.classification_status, "CLASSIFIED")
-        self.assertEqual(result.evidence_quality.policy_version, "1.1.0")
-        self.assertEqual(
-            {c.dimension for c in result.evidence_quality.criteria},
-            set(P0_POLICIES["suricata.flow"].required_dimensions),
-        )
+        self.assertEqual(result.evidence_quality.policy_id, "technical-integrity")
+        self.assertEqual(result.evidence_quality.policy_version, "1.0.0")
+        self.assertEqual(result.blocking_issues, ())
+        self.assertTrue({"processing_identity", "mapping_reference", "validation_evidence", "staged_rule_trace"}.issubset(c.criterion for c in result.evidence_quality.criteria))
 
     def test_missing_source_metadata_and_attribution_cannot_be_inferred(self):
         unit = self.build_input(flow())
@@ -213,19 +212,18 @@ class CommonEvidenceTests(DecisionCase):
                 self.decide(
                     altered,
                     Decision.HOLD,
-                    Quality.INSUFFICIENT,
+                    Quality.NOT_ASSESSED,
                     f"{key.upper()}_MISSING",
                 )
         self.decide(
             replace(unit, source=replace(unit.source, attribution_refs=())),
-            Decision.HOLD,
-            Quality.INSUFFICIENT,
-            "SOURCE_EVIDENCE_MISSING",
+            Decision.READY,
+            Quality.NOT_ASSESSED,
         )
         self.decide(
             replace(unit, source=None),
             Decision.HOLD,
-            Quality.INSUFFICIENT,
+            Quality.NOT_ASSESSED,
             "PROVENANCE_MISSING",
         )
 
@@ -244,7 +242,7 @@ class CommonEvidenceTests(DecisionCase):
                 self.decide(
                     replace(unit, toolkit=toolkit),
                     Decision.HOLD,
-                    Quality.INSUFFICIENT,
+                    Quality.NOT_ASSESSED,
                     f"{field.upper()}_MISSING",
                 )
 
@@ -264,7 +262,7 @@ class CommonEvidenceTests(DecisionCase):
                 self.decide(
                     replace(unit, classification=classification),
                     Decision.HOLD,
-                    Quality.CONFLICT,
+                    Quality.NOT_ASSESSED,
                     code,
                 )
 
@@ -273,12 +271,12 @@ class CommonEvidenceTests(DecisionCase):
         for update, quality, code in (
             (
                 {"report_reference": None},
-                Quality.INSUFFICIENT,
+                Quality.NOT_ASSESSED,
                 "REPORT_REFERENCE_MISSING",
             ),
             (
                 {"payload_sha256": "0" * 64},
-                Quality.CONFLICT,
+                Quality.NOT_ASSESSED,
                 "VALIDATION_PAYLOAD_CONFLICT",
             ),
             (
@@ -287,7 +285,7 @@ class CommonEvidenceTests(DecisionCase):
                         unit.toolkit.validation.report_reference, sha256="0" * 64
                     )
                 },
-                Quality.CONFLICT,
+                Quality.NOT_ASSESSED,
                 "REPORT_DIGEST_CONFLICT",
             ),
         ):
@@ -296,7 +294,7 @@ class CommonEvidenceTests(DecisionCase):
                 tk = replace(unit.toolkit, validation=val, original_validation=val)
                 self.decide(replace(unit, toolkit=tk), Decision.HOLD, quality, code)
 
-    def test_unknown_policy_never_passes(self):
+    def test_no_mapping_specific_quality_policy_required(self):
         unit = self.build_input(flow())
         unknown = unit.toolkit.mapping_ref.model_copy(
             update={"mapping_id": "unknown.mapping"}
@@ -314,11 +312,10 @@ class CommonEvidenceTests(DecisionCase):
         )
         result = self.decide(
             replace(unit, classification=classification, build=build, toolkit=toolkit),
-            Decision.HOLD,
+            Decision.READY,
             Quality.NOT_ASSESSED,
-            "UNKNOWN_EVIDENCE_POLICY",
         )
-        self.assertEqual(result.evidence_quality.policy_id, "unknown.mapping")
+        self.assertEqual(result.evidence_quality.policy_id, "technical-integrity")
 
     def test_raw_reference_order_and_environment_conflicts_are_detected(self):
         unit = self.build_input(flow())
@@ -332,7 +329,7 @@ class CommonEvidenceTests(DecisionCase):
                 unit, source=replace(unit.source, provenance=origin, context=context)
             ),
             Decision.HOLD,
-            Quality.CONFLICT,
+            Quality.NOT_ASSESSED,
             "RAW_REFS_CONFLICT",
         )
         self.assertIn(
@@ -348,7 +345,7 @@ class CommonEvidenceTests(DecisionCase):
         self.decide(
             replace(unit, toolkit=replace(unit.toolkit, final=snapshot)),
             Decision.HOLD,
-            Quality.CONFLICT,
+            Quality.NOT_ASSESSED,
             "EVENT_METADATA_CONFLICT",
         )
         val = replace(unit.toolkit.validation, status=Validation.INVALID)
@@ -358,7 +355,7 @@ class CommonEvidenceTests(DecisionCase):
                 toolkit=replace(unit.toolkit, validation=val, original_validation=val),
             ),
             Decision.HOLD,
-            Quality.CONFLICT,
+            Quality.NOT_ASSESSED,
             "REPORT_CONTENT_CONFLICT",
         )
 
@@ -382,7 +379,7 @@ class CommonEvidenceTests(DecisionCase):
                 toolkit=replace(unit.toolkit, validation=val, original_validation=val),
             ),
             Decision.HOLD,
-            Quality.CONFLICT,
+            Quality.NOT_ASSESSED,
             "REPORT_RUN_CONFLICT",
         )
 
@@ -392,7 +389,7 @@ class CommonEvidenceTests(DecisionCase):
         result = self.decide(
             replace(unit, toolkit=toolkit),
             Decision.HOLD,
-            Quality.CONFLICT,
+            Quality.NOT_ASSESSED,
             "FINAL_EVENT_MISSING",
         )
         self.assertIsNone(result.final_candidate_event)
@@ -406,7 +403,7 @@ class SourcePolicyTests(DecisionCase):
         del data["flow_id"]
         del data["flow"]["start"]
         unit = self.build_input(payload)
-        result = self.decide(unit, Decision.READY, Quality.SATISFIED)
+        result = self.decide(unit, Decision.READY, Quality.NOT_ASSESSED)
         self.assertNotIn("unmapped", result.final_candidate_event)
         self.assertNotIn("port", result.final_candidate_event["src_endpoint"])
         for target in ("time", "src_endpoint.ip", "dst_endpoint.ip"):
@@ -417,14 +414,9 @@ class SourcePolicyTests(DecisionCase):
                 r = self.decide(
                     update_mapping(unit, staged_writes=modified),
                     Decision.HOLD,
-                    Quality.INSUFFICIENT,
+                    Quality.NOT_ASSESSED,
                 )
-                self.assertTrue(
-                    any(
-                        c.criterion == target and c.status is Quality.INSUFFICIENT
-                        for c in r.evidence_quality.criteria
-                    )
-                )
+                self.assertIn("FIELD_LINEAGE_MISSING", r.decision_reason_codes)
 
     def test_suricata_interval_has_conflict_precedence_over_missing_evidence(self):
         payload = flow()
@@ -433,22 +425,20 @@ class SourcePolicyTests(DecisionCase):
         r = self.decide(
             replace(unit, source=replace(unit.source, attribution_refs=())),
             Decision.HOLD,
-            Quality.CONFLICT,
+            Quality.NOT_ASSESSED,
             "FLOW_INTERVAL_CONFLICT",
         )
-        self.assertIn(
+        self.assertNotIn(
             "SOURCE_EVIDENCE_MISSING", {issue.code for issue in r.blocking_issues}
         )
 
     def test_ssh_trusted_offset_and_authentication_lineage(self):
         unit = self.build_input(ssh())
-        r = self.decide(unit, Decision.READY, Quality.SATISFIED)
-        time = next(c for c in r.evidence_quality.criteria if c.criterion == "time")
-        self.assertEqual(time.rule_ids, ("L1",))
-        self.assertEqual(
-            time.source_refs,
-            ("record#/timestamp_text", "context#/trusted_time_context"),
-        )
+        r = self.decide(unit, Decision.READY, Quality.NOT_ASSESSED)
+        time = next(w for w in unit.mapping.staged_writes if w.target_path == "time")
+        self.assertEqual(time.rule_id, "L1")
+        self.assertEqual(time.source_refs, ("record#/timestamp_text", "context#/trusted_time_context"))
+        self.assertTrue(any(c.criterion == "trusted_syslog_context" for c in r.evidence_quality.criteria))
         for target in ("user.name", "src_endpoint.ip"):
             with self.subTest(target=target):
                 trace = tuple(
@@ -457,7 +447,7 @@ class SourcePolicyTests(DecisionCase):
                 self.decide(
                     update_mapping(unit, rule_trace=trace),
                     Decision.HOLD,
-                    Quality.INSUFFICIENT,
+                    Quality.NOT_ASSESSED,
                     "FIELD_LINEAGE_MISSING",
                 )
 
@@ -477,13 +467,13 @@ class SourcePolicyTests(DecisionCase):
                 self.decide(
                     replace(unit, source=replace(unit.source, context=context)),
                     Decision.HOLD,
-                    Quality.INSUFFICIENT,
+                    Quality.NOT_ASSESSED,
                     code,
                 )
         self.decide(
             replace(unit, source=replace(unit.source, time=None)),
             Decision.HOLD,
-            Quality.INSUFFICIENT,
+            Quality.NOT_ASSESSED,
             "UNATTESTED_SYSLOG_TIME",
         )
 
@@ -501,7 +491,7 @@ class SourcePolicyTests(DecisionCase):
         self.decide(
             replace(unit, source=source),
             Decision.HOLD,
-            Quality.CONFLICT,
+            Quality.NOT_ASSESSED,
             "TIMEZONE_CONFLICT",
         )
         different = unit.source.time.context.model_copy(update={"year": 2025})
@@ -513,7 +503,7 @@ class SourcePolicyTests(DecisionCase):
                 ),
             ),
             Decision.HOLD,
-            Quality.CONFLICT,
+            Quality.NOT_ASSESSED,
             "TIME_ATTESTATION_CONFLICT",
         )
 
@@ -527,11 +517,11 @@ class SourcePolicyTests(DecisionCase):
         zones = {"America/New_York": ZoneInfo("America/New_York")}
         ambiguous = self.build_input(payload, zones=zones)
         self.decide(
-            ambiguous, Decision.HOLD, Quality.INSUFFICIENT, "AMBIGUOUS_LOCAL_TIME"
+            ambiguous, Decision.HOLD, Quality.NOT_ASSESSED, "BUILD_BLOCKED"
         )
         payload["source_context"]["trusted_time_context"]["fold"] = 1
         unit = self.build_input(payload, zones=zones)
-        self.decide(unit, Decision.HOLD, Quality.INSUFFICIENT, "TRUSTED_FOLD_MISSING")
+        self.decide(unit, Decision.HOLD, Quality.NOT_ASSESSED, "TRUSTED_FOLD_MISSING")
         time = replace(
             unit.source.time,
             ambiguous_local_time=True,
@@ -540,7 +530,7 @@ class SourcePolicyTests(DecisionCase):
         self.decide(
             replace(unit, source=replace(unit.source, time=time)),
             Decision.READY,
-            Quality.SATISFIED,
+            Quality.NOT_ASSESSED,
         )
 
     def test_ansible_fact_versus_collection_time_uses_coalesce_lineage(self):
@@ -551,16 +541,15 @@ class SourcePolicyTests(DecisionCase):
             (fallback, "context#/trusted_time_context/snapshot_time_iso8601"),
         ):
             with self.subTest(expected=expected):
-                r = self.decide(unit, Decision.READY, Quality.SATISFIED)
-                work = next(
-                    c for c in r.evidence_quality.criteria if c.criterion == "time"
-                )
-                self.assertEqual(work.source_refs, (expected,))
+                r = self.decide(unit, Decision.READY, Quality.NOT_ASSESSED)
+                work = next(w for w in unit.mapping.staged_writes if w.target_path == "time")
+                self.assertEqual(work.transform_provenance[0].source_ref, expected)
+                self.assertEqual(r.processing_status, Decision.READY)
         time = replace(fallback.source.time, origin="adapter")
         self.decide(
             replace(fallback, source=replace(fallback.source, time=time)),
             Decision.HOLD,
-            Quality.INSUFFICIENT,
+            Quality.NOT_ASSESSED,
             "UNATTESTED_SNAPSHOT",
         )
 
@@ -568,7 +557,7 @@ class SourcePolicyTests(DecisionCase):
         payload = facts(fact_time=False, system="Darwin")
         payload["parsed_record"]["data"].pop("default_ipv4")
         unit = self.build_input(payload)
-        r = self.decide(unit, Decision.READY, Quality.SATISFIED)
+        r = self.decide(unit, Decision.READY, Quality.NOT_ASSESSED)
         self.assertNotIn("os", r.final_candidate_event["device"])
         self.assertNotIn("ip", r.final_candidate_event["device"])
         self.assertNotIn("mac", r.final_candidate_event["device"])
@@ -580,15 +569,15 @@ class SourcePolicyTests(DecisionCase):
                 ),
             ),
             Decision.HOLD,
-            Quality.INSUFFICIENT,
+            Quality.NOT_ASSESSED,
             "FIELD_LINEAGE_MISSING",
         )
         payload["source_context"].pop("trusted_time_context")
         self.decide(
             self.build_input(payload),
             Decision.HOLD,
-            Quality.INSUFFICIENT,
-            "FIELD_LINEAGE_MISSING",
+            Quality.NOT_ASSESSED,
+            "BUILD_BLOCKED",
         )
 
     def test_ansible_adapter_alias_conflict_and_inconsistent_source_hold(self):
@@ -605,11 +594,11 @@ class SourcePolicyTests(DecisionCase):
         r = self.decide(
             replace(unit, source=source),
             Decision.HOLD,
-            Quality.CONFLICT,
+            Quality.NOT_ASSESSED,
             "ANSIBLE_FACT_ALIAS_CONFLICT",
         )
         self.assertIn("PRODUCER_TYPE_CONFLICT", {i.code for i in r.blocking_issues})
-        self.assertIn("SOURCE_EVIDENCE_MISSING", {i.code for i in r.blocking_issues})
+        self.assertNotIn("SOURCE_EVIDENCE_MISSING", {i.code for i in r.blocking_issues})
 
 
 class DecisionMatrixTests(DecisionCase):
@@ -631,7 +620,7 @@ class DecisionMatrixTests(DecisionCase):
                 self.decide(
                     changed,
                     Decision.HOLD,
-                    Quality.INSUFFICIENT,
+                    Quality.NOT_ASSESSED,
                     "CLASSIFICATION_BLOCKED",
                 )
         for state in (
@@ -644,7 +633,7 @@ class DecisionMatrixTests(DecisionCase):
                 self.decide(
                     update_mapping(unit, status=state),
                     Decision.HOLD,
-                    Quality.SATISFIED,
+                    Quality.NOT_ASSESSED,
                     "MAPPING_BLOCKED",
                 )
         changed = replace(
@@ -654,7 +643,7 @@ class DecisionMatrixTests(DecisionCase):
                 event_build_status=type(unit.build.event_build_status).REJECTED,
             ),
         )
-        self.decide(changed, Decision.HOLD, Quality.SATISFIED, "BUILD_BLOCKED")
+        self.decide(changed, Decision.HOLD, Quality.NOT_ASSESSED, "BUILD_BLOCKED")
 
     def test_validation_data_invalid_unavailable_and_not_run(self):
         unit = self.build_input(flow())
@@ -682,7 +671,7 @@ class DecisionMatrixTests(DecisionCase):
                 ),
             ),
             Decision.HOLD,
-            Quality.SATISFIED,
+            Quality.NOT_ASSESSED,
             "SCHEMA_INVALID",
         )
         for status, operational, expected, code in (
@@ -714,47 +703,20 @@ class DecisionMatrixTests(DecisionCase):
                         ),
                     ),
                     expected,
-                    Quality.SATISFIED,
+                    Quality.NOT_ASSESSED,
                     code,
                 )
 
-    def test_warning_allowlist_default_and_explicit_policy(self):
+    def test_toolkit_warning_is_recorded_without_per_mapping_allowlist(self):
         unit = self.build_input(flow(), fake=FakeToolkit("warning"))
-        self.decide(
-            unit, Decision.HOLD, Quality.SATISFIED, "TOOLKIT_WARNING_NOT_ALLOWED"
-        )
-        policies = dict(P0_POLICIES)
-        policies["suricata.flow"] = replace(
-            policies["suricata.flow"],
-            version="1.1.0",
-            allowed_warning_codes=frozenset({"validation_class_deprecated"}),
-        )
-        allowed = self.decide(
-            unit,
-            Decision.READY,
-            Quality.SATISFIED,
-            "validation_class_deprecated",
-            engine=ProcessingDecisionEngine(EvidenceQualityEngine(policies)),
-        )
-        self.assertEqual(allowed.evidence_quality.policy_version, "1.1.0")
-        with self.assertRaises(TypeError):
-            P0_POLICIES["suricata.flow"] = policies["suricata.flow"]
+        result = self.decide(unit, Decision.READY, Quality.NOT_ASSESSED, "validation_class_deprecated")
+        self.assertEqual(result.schema_validation_status, Validation.VALID_WITH_WARNINGS)
+        self.assertEqual(result.blocking_issues, ())
 
     def test_failed_optional_enrichment_keeps_only_validated_original(self):
         unit = self.build_input(flow(), enrich=True, fake=FakeToolkit("enrich_crash"))
         self.decide(
-            unit, Decision.READY, Quality.SATISFIED, "OPTIONAL_ENRICHMENT_FAILED"
-        )
-        policies = dict(P0_POLICIES)
-        policies["suricata.flow"] = replace(
-            policies["suricata.flow"], enrichment_optional=False
-        )
-        self.decide(
-            unit,
-            Decision.HOLD,
-            Quality.SATISFIED,
-            "ENRICHMENT_FAILED",
-            engine=ProcessingDecisionEngine(EvidenceQualityEngine(policies)),
+            unit, Decision.READY, Quality.NOT_ASSESSED, "OPTIONAL_ENRICHMENT_FAILED"
         )
         val = replace(unit.toolkit.validation, payload_sha256="0" * 64)
         self.decide(
@@ -763,7 +725,7 @@ class DecisionMatrixTests(DecisionCase):
                 toolkit=replace(unit.toolkit, validation=val, original_validation=val),
             ),
             Decision.HOLD,
-            Quality.CONFLICT,
+            Quality.NOT_ASSESSED,
             "VALIDATION_PAYLOAD_CONFLICT",
         )
 
@@ -775,13 +737,13 @@ class DecisionMatrixTests(DecisionCase):
         ):
             with self.subTest(case=case):
                 unit = self.build_input(flow(), enrich=True, fake=FakeToolkit(case))
-                self.decide(unit, expected, Quality.SATISFIED)
+                self.decide(unit, expected, Quality.NOT_ASSESSED)
         unit = self.build_input(flow(), enrich=True)
         toolkit = replace(unit.toolkit, validation=unit.toolkit.original_validation)
         self.decide(
             replace(unit, toolkit=toolkit),
             Decision.HOLD,
-            Quality.CONFLICT,
+            Quality.NOT_ASSESSED,
             "ENRICHED_PAYLOAD_CONFLICT",
         )
 
@@ -819,7 +781,7 @@ class DecisionMatrixTests(DecisionCase):
             [r.processing_unit_id for r in results], ["first", "second", "third"]
         )
         self.assertEqual(
-            [r.evidence_quality.policy_id for r in results], list(P0_POLICIES)
+            [r.evidence_quality.policy_id for r in results], ["technical-integrity"] * len(items)
         )
         self.assertEqual(items, before)
         self.assertTrue(
@@ -833,7 +795,7 @@ class DecisionMatrixTests(DecisionCase):
                 input_issues=(InputEvidenceIssue("SOURCE_CONTRADICTION", "CONFLICT"),),
             ),
         )
-        result = self.decide(bad, Decision.HOLD, Quality.CONFLICT, "TOOLKIT_TIMEOUT")
+        result = self.decide(bad, Decision.HOLD, Quality.NOT_ASSESSED, "TOOLKIT_TIMEOUT")
         self.assertIn(
             "SOURCE_CONTRADICTION", {issue.code for issue in result.blocking_issues}
         )
@@ -860,7 +822,7 @@ class ToolkitEvidenceIntegrationTests(DecisionCase):
                     event.toolkit.original_validation.status, Validation.VALID
                 )
                 self.assertEqual(event.toolkit.enrichment.status, "ENRICHED")
-                self.assertEqual(decision.evidence_quality_status, Quality.SATISFIED)
+                self.assertEqual(decision.evidence_quality_status, Quality.NOT_ASSESSED)
                 self.assertEqual(
                     decision.processing_status, Decision.READY, decision.reasons
                 )

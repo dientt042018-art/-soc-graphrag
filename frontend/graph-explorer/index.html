@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Graph Explorer · SOC GraphRAG</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="vendor/cytoscape-3.33.1.min.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand-mark" aria-hidden="true">◎</div>
+    <div><p class="product">SOC GraphRAG</p><h1>Graph Explorer</h1></div>
+    <span class="local">● &nbsp; Local · Read-only</span>
+  </header>
+  <main class="workspace">
+    <section class="panel search" aria-labelledby="search-title">
+      <header class="section-head"><h2 id="search-title">Search</h2></header>
+      <form id="search">
+        <label>Search for<select id="search-kind"><option value="event">Events</option><option value="entity">Entities</option></select></label>
+        <fieldset id="event-filters">
+          <label>Event class<select name="class_uid">
+            <option value="">All classes</option><option value="2004">Detection Finding</option>
+            <option value="3002">Authentication</option><option value="4001">Network Activity</option>
+            <option value="4002">HTTP Activity</option><option value="4003">DNS Activity</option>
+          </select></label>
+          <label>Source ID<input name="source_id" list="known-sources" placeholder="Source UUID"></label>
+          <datalist id="known-sources"></datalist>
+          <div class="time-range"><label>From (local time)<input name="start_ms" type="datetime-local"></label>
+            <label>To (local time)<input name="end_ms" type="datetime-local"></label></div>
+          <details><summary>Observed values and scope</summary>
+            <label>Observed IP<input name="observed_ip"></label>
+            <label>Observed account<input name="observed_account"></label>
+            <label>Verified scope token<input name="scope"></label>
+          </details>
+        </fieldset>
+        <fieldset id="entity-filters" hidden>
+          <label>Entity type<select name="entity_type"><option>Account</option><option>IPAddress</option>
+            <option>Device</option><option>Domain</option><option>URL</option></select></label>
+          <label>Exact observed value<input name="value"></label>
+          <label>Verified scope token<input name="scope"></label>
+        </fieldset>
+        <button class="primary" type="submit">Search graph</button>
+      </form>
+      <div class="results-head"><h3 id="result-title">Results</h3><output id="search-status" role="status"></output></div>
+      <ul id="results"></ul>
+      <nav class="pagination" aria-label="Results pages">
+        <button type="button" id="previous" disabled>Previous</button><span id="page">Page 1</span>
+        <button type="button" id="next" disabled>Next</button>
+      </nav>
+    </section>
+    <section class="panel graph" aria-labelledby="graph-title">
+      <header class="section-head"><h2 id="graph-title">Knowledge graph</h2>
+        <div class="tools"><button id="fit" type="button">Fit view</button><button id="clear" type="button">Clear</button></div>
+      </header>
+      <div class="canvas-wrap">
+        <div id="graph-canvas" role="img" aria-label="Selected graph nodes and verified relationships"></div>
+        <p id="graph-empty">Select an Event to see its verified relationships.</p>
+      </div>
+      <footer class="graph-footer"><span><i class="dot event"></i> Event</span><span><i class="dot entity"></i> Entity</span>
+        <output id="graph-count" role="status">0 nodes · 0 relationships</output></footer>
+      <p id="graph-alert" role="alert" hidden></p>
+    </section>
+    <section class="panel inspector" aria-labelledby="inspector-title">
+      <header class="section-head"><h2 id="inspector-title">Evidence inspector</h2></header>
+      <div class="inspector-body">
+        <h3 id="selection-title">No selection</h3><p id="selection-id" class="mono"></p>
+        <output id="inspect-status" role="status"></output>
+        <ul id="related-entities" aria-label="Verified linked entities"></ul>
+        <div id="entity-actions" hidden><button id="expand" type="button">Expand entity</button></div>
+        <div id="evidence-actions" hidden>
+          <section><h4>Validation</h4><p id="validation">Load evidence to see validation.</p></section>
+          <section><h4>Traceability</h4><p id="trace-status">Lineage has not been checked.</p>
+            <button id="inspect" type="button">Load normalized evidence</button>
+          </section>
+          <details id="normalized-section"><summary>Normalized JSON</summary><pre id="normalized"></pre></details>
+          <details id="trace-section"><summary>Traceability and provenance</summary><pre id="trace"></pre></details>
+          <details><summary>Raw log</summary>
+            <label>Raw reference ordinal<input id="raw-ordinal" type="number" min="0" max="31" step="1" value="0"></label>
+            <button id="load-raw" type="button">Load raw log</button><pre id="raw"></pre>
+          </details>
+          <details><summary>Correlations</summary>
+            <p>Matches and observation candidates are shown separately from graph relationships. A match does not establish an attack.</p>
+            <label>Rule<select id="rule"><option>EC.01</option><option>EC.02</option><option>EC.03-O</option>
+              <option>EC.03</option><option>EC.04</option><option>EC.05</option></select></label>
+            <button id="correlate" type="button">Find correlations</button><pre id="correlations"></pre>
+          </details>
+        </div>
+        <details id="properties-section" hidden><summary>Properties and observations</summary><pre id="properties"></pre></details>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

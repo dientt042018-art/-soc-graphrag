@@ -64,6 +64,9 @@ class GraphSyncService:
                 "Target inspection and projection require the same driver and database"
             )
 
+    def _compatibility_pin(self) -> str:
+        return compatibility_pin()
+
     def create_job(
         self,
         target_id: UUID,
@@ -132,7 +135,7 @@ class GraphSyncService:
                     environment_id,
                     source_id,
                     snapshot.reference,
-                    compatibility_pin(),
+                    self._compatibility_pin(),
                     initialization_pending=True,
                 )
                 self.target.initialize(marker)
@@ -153,7 +156,7 @@ class GraphSyncService:
                 environment_id,
                 source_id,
                 snapshot.reference,
-                compatibility_pin(),
+                self._compatibility_pin(),
                 job_type=job_type,
                 event_ids=event_ids,
             )
@@ -202,7 +205,7 @@ class GraphSyncService:
                 return self.state.summary(job_id)
             if (
                 policy_time(snapshot.reference.as_of) != job.policy_as_of
-                or job.compatibility != compatibility_pin()
+                or job.compatibility != self._compatibility_pin()
             ):
                 self.state.block(job_id, "INCOMPATIBLE_JOB_PIN")
                 return self.state.summary(job_id)

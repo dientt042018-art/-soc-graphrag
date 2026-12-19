@@ -1,7 +1,7 @@
 {
   "identity": {
     "mapping_id": "linux_auth.ssh_login_accepted",
-    "mapping_version": "0.1.2",
+    "mapping_version": "0.1.3",
     "config_format_version": 1,
     "schema_version": "1.7.0",
     "state": "draft"
@@ -33,7 +33,9 @@
   "unmapped_policy": {
     "default": "raw_only",
     "allow": [
-      {"id": "L-U1", "from": "record#/method", "key": "openssh_auth_method"}
+      {"id": "L-U1", "from": "record#/method", "key": "openssh_auth_method"},
+      {"id": "L-U2", "from": "record#/pid", "key": "openssh_sshd_pid"},
+      {"id": "L-U3", "from": "record#/hostname", "key": "openssh_observed_hostname"}
     ]
   }
 }

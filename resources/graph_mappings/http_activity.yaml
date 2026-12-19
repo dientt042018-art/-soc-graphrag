@@ -1,0 +1,110 @@
+{
+  "format_version": 1,
+  "mapping_version": "1.0.0",
+  "class_uid": 4002,
+  "event_label": "HTTPActivity",
+  "source_mappings": {
+    "apache_access.http_request": {
+      "version": "0.1.0",
+      "digests": [
+        "3d7e8903160660b5eae80864db590dfd9125e2e2ffad7b046cba97cb77f831f9",
+        "c9f3e6074cf728a1c3fe918d3d46fa204a699e5007f5f60fc05896e563bb367b"
+      ],
+      "activities": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    }
+  },
+  "properties": [
+    {
+      "property": "category_uid",
+      "path": "/category_uid",
+      "kind": "int"
+    },
+    {
+      "property": "severity_id",
+      "path": "/severity_id",
+      "kind": "int"
+    },
+    {
+      "property": "status_id",
+      "path": "/status_id",
+      "kind": "int"
+    },
+    {
+      "property": "activity_name",
+      "path": "/activity_name",
+      "kind": "text"
+    },
+    {
+      "property": "src_ip",
+      "path": "/src_endpoint/ip",
+      "kind": "ip"
+    },
+    {
+      "property": "request_target",
+      "path": "/unmapped/apache_request_target",
+      "kind": "text"
+    },
+    {
+      "property": "http_method",
+      "path": "/http_request/http_method",
+      "kind": "text"
+    },
+    {
+      "property": "request_path",
+      "path": "/http_request/url/path",
+      "kind": "text"
+    },
+    {
+      "property": "query_string",
+      "path": "/http_request/url/query_string",
+      "kind": "string"
+    },
+    {
+      "property": "http_version",
+      "path": "/http_request/version",
+      "kind": "text"
+    },
+    {
+      "property": "response_code",
+      "path": "/http_response/code",
+      "kind": "int"
+    },
+    {
+      "property": "response_bytes",
+      "path": "/http_response/body_length",
+      "kind": "int"
+    },
+    {
+      "property": "user_agent",
+      "path": "/http_request/user_agent",
+      "kind": "text"
+    },
+    {
+      "property": "referrer",
+      "path": "/http_request/referrer",
+      "kind": "text"
+    }
+  ],
+  "entities": [
+    {
+      "path": "/src_endpoint/ip",
+      "entity": "IPAddress",
+      "relationship": "SOURCE_IP",
+      "kind": "ip",
+      "qualifiers": {
+        "port": "/src_endpoint/port"
+      }
+    }
+  ],
+  "arrays": []
+}

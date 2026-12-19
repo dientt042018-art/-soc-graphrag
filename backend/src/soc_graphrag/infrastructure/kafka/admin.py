@@ -1,17 +1,17 @@
 from dataclasses import dataclass
 
-from confluent_kafka import KafkaException, TopicCollection
+from confluent_kafka import KafkaException
 from confluent_kafka.admin import AdminClient
 
 from soc_graphrag.core.config import Settings
 
 from .errors import (
     BrokerUnavailable,
-    KafkaTimeout,
     TopicUnavailable,
     exception_error,
     operation_error,
 )
+from .topic_metadata import read_topic_metadata
 
 
 @dataclass(frozen=True, slots=True)
@@ -31,6 +31,7 @@ class KafkaAdmin:
     def __init__(self, settings: Settings) -> None:
         self._client = AdminClient({"bootstrap.servers": settings.kafka_bootstrap_servers})
         self._timeout = settings.kafka_metadata_timeout_s
+        self._bootstrap = settings.kafka_bootstrap_servers
 
     def _metadata(self):
         try:
@@ -55,16 +56,15 @@ class KafkaAdmin:
         return len(metadata.partitions)
 
     def topic_identity(self, topic: str) -> TopicIdentity:
-        cluster_id = self._metadata().cluster_id
-        try:
-            request = self._client.describe_topics(TopicCollection([topic]), request_timeout=self._timeout)
-            description = request[topic].result(self._timeout + 0.25)
-        except KafkaException as exc:
-            raise exception_error("Kafka topic identity", exc) from exc
-        except TimeoutError:
-            raise KafkaTimeout("Kafka topic identity deadline elapsed") from None
-        topic_id = str(description.topic_id) if description.topic_id is not None else ""
-        if (not cluster_id or not topic_id or topic_id == "AAAAAAAAAAAAAAAAAAAAAA"
-                or description.name != topic or not description.partitions):
-            raise TopicUnavailable("Broker did not verify an incarnation for the requested topic")
-        return TopicIdentity(cluster_id, topic_id, frozenset(partition.id for partition in description.partitions))
+        # Retain the SDK cluster/partition check, but obtain the incarnation
+        # from the broker's 16-byte UUID, not the Windows native conversion.
+        metadata = self._metadata()
+        sdk_topic = metadata.topics.get(topic)
+        if sdk_topic is None:
+            raise TopicUnavailable(f"Topic {topic!r} is absent from broker metadata")
+        if sdk_topic.error is not None:
+            raise operation_error(f"Metadata for topic {topic!r}", sdk_topic.error)
+        cluster_id, topic_id, partitions = read_topic_metadata(self._bootstrap, topic, self._timeout)
+        if cluster_id != metadata.cluster_id or partitions != frozenset(sdk_topic.partitions):
+            raise TopicUnavailable("SDK and wire metadata disagree on cluster or partitions")
+        return TopicIdentity(cluster_id, topic_id, partitions)

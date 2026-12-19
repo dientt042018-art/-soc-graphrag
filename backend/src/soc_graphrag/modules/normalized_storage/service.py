@@ -6,7 +6,12 @@ from datetime import UTC, datetime
 from hashlib import sha256
 from uuid import NAMESPACE_URL, UUID, uuid5
 
-from soc_graphrag.cdm_core.mapping_engine.processing_decision import ProcessingStatus
+from soc_graphrag.cdm_core.mapping_engine.evidence_quality import (
+    TECHNICAL_POLICY_ID, TECHNICAL_POLICY_VERSION, EvidenceQualityStatus,
+)
+from soc_graphrag.cdm_core.mapping_engine.processing_decision import (
+    DECISION_POLICY_VERSION, ProcessingStatus, schema_report_acceptable,
+)
 from soc_graphrag.cdm_core.mapping_engine.toolkit_reports import (
     ReportError,
     parse_report,
@@ -127,9 +132,11 @@ class NormalizedStorageService:
             or toolkit.schema_version != validated.build.mapping.schema_version
             or toolkit.schema_sha256 != validated.build.mapping.schema_sha256
             or not toolkit.toolkit_version
-            or not quality.policy_id
-            or not quality.policy_version
-            or quality.status != "SATISFIED"
+            or quality.policy_id != TECHNICAL_POLICY_ID
+            or quality.policy_version != TECHNICAL_POLICY_VERSION
+            or quality.status is not EvidenceQualityStatus.NOT_ASSESSED
+            or decision.decision_policy_version != DECISION_POLICY_VERSION
+            or decision.blocking_issues
         ):
             raise NormalizedIntegrityError(
                 "READY decision has incomplete or inconsistent evidence"
@@ -160,7 +167,7 @@ class NormalizedStorageService:
                 "Validation report status differs from the READY decision"
             )
 
-        if validation_status not in ("VALID", "VALID_WITH_WARNINGS"):
+        if not schema_report_acceptable(validation_status, parsed_report.findings, parsed):
             raise NormalizedIntegrityError(
                 "Validation report is not eligible under the internal CDM policy"
             )

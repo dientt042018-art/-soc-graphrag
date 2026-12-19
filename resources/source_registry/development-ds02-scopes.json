@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "dataset_id": "russellmitchell_development",
+  "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+  "client_id": "0e94a8d0-f33d-4732-a903-000000000002",
+  "provenance_sha256": "efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49",
+  "assignments": [
+    {
+      "source_id": "40601fef-5b79-48ac-bfbf-3fc74dcc03df",
+      "binding_id": "be8b44ab-aa68-4b29-ad61-9851e593dfa1",
+      "external_source_id": "ds02-apache_access-intranet_server",
+      "producer": "apache_access",
+      "host_partition": "intranet_server",
+      "record_count": 96,
+      "archive_members": [
+        "gather/intranet_server/logs/apache2/intranet.smith.russellmitchell.com-access.log.2"
+      ],
+      "observed_ssh_hostnames": []
+    },
+    {
+      "source_id": "66b163ec-9c1a-4083-8c1a-f16e9abf8516",
+      "binding_id": "3a96dc90-0641-469f-93eb-2cffce790fe0",
+      "external_source_id": "ds02-linux_audit-cloud_share",
+      "producer": "linux_audit",
+      "host_partition": "cloud_share",
+      "record_count": 6,
+      "archive_members": [
+        "gather/cloud_share/logs/audit/audit.log"
+      ],
+      "observed_ssh_hostnames": []
+    },
+    {
+      "source_id": "07cdda9a-0e4d-41f4-b33f-51ea89e40dba",
+      "binding_id": "1dc2371e-b105-46a5-a380-07457320685d",
+      "external_source_id": "ds02-linux_audit-inet-firewall",
+      "producer": "linux_audit",
+      "host_partition": "inet-firewall",
+      "record_count": 6,
+      "archive_members": [
+        "gather/inet-firewall/logs/audit/audit.log"
+      ],
+      "observed_ssh_hostnames": []
+    },
+    {
+      "source_id": "07f3c0f2-9852-4d6d-8b03-ad0f3e3f6547",
+      "binding_id": "a8192f48-a69c-406b-9fe7-785d9095717d",
+      "external_source_id": "ds02-linux_audit-internal_share",
+      "producer": "linux_audit",
+      "host_partition": "internal_share",
+      "record_count": 6,
+      "archive_members": [
+        "gather/internal_share/logs/audit/audit.log"
+      ],
+      "observed_ssh_hostnames": []
+    },
+    {
+      "source_id": "d48bcac2-48d2-4a99-be95-2ae3f2415c7c",
+      "binding_id": "87512c79-8a76-47e6-9ec8-9bbddf7a9082",
+      "external_source_id": "ds02-linux_audit-intranet_server",
+      "producer": "linux_audit",
+      "host_partition": "intranet_server",
+      "record_count": 13,
+      "archive_members": [
+        "gather/intranet_server/logs/audit/audit.log"
+      ],
+      "observed_ssh_hostnames": []
+    },
+    {
+      "source_id": "61fa9eff-0efc-4312-9936-34382c2bad1e",
+      "binding_id": "eb8f262c-72ab-4de3-a783-9b2596dd3df6",
+      "external_source_id": "ds02-linux_audit-mail",
+      "producer": "linux_audit",
+      "host_partition": "mail",
+      "record_count": 15,
+      "archive_members": [
+        "gather/mail/logs/audit/audit.log"
+      ],
+      "observed_ssh_hostnames": []
+    },
+    {
+      "source_id": "8c0d2749-91d1-44ff-8529-704f1a601873",
+      "binding_id": "e245c435-51de-45ab-abe8-8e9a2c3ec3a7",
+      "external_source_id": "ds02-linux_audit-vpn",
+      "producer": "linux_audit",
+      "host_partition": "vpn",
+      "record_count": 6,
+      "archive_members": [
+        "gather/vpn/logs/audit/audit.log"
+      ],
+      "observed_ssh_hostnames": []
+    },
+    {
+      "source_id": "735591b5-3192-4084-8add-323094598852",
+      "binding_id": "9cb0ff1f-000a-48dd-8a74-f87507ab5595",
+      "external_source_id": "ds02-linux_audit-webserver",
+      "producer": "linux_audit",
+      "host_partition": "webserver",
+      "record_count": 6,
+      "archive_members": [
+        "gather/webserver/logs/audit/audit.log"
+      ],
+      "observed_ssh_hostnames": []
+    },
+    {
+      "source_id": "64b0fd9b-26fe-415e-9f7c-86c4f4270fad",
+      "binding_id": "835b753f-e5d3-4ff8-ad65-7c7b28430180",
+      "external_source_id": "ds02-openssh-davey_mail",
+      "producer": "openssh",
+      "host_partition": "davey_mail",
+      "record_count": 9,
+      "archive_members": [
+        "gather/davey_mail/logs/auth.log",
+        "gather/davey_mail/logs/auth.log.1"
+      ],
+      "observed_ssh_hostnames": [
+        "davey-mail"
+      ]
+    },
+    {
+      "source_id": "899eeb45-e4f5-4ac7-9df4-03fbbd9d7175",
+      "binding_id": "365c1b17-b728-456b-8f08-7baaaf001570",
+      "external_source_id": "ds02-openssh-inet-dns",
+      "producer": "openssh",
+      "host_partition": "inet-dns",
+      "record_count": 7,
+      "archive_members": [
+        "gather/inet-dns/logs/auth.log",
+        "gather/inet-dns/logs/auth.log.1"
+      ],
+      "observed_ssh_hostnames": [
+        "inet-dns"
+      ]
+    },
+    {
+      "source_id": "5c7834de-2fc7-4955-92f5-b121425ae1f6",
+      "binding_id": "206919e6-3d19-48fc-9324-bb09c363517f",
+      "external_source_id": "ds02-openssh-intranet_server",
+      "producer": "openssh",
+      "host_partition": "intranet_server",
+      "record_count": 3,
+      "archive_members": [
+        "gather/intranet_server/logs/auth.log",
+        "gather/intranet_server/logs/auth.log.1"
+      ],
+      "observed_ssh_hostnames": [
+        "intranet-server"
+      ]
+    },
+    {
+      "source_id": "df184011-3d04-4ef2-92a2-dcd52bfe3830",
+      "binding_id": "cfbca199-0a14-43e7-8dd3-d5a7632c73d5",
+      "external_source_id": "ds02-openssh-mail",
+      "producer": "openssh",
+      "host_partition": "mail",
+      "record_count": 3,
+      "archive_members": [
+        "gather/mail/logs/auth.log",
+        "gather/mail/logs/auth.log.1"
+      ],
+      "observed_ssh_hostnames": [
+        "mail"
+      ]
+    },
+    {
+      "source_id": "98c99cf1-a515-41cd-8f97-0a7ad0d09576",
+      "binding_id": "e41707a8-1e5a-4fa3-a89c-00155297419c",
+      "external_source_id": "ds02-openssh-morris_mail",
+      "producer": "openssh",
+      "host_partition": "morris_mail",
+      "record_count": 7,
+      "archive_members": [
+        "gather/morris_mail/logs/auth.log",
+        "gather/morris_mail/logs/auth.log.1"
+      ],
+      "observed_ssh_hostnames": [
+        "morris-mail"
+      ]
+    },
+    {
+      "source_id": "cd9fcc23-f8f0-4b85-a98d-2fab2e597631",
+      "binding_id": "dc6d3684-cb2d-463d-90dc-7168b68c291a",
+      "external_source_id": "ds02-suricata-cloud_share",
+      "producer": "suricata",
+      "host_partition": "cloud_share",
+      "record_count": 5,
+      "archive_members": [
+        "gather/cloud_share/logs/suricata/eve.json"
+      ],
+      "observed_ssh_hostnames": []
+    },
+    {
+      "source_id": "688c9cdc-ec15-412f-af85-64ec97596892",
+      "binding_id": "d7cc86bd-472c-4499-b083-235b83ab2706",
+      "external_source_id": "ds02-suricata-inet-firewall",
+      "producer": "suricata",
+      "host_partition": "inet-firewall",
+      "record_count": 26,
+      "archive_members": [
+        "gather/inet-firewall/logs/suricata/eve.json"
+      ],
+      "observed_ssh_hostnames": []
+    },
+    {
+      "source_id": "6d20243e-1be9-48dc-a63e-ec58ccc1d171",
+      "binding_id": "1c1d4198-67d7-428d-851c-fbe8612c9b95",
+      "external_source_id": "ds02-suricata-intranet_server",
+      "producer": "suricata",
+      "host_partition": "intranet_server",
+      "record_count": 37,
+      "archive_members": [
+        "gather/intranet_server/logs/suricata/eve.json"
+      ],
+      "observed_ssh_hostnames": []
+    },
+    {
+      "source_id": "556f6375-95e1-439a-a7a4-93b0bf161a0f",
+      "binding_id": "e6bbdcfb-c3c2-43bd-9e56-631431dbe690",
+      "external_source_id": "ds02-suricata-mail",
+      "producer": "suricata",
+      "host_partition": "mail",
+      "record_count": 15,
+      "archive_members": [
+        "gather/mail/logs/suricata/eve.json",
+        "gather/mail/logs/suricata/eve.json.1"
+      ],
+      "observed_ssh_hostnames": []
+    }
+  ]
+}

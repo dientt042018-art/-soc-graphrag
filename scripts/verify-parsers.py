@@ -139,6 +139,9 @@ def check_mapping_shape(source, parsed, raw):
             data["program"] == "sshd"
             and data["result"] == "Accepted"
             and f"{data['timestamp_text']} {data['hostname']}" == timestamp
+            and type(data["pid"]) is int
+            and data["pid"] > 0
+            and data["pid"] == int(remainder.split("]: ", 1)[0])
             and f"Accepted {data['method']} for {data['user']} from {data['address']} port {data['port']} ssh2"
             in remainder
             and type(data["port"]) is int
@@ -146,6 +149,7 @@ def check_mapping_shape(source, parsed, raw):
             == {
                 "timestamp_text",
                 "hostname",
+                "pid",
                 "program",
                 "result",
                 "method",

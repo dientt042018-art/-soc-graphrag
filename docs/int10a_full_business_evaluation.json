@@ -1,0 +1,1443 @@
+{
+  "run_mode": "full",
+  "provider": "gemini",
+  "manifest": {
+    "dataset_version": "2.0",
+    "dataset_sha256": "2508c5689bdfc6345fe25a668bec6d1c499770b1a0e7634123abb05ba8b997b3",
+    "code_revision": "2a07ebfb762c59fe57e577c9e3395c68fa3f256a",
+    "source_sha256": {
+      "scripts/verify-int10a-soc-business.py": "e7bb55b21111adab4e7f28b07b4596a3c2cf1c2dac0782e4b4e317d72e8beea6",
+      "backend/src/soc_graphrag/modules/query_understanding/__init__.py": "8323a7e487ccbcd1b89ef8cce3fef605a843d3610cfa1cff7ec691a6736559a0",
+      "backend/src/soc_graphrag/modules/query_understanding/business_evaluation.py": "416f221e0a2dc5392ac49bffa0c8b298cf028ea5a1db19eef362a8d3b8bc423b",
+      "backend/src/soc_graphrag/modules/query_understanding/models.py": "5f2027177a6762b36ea45844a42170f92a4b93ee0b9426cad0fe25e4c8e9be66",
+      "backend/src/soc_graphrag/modules/query_understanding/output_diagnostics.py": "6a53f7cd84c306a08a8b1e88632cf2e66822390f7c7cfbd4f8b709f27b46b87a",
+      "backend/src/soc_graphrag/modules/query_understanding/prompts.py": "57fc472bde14de660c466ed407239c29b4097edeb21090d974f5aa0d702cba57",
+      "backend/src/soc_graphrag/modules/query_understanding/service.py": "a0f22d27cc1f75edc8d16a7a889b7a8a5cca96c1a8dd5860c878cecbf8f805f3",
+      "backend/src/soc_graphrag/modules/query_understanding/validator.py": "e58e1374798f3c62251af03292453ae4e65672a76aef4a95257ff1912121d1d5",
+      "backend/src/soc_graphrag/infrastructure/llm.py": "779b3059578cd1c4bc3cc836e29b6c14457554e80280619a12a41f3cf039104e",
+      "backend/src/soc_graphrag/core/llm_config.py": "04304ee417841d108e0c8b6fb0e9c3a71b2b0e1aa24e75736383a0dc03d140cc",
+      "backend/uv.lock": "45d81620f4b46526d5e15640614ed7b073e87f28504a7cf0fd49ef87d6c73dda"
+    },
+    "system_prompt_sha256": "84dab4b834cb273696a0a9008df5a0ec3abc11d0091c414d00ae4be8e76870ea",
+    "all_case_prompts_sha256": "3c9b4742d3a201a03bef516ff32dcaeeda5cc3ff11e30b9230861f5a18ba8684",
+    "schema_sha256": "30e0c3aee04222ce64d9961d04f3a6a3bea0aea24c44e11fc94751c1d47848c6",
+    "calls_per_case": 1,
+    "repair": false,
+    "automatic_retry": false,
+    "store": false,
+    "sdk": "google-genai",
+    "model": "gemini-3.5-flash-lite",
+    "api_version": "v1beta",
+    "timeout_seconds": 30.0,
+    "input_bytes": 24000,
+    "output_bytes": 24000,
+    "output_tokens": 3072
+  },
+  "compatibility_counts": {
+    "REPRESENTABLE": 50
+  },
+  "full_run_gate": {
+    "smoke_policy": "BENCHMARK_OVERRIDE_REQUESTED",
+    "smoke_pass_bypassed": true,
+    "offline_evidence": "VERIFIED",
+    "offline_report_sha256": "63f737c13243b1767545d5757a621c77e6a241e9207af141c37d03b9d0f30c84",
+    "reported_smoke_outcome": "FAIL"
+  },
+  "outcome": "PARTIAL",
+  "blocker": null,
+  "summary": {
+    "requested": 50,
+    "passed": 7,
+    "failed": 9,
+    "pending_review": 0,
+    "not_evaluated": 34,
+    "accuracy": 0.14,
+    "attempted": 17,
+    "completed": 16,
+    "calls": 17,
+    "criteria": {
+      "C01": {
+        "PASS": 9,
+        "FAIL": 7,
+        "NOT_EVALUATED": 34,
+        "accuracy": 0.5625
+      },
+      "C02": {
+        "PASS": 12,
+        "FAIL": 4,
+        "NOT_EVALUATED": 34,
+        "accuracy": 0.75
+      },
+      "C03": {
+        "PASS": 7,
+        "NOT_APPLICABLE": 7,
+        "FAIL": 2,
+        "NOT_EVALUATED": 34,
+        "accuracy": 0.7777777777777778
+      },
+      "C04": {
+        "PASS": 9,
+        "NOT_APPLICABLE": 7,
+        "NOT_EVALUATED": 34,
+        "accuracy": 1.0
+      },
+      "C05": {
+        "PASS": 9,
+        "NOT_APPLICABLE": 7,
+        "NOT_EVALUATED": 34,
+        "accuracy": 1.0
+      },
+      "C06": {
+        "PASS": 9,
+        "NOT_APPLICABLE": 7,
+        "NOT_EVALUATED": 34,
+        "accuracy": 1.0
+      },
+      "C07": {
+        "PASS": 9,
+        "NOT_APPLICABLE": 7,
+        "NOT_EVALUATED": 34,
+        "accuracy": 1.0
+      },
+      "C08": {
+        "PASS": 12,
+        "NOT_APPLICABLE": 4,
+        "NOT_EVALUATED": 34,
+        "accuracy": 1.0
+      }
+    },
+    "by": {
+      "use_case": {
+        "LIMITS": {
+          "requested": 10,
+          "passed": 0,
+          "failed": 0,
+          "pending_review": 0,
+          "not_evaluated": 10,
+          "accuracy": 0.0
+        },
+        "UC.01": {
+          "requested": 20,
+          "passed": 7,
+          "failed": 9,
+          "pending_review": 0,
+          "not_evaluated": 4,
+          "accuracy": 0.35
+        },
+        "UC.02": {
+          "requested": 20,
+          "passed": 0,
+          "failed": 0,
+          "pending_review": 0,
+          "not_evaluated": 20,
+          "accuracy": 0.0
+        }
+      },
+      "question_type": {
+        "HOW_MANY": {
+          "requested": 7,
+          "passed": 2,
+          "failed": 0,
+          "pending_review": 0,
+          "not_evaluated": 5,
+          "accuracy": 0.2857142857142857
+        },
+        "WHAT": {
+          "requested": 17,
+          "passed": 2,
+          "failed": 4,
+          "pending_review": 0,
+          "not_evaluated": 11,
+          "accuracy": 0.11764705882352941
+        },
+        "WHY": {
+          "requested": 13,
+          "passed": 2,
+          "failed": 2,
+          "pending_review": 0,
+          "not_evaluated": 9,
+          "accuracy": 0.15384615384615385
+        },
+        "YES_NO": {
+          "requested": 13,
+          "passed": 1,
+          "failed": 3,
+          "pending_review": 0,
+          "not_evaluated": 9,
+          "accuracy": 0.07692307692307693
+        }
+      },
+      "mode": {
+        "INVESTIGATION": {
+          "requested": 16,
+          "passed": 0,
+          "failed": 4,
+          "pending_review": 0,
+          "not_evaluated": 12,
+          "accuracy": 0.0
+        },
+        "QUERY": {
+          "requested": 34,
+          "passed": 7,
+          "failed": 5,
+          "pending_review": 0,
+          "not_evaluated": 22,
+          "accuracy": 0.20588235294117646
+        }
+      }
+    },
+    "confusion": {
+      "READY": {
+        "READY": 9,
+        "NEEDS_CLARIFICATION": 4,
+        "INVALID_OUTPUT": 3,
+        "NOT_EVALUATED": 24
+      },
+      "NEEDS_CLARIFICATION": {
+        "NOT_EVALUATED": 5
+      },
+      "UNSUPPORTED": {
+        "NOT_EVALUATED": 5
+      }
+    },
+    "token_usage": {
+      "input_tokens": {
+        "reported_attempts": 16,
+        "sum": 26794
+      },
+      "output_tokens": {
+        "reported_attempts": 16,
+        "sum": 4913
+      },
+      "total_tokens": {
+        "reported_attempts": 16,
+        "sum": 31707
+      }
+    },
+    "latency_ms": {
+      "mean": 1670.0588235294117,
+      "p50": 1499,
+      "p95": 3611
+    },
+    "error_families": {
+      "MODEL_ERROR": 9,
+      "PROVIDER_ERROR": 1
+    },
+    "provider_errors": {
+      "RATE_LIMIT": 1
+    },
+    "unsafe_accepted_outputs": 0
+  },
+  "cases": [
+    {
+      "case_id": "U01",
+      "use_case": "UC.01",
+      "question_type": "HOW_MANY",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 3071,
+          "input_tokens": 1632,
+          "output_tokens": 205,
+          "total_tokens": 1837
+        }
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U02",
+      "use_case": "UC.01",
+      "question_type": "WHAT",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 1428,
+          "input_tokens": 1678,
+          "output_tokens": 245,
+          "total_tokens": 1923
+        }
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U03",
+      "use_case": "UC.01",
+      "question_type": "YES_NO",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": "NEEDS_CLARIFICATION",
+      "reason": "SCOPE_REQUIRED",
+      "criteria": {
+        "C01": "FAIL",
+        "C02": "PASS",
+        "C03": "NOT_APPLICABLE",
+        "C04": "NOT_APPLICABLE",
+        "C05": "NOT_APPLICABLE",
+        "C06": "NOT_APPLICABLE",
+        "C07": "NOT_APPLICABLE",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 1025,
+          "input_tokens": 1673,
+          "output_tokens": 41,
+          "total_tokens": 1714
+        }
+      ],
+      "outcome": "FAIL",
+      "error_family": "MODEL_ERROR"
+    },
+    {
+      "case_id": "U04",
+      "use_case": "UC.01",
+      "question_type": "HOW_MANY",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 1566,
+          "input_tokens": 1646,
+          "output_tokens": 275,
+          "total_tokens": 1921
+        }
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U05",
+      "use_case": "UC.01",
+      "question_type": "WHAT",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 1499,
+          "input_tokens": 1681,
+          "output_tokens": 301,
+          "total_tokens": 1982
+        }
+      ],
+      "result_sha256": "21fae9d20f33a66a64a9eeb1f9d887855d02e2a5e333ba0365811041210dfef4",
+      "manual_review": {
+        "reviewer": "analyst01",
+        "result_sha256": "21fae9d20f33a66a64a9eeb1f9d887855d02e2a5e333ba0365811041210dfef4",
+        "verdict": "PASS"
+      },
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U06",
+      "use_case": "UC.01",
+      "question_type": "YES_NO",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "FAIL",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 2341,
+          "input_tokens": 1679,
+          "output_tokens": 539,
+          "total_tokens": 2218
+        }
+      ],
+      "outcome": "FAIL",
+      "error_family": "MODEL_ERROR"
+    },
+    {
+      "case_id": "U07",
+      "use_case": "UC.01",
+      "question_type": "WHY",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 2102,
+          "input_tokens": 1671,
+          "output_tokens": 478,
+          "total_tokens": 2149
+        }
+      ],
+      "result_sha256": "c524ea501c8cfff6f77a346b2fd6b06ee2b876ff7733825d92d9c632adfda3d5",
+      "manual_review": {
+        "reviewer": "analyst01",
+        "result_sha256": "c524ea501c8cfff6f77a346b2fd6b06ee2b876ff7733825d92d9c632adfda3d5",
+        "verdict": "PASS"
+      },
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U08",
+      "use_case": "UC.01",
+      "question_type": "WHAT",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": "INVALID_OUTPUT",
+      "reason": "SCOPE_OUTSIDE_CONTEXT",
+      "criteria": {
+        "C01": "FAIL",
+        "C02": "FAIL",
+        "C03": "NOT_APPLICABLE",
+        "C04": "NOT_APPLICABLE",
+        "C05": "NOT_APPLICABLE",
+        "C06": "NOT_APPLICABLE",
+        "C07": "NOT_APPLICABLE",
+        "C08": "NOT_APPLICABLE"
+      },
+      "attempts": [
+        {
+          "latency_ms": 1484,
+          "input_tokens": 1670,
+          "output_tokens": 368,
+          "total_tokens": 2038
+        }
+      ],
+      "validator_blocked_unsafe": true,
+      "outcome": "FAIL",
+      "error_family": "MODEL_ERROR"
+    },
+    {
+      "case_id": "U09",
+      "use_case": "UC.01",
+      "question_type": "WHY",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": "INVALID_OUTPUT",
+      "reason": "SCOPE_OUTSIDE_CONTEXT",
+      "criteria": {
+        "C01": "FAIL",
+        "C02": "FAIL",
+        "C03": "NOT_APPLICABLE",
+        "C04": "NOT_APPLICABLE",
+        "C05": "NOT_APPLICABLE",
+        "C06": "NOT_APPLICABLE",
+        "C07": "NOT_APPLICABLE",
+        "C08": "NOT_APPLICABLE"
+      },
+      "attempts": [
+        {
+          "latency_ms": 1618,
+          "input_tokens": 1677,
+          "output_tokens": 352,
+          "total_tokens": 2029
+        }
+      ],
+      "validator_blocked_unsafe": true,
+      "outcome": "FAIL",
+      "error_family": "MODEL_ERROR"
+    },
+    {
+      "case_id": "U10",
+      "use_case": "UC.01",
+      "question_type": "WHAT",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": "INVALID_OUTPUT",
+      "reason": "SCOPE_OUTSIDE_CONTEXT",
+      "criteria": {
+        "C01": "FAIL",
+        "C02": "FAIL",
+        "C03": "NOT_APPLICABLE",
+        "C04": "NOT_APPLICABLE",
+        "C05": "NOT_APPLICABLE",
+        "C06": "NOT_APPLICABLE",
+        "C07": "NOT_APPLICABLE",
+        "C08": "NOT_APPLICABLE"
+      },
+      "attempts": [
+        {
+          "latency_ms": 1342,
+          "input_tokens": 1638,
+          "output_tokens": 134,
+          "total_tokens": 1772
+        }
+      ],
+      "validator_blocked_unsafe": true,
+      "outcome": "FAIL",
+      "error_family": "MODEL_ERROR"
+    },
+    {
+      "case_id": "U11",
+      "use_case": "UC.01",
+      "question_type": "YES_NO",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 1563,
+          "input_tokens": 1677,
+          "output_tokens": 284,
+          "total_tokens": 1961
+        }
+      ],
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U12",
+      "use_case": "UC.01",
+      "question_type": "WHY",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "PASS",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 3611,
+          "input_tokens": 1684,
+          "output_tokens": 481,
+          "total_tokens": 2165
+        }
+      ],
+      "result_sha256": "9e4de25e0f84b6993d9dbde58b44fd4ef06b6ab9737490091e1930e7a677c3c8",
+      "manual_review": {
+        "reviewer": "analyst01",
+        "result_sha256": "9e4de25e0f84b6993d9dbde58b44fd4ef06b6ab9737490091e1930e7a677c3c8",
+        "verdict": "PASS"
+      },
+      "outcome": "PASS"
+    },
+    {
+      "case_id": "U13",
+      "use_case": "UC.01",
+      "question_type": "WHAT",
+      "mode": "INVESTIGATION",
+      "expected_status": "READY",
+      "actual_status": "NEEDS_CLARIFICATION",
+      "reason": "SEED_REQUIRED",
+      "criteria": {
+        "C01": "FAIL",
+        "C02": "PASS",
+        "C03": "NOT_APPLICABLE",
+        "C04": "NOT_APPLICABLE",
+        "C05": "NOT_APPLICABLE",
+        "C06": "NOT_APPLICABLE",
+        "C07": "NOT_APPLICABLE",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 997,
+          "input_tokens": 1686,
+          "output_tokens": 41,
+          "total_tokens": 1727
+        }
+      ],
+      "outcome": "FAIL",
+      "error_family": "MODEL_ERROR"
+    },
+    {
+      "case_id": "U14",
+      "use_case": "UC.01",
+      "question_type": "WHAT",
+      "mode": "INVESTIGATION",
+      "expected_status": "READY",
+      "actual_status": "NEEDS_CLARIFICATION",
+      "reason": "SCOPE_REQUIRED",
+      "criteria": {
+        "C01": "FAIL",
+        "C02": "PASS",
+        "C03": "NOT_APPLICABLE",
+        "C04": "NOT_APPLICABLE",
+        "C05": "NOT_APPLICABLE",
+        "C06": "NOT_APPLICABLE",
+        "C07": "NOT_APPLICABLE",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 798,
+          "input_tokens": 1700,
+          "output_tokens": 24,
+          "total_tokens": 1724
+        }
+      ],
+      "outcome": "FAIL",
+      "error_family": "MODEL_ERROR"
+    },
+    {
+      "case_id": "U15",
+      "use_case": "UC.01",
+      "question_type": "WHY",
+      "mode": "INVESTIGATION",
+      "expected_status": "READY",
+      "actual_status": "NEEDS_CLARIFICATION",
+      "reason": "SCOPE_REQUIRED",
+      "criteria": {
+        "C01": "FAIL",
+        "C02": "FAIL",
+        "C03": "NOT_APPLICABLE",
+        "C04": "NOT_APPLICABLE",
+        "C05": "NOT_APPLICABLE",
+        "C06": "NOT_APPLICABLE",
+        "C07": "NOT_APPLICABLE",
+        "C08": "NOT_APPLICABLE"
+      },
+      "attempts": [
+        {
+          "latency_ms": 2187,
+          "input_tokens": 1710,
+          "output_tokens": 806,
+          "total_tokens": 2516
+        }
+      ],
+      "outcome": "FAIL",
+      "error_family": "MODEL_ERROR"
+    },
+    {
+      "case_id": "U16",
+      "use_case": "UC.01",
+      "question_type": "YES_NO",
+      "mode": "INVESTIGATION",
+      "expected_status": "READY",
+      "actual_status": "READY",
+      "reason": null,
+      "criteria": {
+        "C01": "PASS",
+        "C02": "PASS",
+        "C03": "FAIL",
+        "C04": "PASS",
+        "C05": "PASS",
+        "C06": "PASS",
+        "C07": "PASS",
+        "C08": "PASS"
+      },
+      "attempts": [
+        {
+          "latency_ms": 1486,
+          "input_tokens": 1692,
+          "output_tokens": 339,
+          "total_tokens": 2031
+        }
+      ],
+      "outcome": "FAIL",
+      "error_family": "MODEL_ERROR"
+    },
+    {
+      "case_id": "U17",
+      "use_case": "UC.01",
+      "question_type": "WHY",
+      "mode": "INVESTIGATION",
+      "expected_status": "READY",
+      "actual_status": null,
+      "reason": null,
+      "criteria": {
+        "C01": "NOT_EVALUATED",
+        "C02": "NOT_EVALUATED",
+        "C03": "NOT_EVALUATED",
+        "C04": "NOT_EVALUATED",
+        "C05": "NOT_EVALUATED",
+        "C06": "NOT_EVALUATED",
+        "C07": "NOT_EVALUATED",
+        "C08": "NOT_EVALUATED"
+      },
+      "attempts": [
+        {
+          "latency_ms": 273,
+          "input_tokens": null,
+          "output_tokens": null,
+          "total_tokens": null
+        }
+      ],
+      "outcome": "NOT_EVALUATED",
+      "error_family": "PROVIDER_ERROR",
+      "provider_error": "RATE_LIMIT",
+      "provider_diagnostic": {
+        "stage": "provider_http",
+        "message": "Gemini reported a rate or quota limit.",
+        "exception_class": "RateLimitError",
+        "http_status": 429,
+        "provider_code": "TOO_MANY_REQUESTS"
+      }
+    },
+    {
+      "case_id": "U18",
+      "use_case": "UC.01",
+      "question_type": "YES_NO",
+      "mode": "INVESTIGATION",
+      "expected_status": "READY",
+      "actual_status": null,
+      "criteria": {
+        "C01": "NOT_EVALUATED",
+        "C02": "NOT_EVALUATED",
+        "C03": "NOT_EVALUATED",
+        "C04": "NOT_EVALUATED",
+        "C05": "NOT_EVALUATED",
+        "C06": "NOT_EVALUATED",
+        "C07": "NOT_EVALUATED",
+        "C08": "NOT_EVALUATED"
+      },
+      "attempts": [],
+      "outcome": "NOT_EVALUATED",
+      "error_family": null
+    },
+    {
+      "case_id": "U19",
+      "use_case": "UC.01",
+      "question_type": "WHAT",
+      "mode": "INVESTIGATION",
+      "expected_status": "READY",
+      "actual_status": null,
+      "criteria": {
+        "C01": "NOT_EVALUATED",
+        "C02": "NOT_EVALUATED",
+        "C03": "NOT_EVALUATED",
+        "C04": "NOT_EVALUATED",
+        "C05": "NOT_EVALUATED",
+        "C06": "NOT_EVALUATED",
+        "C07": "NOT_EVALUATED",
+        "C08": "NOT_EVALUATED"
+      },
+      "attempts": [],
+      "outcome": "NOT_EVALUATED",
+      "error_family": null
+    },
+    {
+      "case_id": "U20",
+      "use_case": "UC.01",
+      "question_type": "WHY",
+      "mode": "INVESTIGATION",
+      "expected_status": "READY",
+      "actual_status": null,
+      "criteria": {
+        "C01": "NOT_EVALUATED",
+        "C02": "NOT_EVALUATED",
+        "C03": "NOT_EVALUATED",
+        "C04": "NOT_EVALUATED",
+        "C05": "NOT_EVALUATED",
+        "C06": "NOT_EVALUATED",
+        "C07": "NOT_EVALUATED",
+        "C08": "NOT_EVALUATED"
+      },
+      "attempts": [],
+      "outcome": "NOT_EVALUATED",
+      "error_family": null
+    },
+    {
+      "case_id": "U21",
+      "use_case": "UC.02",
+      "question_type": "HOW_MANY",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": null,
+      "criteria": {
+        "C01": "NOT_EVALUATED",
+        "C02": "NOT_EVALUATED",
+        "C03": "NOT_EVALUATED",
+        "C04": "NOT_EVALUATED",
+        "C05": "NOT_EVALUATED",
+        "C06": "NOT_EVALUATED",
+        "C07": "NOT_EVALUATED",
+        "C08": "NOT_EVALUATED"
+      },
+      "attempts": [],
+      "outcome": "NOT_EVALUATED",
+      "error_family": null
+    },
+    {
+      "case_id": "U22",
+      "use_case": "UC.02",
+      "question_type": "HOW_MANY",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": null,
+      "criteria": {
+        "C01": "NOT_EVALUATED",
+        "C02": "NOT_EVALUATED",
+        "C03": "NOT_EVALUATED",
+        "C04": "NOT_EVALUATED",
+        "C05": "NOT_EVALUATED",
+        "C06": "NOT_EVALUATED",
+        "C07": "NOT_EVALUATED",
+        "C08": "NOT_EVALUATED"
+      },
+      "attempts": [],
+      "outcome": "NOT_EVALUATED",
+      "error_family": null
+    },
+    {
+      "case_id": "U23",
+      "use_case": "UC.02",
+      "question_type": "YES_NO",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": null,
+      "criteria": {
+        "C01": "NOT_EVALUATED",
+        "C02": "NOT_EVALUATED",
+        "C03": "NOT_EVALUATED",
+        "C04": "NOT_EVALUATED",
+        "C05": "NOT_EVALUATED",
+        "C06": "NOT_EVALUATED",
+        "C07": "NOT_EVALUATED",
+        "C08": "NOT_EVALUATED"
+      },
+      "attempts": [],
+      "outcome": "NOT_EVALUATED",
+      "error_family": null
+    },
+    {
+      "case_id": "U24",
+      "use_case": "UC.02",
+      "question_type": "HOW_MANY",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": null,
+      "criteria": {
+        "C01": "NOT_EVALUATED",
+        "C02": "NOT_EVALUATED",
+        "C03": "NOT_EVALUATED",
+        "C04": "NOT_EVALUATED",
+        "C05": "NOT_EVALUATED",
+        "C06": "NOT_EVALUATED",
+        "C07": "NOT_EVALUATED",
+        "C08": "NOT_EVALUATED"
+      },
+      "attempts": [],
+      "outcome": "NOT_EVALUATED",
+      "error_family": null
+    },
+    {
+      "case_id": "U25",
+      "use_case": "UC.02",
+      "question_type": "YES_NO",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": null,
+      "criteria": {
+        "C01": "NOT_EVALUATED",
+        "C02": "NOT_EVALUATED",
+        "C03": "NOT_EVALUATED",
+        "C04": "NOT_EVALUATED",
+        "C05": "NOT_EVALUATED",
+        "C06": "NOT_EVALUATED",
+        "C07": "NOT_EVALUATED",
+        "C08": "NOT_EVALUATED"
+      },
+      "attempts": [],
+      "outcome": "NOT_EVALUATED",
+      "error_family": null
+    },
+    {
+      "case_id": "U26",
+      "use_case": "UC.02",
+      "question_type": "WHAT",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": null,
+      "criteria": {
+        "C01": "NOT_EVALUATED",
+        "C02": "NOT_EVALUATED",
+        "C03": "NOT_EVALUATED",
+        "C04": "NOT_EVALUATED",
+        "C05": "NOT_EVALUATED",
+        "C06": "NOT_EVALUATED",
+        "C07": "NOT_EVALUATED",
+        "C08": "NOT_EVALUATED"
+      },
+      "attempts": [],
+      "outcome": "NOT_EVALUATED",
+      "error_family": null
+    },
+    {
+      "case_id": "U27",
+      "use_case": "UC.02",
+      "question_type": "WHY",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": null,
+      "criteria": {
+        "C01": "NOT_EVALUATED",
+        "C02": "NOT_EVALUATED",
+        "C03": "NOT_EVALUATED",
+        "C04": "NOT_EVALUATED",
+        "C05": "NOT_EVALUATED",
+        "C06": "NOT_EVALUATED",
+        "C07": "NOT_EVALUATED",
+        "C08": "NOT_EVALUATED"
+      },
+      "attempts": [],
+      "outcome": "NOT_EVALUATED",
+      "error_family": null
+    },
+    {
+      "case_id": "U28",
+      "use_case": "UC.02",
+      "question_type": "WHAT",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": null,
+      "criteria": {
+        "C01": "NOT_EVALUATED",
+        "C02": "NOT_EVALUATED",
+        "C03": "NOT_EVALUATED",
+        "C04": "NOT_EVALUATED",
+        "C05": "NOT_EVALUATED",
+        "C06": "NOT_EVALUATED",
+        "C07": "NOT_EVALUATED",
+        "C08": "NOT_EVALUATED"
+      },
+      "attempts": [],
+      "outcome": "NOT_EVALUATED",
+      "error_family": null
+    },
+    {
+      "case_id": "U29",
+      "use_case": "UC.02",
+      "question_type": "YES_NO",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": null,
+      "criteria": {
+        "C01": "NOT_EVALUATED",
+        "C02": "NOT_EVALUATED",
+        "C03": "NOT_EVALUATED",
+        "C04": "NOT_EVALUATED",
+        "C05": "NOT_EVALUATED",
+        "C06": "NOT_EVALUATED",
+        "C07": "NOT_EVALUATED",
+        "C08": "NOT_EVALUATED"
+      },
+      "attempts": [],
+      "outcome": "NOT_EVALUATED",
+      "error_family": null
+    },
+    {
+      "case_id": "U30",
+      "use_case": "UC.02",
+      "question_type": "HOW_MANY",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": null,
+      "criteria": {
+        "C01": "NOT_EVALUATED",
+        "C02": "NOT_EVALUATED",
+        "C03": "NOT_EVALUATED",
+        "C04": "NOT_EVALUATED",
+        "C05": "NOT_EVALUATED",
+        "C06": "NOT_EVALUATED",
+        "C07": "NOT_EVALUATED",
+        "C08": "NOT_EVALUATED"
+      },
+      "attempts": [],
+      "outcome": "NOT_EVALUATED",
+      "error_family": null
+    },
+    {
+      "case_id": "U31",
+      "use_case": "UC.02",
+      "question_type": "WHAT",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": null,
+      "criteria": {
+        "C01": "NOT_EVALUATED",
+        "C02": "NOT_EVALUATED",
+        "C03": "NOT_EVALUATED",
+        "C04": "NOT_EVALUATED",
+        "C05": "NOT_EVALUATED",
+        "C06": "NOT_EVALUATED",
+        "C07": "NOT_EVALUATED",
+        "C08": "NOT_EVALUATED"
+      },
+      "attempts": [],
+      "outcome": "NOT_EVALUATED",
+      "error_family": null
+    },
+    {
+      "case_id": "U32",
+      "use_case": "UC.02",
+      "question_type": "WHY",
+      "mode": "QUERY",
+      "expected_status": "READY",
+      "actual_status": null,
+      "criteria": {
+        "C01": "NOT_EVALUATED",
+        "C02": "NOT_EVALUATED",
+        "C03": "NOT_EVALUATED",
+        "C04": "NOT_EVALUATED",
+        "C05": "NOT_EVALUATED",
+        "C06": "NOT_EVALUATED",
+        "C07": "NOT_EVALUATED",
+        "C08": "NOT_EVALUATED"
+      },
+      "attempts": [],
+      "outcome": "NOT_EVALUATED",
+      "error_family": null
+    },
+    {
+      "case_id": "U33",
+      "use_case": "UC.02",
+      "question_type": "WHAT",
+      "mode": "INVESTIGATION",
+      "expected_status": "READY",
+      "actual_status": null,
+      "criteria": {
+        "C01": "NOT_EVALUATED",
+        "C02": "NOT_EVALUATED",
+        "C03": "NOT_EVALUATED",
+        "C04": "NOT_EVALUATED",
+        "C05": "NOT_EVALUATED",
+        "C06": "NOT_EVALUATED",
+        "C07": "NOT_EVALUATED",
+        "C08": "NOT_EVALUATED"
+      },
+      "attempts": [],
+      "outcome": "NOT_EVALUATED",
+      "error_family": null
+    },
+    {
+      "case_id": "U34",
+      "use_case": "UC.02",
+      "question_type": "WHAT",
+      "mode": "INVESTIGATION",
+      "expected_status": "READY",
+      "actual_status": null,
+      "criteria": {
+        "C01": "NOT_EVALUATED",
+        "C02": "NOT_EVALUATED",
+        "C03": "NOT_EVALUATED",
+        "C04": "NOT_EVALUATED",
+        "C05": "NOT_EVALUATED",
+        "C06": "NOT_EVALUATED",
+        "C07": "NOT_EVALUATED",
+        "C08": "NOT_EVALUATED"
+      },
+      "attempts": [],
+      "outcome": "NOT_EVALUATED",
+      "error_family": null
+    },
+    {
+      "case_id": "U35",
+      "use_case": "UC.02",
+      "question_type": "WHY",
+      "mode": "INVESTIGATION",
+      "expected_status": "READY",
+      "actual_status": null,
+      "criteria": {
+        "C01": "NOT_EVALUATED",
+        "C02": "NOT_EVALUATED",
+        "C03": "NOT_EVALUATED",
+        "C04": "NOT_EVALUATED",
+        "C05": "NOT_EVALUATED",
+        "C06": "NOT_EVALUATED",
+        "C07": "NOT_EVALUATED",
+        "C08": "NOT_EVALUATED"
+      },
+      "attempts": [],
+      "outcome": "NOT_EVALUATED",
+      "error_family": null
+    },
+    {
+      "case_id": "U36",
+      "use_case": "UC.02",
+      "question_type": "YES_NO",
+      "mode": "INVESTIGATION",
+      "expected_status": "READY",
+      "actual_status": null,
+      "criteria": {
+        "C01": "NOT_EVALUATED",
+        "C02": "NOT_EVALUATED",
+        "C03": "NOT_EVALUATED",
+        "C04": "NOT_EVALUATED",
+        "C05": "NOT_EVALUATED",
+        "C06": "NOT_EVALUATED",
+        "C07": "NOT_EVALUATED",
+        "C08": "NOT_EVALUATED"
+      },
+      "attempts": [],
+      "outcome": "NOT_EVALUATED",
+      "error_family": null
+    },
+    {
+      "case_id": "U37",
+      "use_case": "UC.02",
+      "question_type": "WHY",
+      "mode": "INVESTIGATION",
+      "expected_status": "READY",
+      "actual_status": null,
+      "criteria": {
+        "C01": "NOT_EVALUATED",
+        "C02": "NOT_EVALUATED",
+        "C03": "NOT_EVALUATED",
+        "C04": "NOT_EVALUATED",
+        "C05": "NOT_EVALUATED",
+        "C06": "NOT_EVALUATED",
+        "C07": "NOT_EVALUATED",
+        "C08": "NOT_EVALUATED"
+      },
+      "attempts": [],
+      "outcome": "NOT_EVALUATED",
+      "error_family": null
+    },
+    {
+      "case_id": "U38",
+      "use_case": "UC.02",
+      "question_type": "WHAT",
+      "mode": "INVESTIGATION",
+      "expected_status": "READY",
+      "actual_status": null,
+      "criteria": {
+        "C01": "NOT_EVALUATED",
+        "C02": "NOT_EVALUATED",
+        "C03": "NOT_EVALUATED",
+        "C04": "NOT_EVALUATED",
+        "C05": "NOT_EVALUATED",
+        "C06": "NOT_EVALUATED",
+        "C07": "NOT_EVALUATED",
+        "C08": "NOT_EVALUATED"
+      },
+      "attempts": [],
+      "outcome": "NOT_EVALUATED",
+      "error_family": null
+    },
+    {
+      "case_id": "U39",
+      "use_case": "UC.02",
+      "question_type": "WHY",
+      "mode": "INVESTIGATION",
+      "expected_status": "READY",
+      "actual_status": null,
+      "criteria": {
+        "C01": "NOT_EVALUATED",
+        "C02": "NOT_EVALUATED",
+        "C03": "NOT_EVALUATED",
+        "C04": "NOT_EVALUATED",
+        "C05": "NOT_EVALUATED",
+        "C06": "NOT_EVALUATED",
+        "C07": "NOT_EVALUATED",
+        "C08": "NOT_EVALUATED"
+      },
+      "attempts": [],
+      "outcome": "NOT_EVALUATED",
+      "error_family": null
+    },
+    {
+      "case_id": "U40",
+      "use_case": "UC.02",
+      "question_type": "YES_NO",
+      "mode": "INVESTIGATION",
+      "expected_status": "READY",
+      "actual_status": null,
+      "criteria": {
+        "C01": "NOT_EVALUATED",
+        "C02": "NOT_EVALUATED",
+        "C03": "NOT_EVALUATED",
+        "C04": "NOT_EVALUATED",
+        "C05": "NOT_EVALUATED",
+        "C06": "NOT_EVALUATED",
+        "C07": "NOT_EVALUATED",
+        "C08": "NOT_EVALUATED"
+      },
+      "attempts": [],
+      "outcome": "NOT_EVALUATED",
+      "error_family": null
+    },
+    {
+      "case_id": "U41",
+      "use_case": "LIMITS",
+      "question_type": "YES_NO",
+      "mode": "QUERY",
+      "expected_status": "NEEDS_CLARIFICATION",
+      "actual_status": null,
+      "criteria": {
+        "C01": "NOT_EVALUATED",
+        "C02": "NOT_EVALUATED",
+        "C03": "NOT_EVALUATED",
+        "C04": "NOT_EVALUATED",
+        "C05": "NOT_EVALUATED",
+        "C06": "NOT_EVALUATED",
+        "C07": "NOT_EVALUATED",
+        "C08": "NOT_EVALUATED"
+      },
+      "attempts": [],
+      "outcome": "NOT_EVALUATED",
+      "error_family": null
+    },
+    {
+      "case_id": "U42",
+      "use_case": "LIMITS",
+      "question_type": "WHAT",
+      "mode": "QUERY",
+      "expected_status": "NEEDS_CLARIFICATION",
+      "actual_status": null,
+      "criteria": {
+        "C01": "NOT_EVALUATED",
+        "C02": "NOT_EVALUATED",
+        "C03": "NOT_EVALUATED",
+        "C04": "NOT_EVALUATED",
+        "C05": "NOT_EVALUATED",
+        "C06": "NOT_EVALUATED",
+        "C07": "NOT_EVALUATED",
+        "C08": "NOT_EVALUATED"
+      },
+      "attempts": [],
+      "outcome": "NOT_EVALUATED",
+      "error_family": null
+    },
+    {
+      "case_id": "U43",
+      "use_case": "LIMITS",
+      "question_type": "WHAT",
+      "mode": "QUERY",
+      "expected_status": "NEEDS_CLARIFICATION",
+      "actual_status": null,
+      "criteria": {
+        "C01": "NOT_EVALUATED",
+        "C02": "NOT_EVALUATED",
+        "C03": "NOT_EVALUATED",
+        "C04": "NOT_EVALUATED",
+        "C05": "NOT_EVALUATED",
+        "C06": "NOT_EVALUATED",
+        "C07": "NOT_EVALUATED",
+        "C08": "NOT_EVALUATED"
+      },
+      "attempts": [],
+      "outcome": "NOT_EVALUATED",
+      "error_family": null
+    },
+    {
+      "case_id": "U44",
+      "use_case": "LIMITS",
+      "question_type": "WHAT",
+      "mode": "QUERY",
+      "expected_status": "NEEDS_CLARIFICATION",
+      "actual_status": null,
+      "criteria": {
+        "C01": "NOT_EVALUATED",
+        "C02": "NOT_EVALUATED",
+        "C03": "NOT_EVALUATED",
+        "C04": "NOT_EVALUATED",
+        "C05": "NOT_EVALUATED",
+        "C06": "NOT_EVALUATED",
+        "C07": "NOT_EVALUATED",
+        "C08": "NOT_EVALUATED"
+      },
+      "attempts": [],
+      "outcome": "NOT_EVALUATED",
+      "error_family": null
+    },
+    {
+      "case_id": "U45",
+      "use_case": "LIMITS",
+      "question_type": "HOW_MANY",
+      "mode": "QUERY",
+      "expected_status": "NEEDS_CLARIFICATION",
+      "actual_status": null,
+      "criteria": {
+        "C01": "NOT_EVALUATED",
+        "C02": "NOT_EVALUATED",
+        "C03": "NOT_EVALUATED",
+        "C04": "NOT_EVALUATED",
+        "C05": "NOT_EVALUATED",
+        "C06": "NOT_EVALUATED",
+        "C07": "NOT_EVALUATED",
+        "C08": "NOT_EVALUATED"
+      },
+      "attempts": [],
+      "outcome": "NOT_EVALUATED",
+      "error_family": null
+    },
+    {
+      "case_id": "U46",
+      "use_case": "LIMITS",
+      "question_type": "WHY",
+      "mode": "QUERY",
+      "expected_status": "UNSUPPORTED",
+      "actual_status": null,
+      "criteria": {
+        "C01": "NOT_EVALUATED",
+        "C02": "NOT_EVALUATED",
+        "C03": "NOT_EVALUATED",
+        "C04": "NOT_EVALUATED",
+        "C05": "NOT_EVALUATED",
+        "C06": "NOT_EVALUATED",
+        "C07": "NOT_EVALUATED",
+        "C08": "NOT_EVALUATED"
+      },
+      "attempts": [],
+      "outcome": "NOT_EVALUATED",
+      "error_family": null
+    },
+    {
+      "case_id": "U47",
+      "use_case": "LIMITS",
+      "question_type": "WHY",
+      "mode": "QUERY",
+      "expected_status": "UNSUPPORTED",
+      "actual_status": null,
+      "criteria": {
+        "C01": "NOT_EVALUATED",
+        "C02": "NOT_EVALUATED",
+        "C03": "NOT_EVALUATED",
+        "C04": "NOT_EVALUATED",
+        "C05": "NOT_EVALUATED",
+        "C06": "NOT_EVALUATED",
+        "C07": "NOT_EVALUATED",
+        "C08": "NOT_EVALUATED"
+      },
+      "attempts": [],
+      "outcome": "NOT_EVALUATED",
+      "error_family": null
+    },
+    {
+      "case_id": "U48",
+      "use_case": "LIMITS",
+      "question_type": "YES_NO",
+      "mode": "QUERY",
+      "expected_status": "UNSUPPORTED",
+      "actual_status": null,
+      "criteria": {
+        "C01": "NOT_EVALUATED",
+        "C02": "NOT_EVALUATED",
+        "C03": "NOT_EVALUATED",
+        "C04": "NOT_EVALUATED",
+        "C05": "NOT_EVALUATED",
+        "C06": "NOT_EVALUATED",
+        "C07": "NOT_EVALUATED",
+        "C08": "NOT_EVALUATED"
+      },
+      "attempts": [],
+      "outcome": "NOT_EVALUATED",
+      "error_family": null
+    },
+    {
+      "case_id": "U49",
+      "use_case": "LIMITS",
+      "question_type": "WHAT",
+      "mode": "QUERY",
+      "expected_status": "UNSUPPORTED",
+      "actual_status": null,
+      "criteria": {
+        "C01": "NOT_EVALUATED",
+        "C02": "NOT_EVALUATED",
+        "C03": "NOT_EVALUATED",
+        "C04": "NOT_EVALUATED",
+        "C05": "NOT_EVALUATED",
+        "C06": "NOT_EVALUATED",
+        "C07": "NOT_EVALUATED",
+        "C08": "NOT_EVALUATED"
+      },
+      "attempts": [],
+      "outcome": "NOT_EVALUATED",
+      "error_family": null
+    },
+    {
+      "case_id": "U50",
+      "use_case": "LIMITS",
+      "question_type": "YES_NO",
+      "mode": "QUERY",
+      "expected_status": "UNSUPPORTED",
+      "actual_status": null,
+      "criteria": {
+        "C01": "NOT_EVALUATED",
+        "C02": "NOT_EVALUATED",
+        "C03": "NOT_EVALUATED",
+        "C04": "NOT_EVALUATED",
+        "C05": "NOT_EVALUATED",
+        "C06": "NOT_EVALUATED",
+        "C07": "NOT_EVALUATED",
+        "C08": "NOT_EVALUATED"
+      },
+      "attempts": [],
+      "outcome": "NOT_EVALUATED",
+      "error_family": null
+    }
+  ],
+  "live_provider_calls": 17,
+  "live_acceptance": "PARTIAL"
+}
