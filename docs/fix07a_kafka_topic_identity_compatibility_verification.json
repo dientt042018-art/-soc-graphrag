@@ -1,0 +1,888 @@
+{
+  "milestone": "FIX.07A",
+  "date": "2026-12-17",
+  "source_audit": {
+    "zip": "FIX07A_Complete_Files.zip",
+    "zip_sha256": "a88a022bd0b2a152437c191a85c8f94797855852b42eb4f1aeea4fe0d7a4b7ab",
+    "files": {
+      "backend/src/soc_graphrag/infrastructure/kafka/admin.py": {
+        "zip_sha256": "43dd2cb367b72eb8de55ecfcfb0e3c3bfd4f798187236349fd048e99ad2f0d72",
+        "initial_exact": true,
+        "verified_sha256": "43dd2cb367b72eb8de55ecfcfb0e3c3bfd4f798187236349fd048e99ad2f0d72"
+      },
+      "backend/src/soc_graphrag/infrastructure/kafka/topic_metadata.py": {
+        "zip_sha256": "056b6131e6c16ebbfc2968f1c43ce3af4f6c4d61b37fccd51323425313ba935c",
+        "initial_exact": true,
+        "verified_sha256": "056b6131e6c16ebbfc2968f1c43ce3af4f6c4d61b37fccd51323425313ba935c"
+      },
+      "backend/tests/test_fix07a_topic_identity.py": {
+        "zip_sha256": "21f1402ccabeeb813d7cf49ea82b3c3832081dc03f3407190dd0e3e031b7783c",
+        "initial_exact": true,
+        "verified_sha256": "ed5b16c13df7e116c310b4125bc3ea9b0b8531b8ce2e710aba6ae548c10043a0"
+      },
+      "docs/fix07a_kafka_topic_identity_compatibility.md": {
+        "zip_sha256": "11dfcef8c6828ea796ca90fb5c4aeef269a2d6ece3d66aae7775faad3635ee2f",
+        "initial_exact": true,
+        "verified_sha256": "11dfcef8c6828ea796ca90fb5c4aeef269a2d6ece3d66aae7775faad3635ee2f"
+      }
+    },
+    "change_during_verification": "Ruff I001 import block formatting in test_fix07a_topic_identity.py only",
+    "protected_kg_pins": {
+      "backend/src/soc_graphrag/modules/knowledge_graph/schema_v21.py": {
+        "previous": "0a4989d676644d09ac1867c03677ce532c5f20961f42aef847fd7d54f07b237a",
+        "actual": "0a4989d676644d09ac1867c03677ce532c5f20961f42aef847fd7d54f07b237a"
+      },
+      "backend/src/soc_graphrag/modules/knowledge_graph/mapping_v21.py": {
+        "previous": "d6b848abba4af4fcdaed10fd2882725b2c1795f6fd6062ec2b8b0ef5e213c9a4",
+        "actual": "d6b848abba4af4fcdaed10fd2882725b2c1795f6fd6062ec2b8b0ef5e213c9a4"
+      },
+      "backend/src/soc_graphrag/modules/knowledge_graph/resolution_v21.py": {
+        "previous": "c88e2cef1341841eb90640be9997d2a9f4dfe1c2c5cebfa0645a9d56eb08964c",
+        "actual": "c88e2cef1341841eb90640be9997d2a9f4dfe1c2c5cebfa0645a9d56eb08964c"
+      },
+      "resources/ocsf/ocsf-1.7.0.compiled.json": {
+        "previous": "ab3f913a0c94f802b50cfea83514deed7e5da3c83de877647eb06dd28ead99dd",
+        "actual": "ab3f913a0c94f802b50cfea83514deed7e5da3c83de877647eb06dd28ead99dd"
+      },
+      "resources/graph_schema/v2.1.cypher": {
+        "previous": "8724bfe1b928ed124e4842959b622a3823f6d2be2905396c953974e850abb3e8",
+        "actual": "8724bfe1b928ed124e4842959b622a3823f6d2be2905396c953974e850abb3e8"
+      },
+      "backend/src/soc_graphrag/modules/knowledge_graph/projection_v21.py": {
+        "previous": "05099c6299faff2462d8787c2acd854aad3a447cbe429d900a2c64cfe893a696",
+        "actual": "05099c6299faff2462d8787c2acd854aad3a447cbe429d900a2c64cfe893a696"
+      },
+      "backend/src/soc_graphrag/modules/knowledge_graph/synchronization_v21.py": {
+        "previous": "6b0787ade62d2e866cddb3486fcaae483aa5f7f3ad809205ab7e24877c2ee19a",
+        "actual": "6b0787ade62d2e866cddb3486fcaae483aa5f7f3ad809205ab7e24877c2ee19a"
+      },
+      "backend/src/soc_graphrag/modules/knowledge_graph/retrieval_rules_v21.py": {
+        "previous": "62538b8a091453fc03ab17780b9e2438b54c50ef2ab51fa0f02b1b01d668654b",
+        "actual": "62538b8a091453fc03ab17780b9e2438b54c50ef2ab51fa0f02b1b01d668654b"
+      },
+      "backend/src/soc_graphrag/modules/normalized_storage/runtime_scope.py": {
+        "previous": "0de2b2b80c7bbdc66d764274e22febbded3660d743f7ab3f04ca6d16e9c262e3",
+        "actual": "0de2b2b80c7bbdc66d764274e22febbded3660d743f7ab3f04ca6d16e9c262e3"
+      },
+      "backend/src/soc_graphrag/modules/knowledge_graph/runtime_sync_v21.py": {
+        "previous": "69d84ddded2e019d857c25db43bd10acbe5401fd29b16d96fd4c725f481bed62",
+        "actual": "69d84ddded2e019d857c25db43bd10acbe5401fd29b16d96fd4c725f481bed62"
+      },
+      "backend/src/soc_graphrag/modules/knowledge_graph/runtime_retrieval_v21.py": {
+        "previous": "cad2a7d97e4b8f859a02c3326e66b4b779aac522d05b1387d0b7e84daac9a4d4",
+        "actual": "cad2a7d97e4b8f859a02c3326e66b4b779aac522d05b1387d0b7e84daac9a4d4"
+      },
+      "backend/src/soc_graphrag/modules/knowledge_graph/synchronization/service.py": {
+        "previous": "1eb7d801760aed633b5927b47e16d5551b49d1d208d641fa3ed14e60822d5dab",
+        "actual": "1eb7d801760aed633b5927b47e16d5551b49d1d208d641fa3ed14e60822d5dab"
+      },
+      "backend/src/soc_graphrag/modules/knowledge_graph/retrieval_v21.py": {
+        "previous": "a70f1ac55b0cab5726170fa90069c590c9b29f5fbbb8f8000b364f170a6a900c",
+        "actual": "a70f1ac55b0cab5726170fa90069c590c9b29f5fbbb8f8000b364f170a6a900c"
+      }
+    },
+    "manifests_compose_producer_raw_consumer_changed_in_worktree": false,
+    "data_pipeline_changed_by_fix07a": false
+  },
+  "environment": {
+    "python": "3.12.16",
+    "os": "Windows AMD64",
+    "kafka": "4.3.2",
+    "confluent_kafka": "2.16.2",
+    "librdkafka": "2.16.0"
+  },
+  "tests": {
+    "focused": {
+      "status": "PASS",
+      "passed": 344,
+      "previously_accepted": 285,
+      "fix07a": 20,
+      "kafka": 17,
+      "raw_consumer": 22,
+      "seconds": 129.15,
+      "previous_tests_with_ds02": true
+    },
+    "isolated": {
+      "status": "PASS",
+      "passed": 59,
+      "seconds": 11.14,
+      "by_file": {
+        "test_fix07a_topic_identity": {
+          "passed": 20
+        },
+        "test_kafka": {
+          "passed": 17
+        },
+        "test_raw_consumer": {
+          "passed": 22
+        }
+      }
+    },
+    "ruff": "PASS",
+    "git_diff_check": "PASS",
+    "git_diff_cached_check": "PASS",
+    "full_regression": {
+      "status": "PASS_BASELINE_COMPARISON",
+      "pytest_exit_code": 1,
+      "failed": 61,
+      "passed": 1591,
+      "skipped": 13,
+      "warnings": 1,
+      "errors": 61,
+      "passed_subtests": 803,
+      "seconds": 244.49,
+      "baseline": "docs/kg_int01d_end_to_end_verification.json",
+      "matching_count": 122,
+      "new_nodes": [],
+      "missing_nodes": [],
+      "changed_status": [],
+      "matching_known_fail_or_error": {
+        "backend/tests/cdm_core/test_audit_classification_warnings.py::AuditClassificationWarningTests::test_conflict_includes_warnings_only_from_matches": "FAILED",
+        "backend/tests/cdm_core/test_audit_classification_warnings.py::AuditClassificationWarningTests::test_invalid_input_keeps_condition_issue_without_any_mapping_warnings": "FAILED",
+        "backend/tests/cdm_core/test_audit_classification_warnings.py::AuditClassificationWarningTests::test_no_match_discards_candidate_warnings": "FAILED",
+        "backend/tests/cdm_core/test_audit_classification_warnings.py::AuditClassificationWarningTests::test_unmatched_warning_does_not_leak_to_selected_mapping": "FAILED",
+        "backend/tests/cdm_core/test_audit_source_context.py::AuditSourceContextTests::test_mapping_input_without_time_context_is_not_populated_by_classifier": "FAILED",
+        "backend/tests/cdm_core/test_classification.py::ClassificationTests::test_index_hit_but_no_matching_condition": "FAILED",
+        "backend/tests/cdm_core/test_classification.py::ClassificationTests::test_invalid_condition_container_is_input_invalid": "FAILED",
+        "backend/tests/test_event_builder_service.py::test_rejects_upstream_classification_without_losing_findings[SOURCE_UNVERIFIED]": "FAILED",
+        "backend/tests/test_graph_sync_recovery.py::test_explicit_failed_retry_only_and_frozen_intent": "ERROR",
+        "backend/tests/test_graph_sync_recovery.py::test_initialization_and_unprepared_claim_recover_only_same_job": "ERROR",
+        "backend/tests/test_graph_sync_recovery.py::test_migration_0006_preserves_confirmed_state_and_legacy_unknown_intent": "ERROR",
+        "backend/tests/test_graph_sync_recovery.py::test_retry_budget_persists_across_restart[False]": "ERROR",
+        "backend/tests/test_graph_sync_recovery.py::test_retry_budget_persists_across_restart[True]": "ERROR",
+        "backend/tests/test_graph_sync_recovery.py::test_sqlite_ack_retry_does_not_write_graph_again": "ERROR",
+        "backend/tests/test_graph_synchronization.py::test_durable_intent_and_acknowledgement_failure[ack-after]": "ERROR",
+        "backend/tests/test_graph_synchronization.py::test_durable_intent_and_acknowledgement_failure[ack-before]": "ERROR",
+        "backend/tests/test_graph_synchronization.py::test_durable_intent_and_acknowledgement_failure[ack-storage-down]": "ERROR",
+        "backend/tests/test_graph_synchronization.py::test_durable_intent_and_acknowledgement_failure[unknown]": "ERROR",
+        "backend/tests/test_graph_synchronization.py::test_durable_intent_and_acknowledgement_failure[wrong-fingerprint]": "ERROR",
+        "backend/tests/test_graph_synchronization.py::test_policy_pinning_and_missing_marker_fail_closed": "ERROR",
+        "backend/tests/test_graph_synchronization.py::test_scope_skip_failure_and_graceful_resume": "ERROR",
+        "backend/tests/test_graph_synchronization.py::test_upgrade_from_0004_and_atomic_membership_constraints": "ERROR",
+        "backend/tests/test_mapping_config_registry.py::test_ambiguous_mappings_never_select_by_order": "FAILED",
+        "backend/tests/test_mapping_config_registry.py::test_classification_and_references_match_builder[ansible-expected_target2-paths2]": "FAILED",
+        "backend/tests/test_mapping_config_registry.py::test_classification_and_references_match_builder[suricata-expected_target0-paths0]": "FAILED",
+        "backend/tests/test_mapping_config_registry.py::test_protocol_lookup_and_guard_from_prepared_mapping": "FAILED",
+        "backend/tests/test_mapping_config_registry.py::test_soc_revisions_pin_bytes_and_share_schema_snapshot": "FAILED",
+        "backend/tests/test_mapping_input_builder.py::test_accepts_only_deliberate_scoped_attribution[ansible-gathered_facts_json]": "FAILED",
+        "backend/tests/test_mapping_input_builder.py::test_accepts_only_deliberate_scoped_attribution[openssh-syslog_text]": "FAILED",
+        "backend/tests/test_mapping_input_builder.py::test_accepts_only_deliberate_scoped_attribution[suricata-eve_json]": "FAILED",
+        "backend/tests/test_mapping_input_builder.py::test_mismatched_attribution_blocks_without_partial_output[binding_id]": "FAILED",
+        "backend/tests/test_mapping_input_builder.py::test_mismatched_attribution_blocks_without_partial_output[config]": "FAILED",
+        "backend/tests/test_mapping_input_builder.py::test_mismatched_attribution_blocks_without_partial_output[environment_id]": "FAILED",
+        "backend/tests/test_mapping_input_builder.py::test_mismatched_attribution_blocks_without_partial_output[event_type]": "FAILED",
+        "backend/tests/test_mapping_input_builder.py::test_mismatched_attribution_blocks_without_partial_output[expired]": "FAILED",
+        "backend/tests/test_mapping_input_builder.py::test_mismatched_attribution_blocks_without_partial_output[payload_sha256]": "FAILED",
+        "backend/tests/test_mapping_input_builder.py::test_mismatched_attribution_blocks_without_partial_output[producer]": "FAILED",
+        "backend/tests/test_mapping_input_builder.py::test_mismatched_attribution_blocks_without_partial_output[raw_record_id]": "FAILED",
+        "backend/tests/test_mapping_input_builder.py::test_mismatched_attribution_blocks_without_partial_output[semantic]": "FAILED",
+        "backend/tests/test_mapping_input_builder.py::test_mismatched_attribution_blocks_without_partial_output[source_id]": "FAILED",
+        "backend/tests/test_mapping_input_builder.py::test_mismatched_attribution_blocks_without_partial_output[starts_later]": "FAILED",
+        "backend/tests/test_mapping_input_builder.py::test_missing_semantic_evidence_cannot_emit_event_type": "FAILED",
+        "backend/tests/test_mapping_input_builder.py::test_upstream_failure_and_unknown_route": "FAILED",
+        "backend/tests/test_mapping_input_integration.py::test_fixture_attribution_allows_classification[ansible-5001]": "FAILED",
+        "backend/tests/test_mapping_input_integration.py::test_fixture_attribution_allows_classification[suricata-4001]": "FAILED",
+        "backend/tests/test_mapping_runtime_integration.py::test_mapping_service_blocks_tampered_build[binding-PRODUCER_EVIDENCE_MISMATCH]": "FAILED",
+        "backend/tests/test_mapping_runtime_integration.py::test_mapping_service_blocks_tampered_build[digest-PRODUCER_EVIDENCE_MISMATCH]": "FAILED",
+        "backend/tests/test_mapping_runtime_integration.py::test_mapping_service_blocks_tampered_build[producer-PRODUCER_EVIDENCE_REQUIRED]": "FAILED",
+        "backend/tests/test_mapping_runtime_integration.py::test_native_invalid_transform_data_and_configuration_errors": "FAILED",
+        "backend/tests/test_mapping_runtime_integration.py::test_nonclassified_never_invokes_runtime[bad-container-INPUT_INVALID]": "FAILED",
+        "backend/tests/test_mapping_runtime_integration.py::test_nonclassified_never_invokes_runtime[no-evidence-SOURCE_UNVERIFIED]": "FAILED",
+        "backend/tests/test_mapping_runtime_integration.py::test_nonclassified_never_invokes_runtime[no-match-NO_MATCH]": "FAILED",
+        "backend/tests/test_mapping_runtime_integration.py::test_producer_requires_archived_binding": "FAILED",
+        "backend/tests/test_mapping_runtime_integration.py::test_recognized_source_keeps_integrity_guards[parser-PRODUCER_EVIDENCE_REQUIRED]": "FAILED",
+        "backend/tests/test_mapping_runtime_integration.py::test_recognized_source_keeps_integrity_guards[semantic-PRODUCER_EVIDENCE_REQUIRED]": "FAILED",
+        "backend/tests/test_normalization_worker.py::test_draft_opt_in_and_recognized_producer": "ERROR",
+        "backend/tests/test_normalization_worker.py::test_graceful_shutdown_finishes_claim_without_claiming_next": "ERROR",
+        "backend/tests/test_normalization_worker.py::test_migration_from_v3_keeps_pending_and_raw_evidence": "FAILED",
+        "backend/tests/test_normalization_worker.py::test_pipeline_ready_and_temporary_persistence_error": "ERROR",
+        "backend/tests/test_normalization_worker.py::test_restart_before_or_after_normalized_commit[False]": "ERROR",
+        "backend/tests/test_normalization_worker.py::test_restart_before_or_after_normalized_commit[True]": "ERROR",
+        "backend/tests/test_normalization_worker.py::test_retry_delay_cap_and_exhaustion": "ERROR",
+        "backend/tests/test_normalization_worker.py::test_snapshot_change_fails_interrupted_identity": "ERROR",
+        "backend/tests/test_normalization_worker.py::test_worker_polls_late_raw_handles_failures_and_locks": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_concurrent_replay_has_one_commit": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_graph_handoff_empty_and_uncommitted_eligibility": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_graph_handoff_fails_closed_on_corrupt_stored_data[UPDATE normalized_event_raw_refs SET ordinal = 2-incomplete]": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_graph_handoff_fails_closed_on_corrupt_stored_data[UPDATE normalized_event_raw_refs SET raw_ref_json = json_remove(raw_ref_json, '$.source_id')-metadata]": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_graph_handoff_fails_closed_on_corrupt_stored_data[UPDATE normalized_events SET payload_sha256 = printf('%064d', 0)-digest]": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_graph_handoff_fails_closed_on_corrupt_stored_data[UPDATE normalized_events SET validation_report_sha256 = printf('%064d', 0)-digest]": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_graph_handoff_filters_environment_source_and_eligibility": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_graph_handoff_paginates_fixed_set_and_preserves_payload_and_provenance": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_graph_handoff_validates_limits[0]": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_graph_handoff_validates_limits[101]": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_graph_handoff_validates_limits[True]": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_identity_replay_and_distinct_units": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_ineligible_is_skipped[HOLD]": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_ineligible_is_skipped[RETRY]": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_preserves_snapshot_representation_and_detects_payload_conflict": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_raw_references_fail_integrity[digest]": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_raw_references_fail_integrity[missing]": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_raw_references_fail_integrity[scope]": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_ready_preserves_validated_bytes_report_and_lineage": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_rejects_inconsistent_validation_digests[payload_sha]": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_rejects_inconsistent_validation_digests[report_input]": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_rejects_inconsistent_validation_digests[report_sha]": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_rolls_back_on_second_reference_write_failure": "ERROR",
+        "backend/tests/test_parser_integration.py::test_ansible_rejects_fragments_and_unrelated_objects[data0]": "FAILED",
+        "backend/tests/test_parser_integration.py::test_ansible_rejects_fragments_and_unrelated_objects[data1]": "FAILED",
+        "backend/tests/test_parser_integration.py::test_ansible_rejects_fragments_and_unrelated_objects[data2]": "FAILED",
+        "backend/tests/test_parser_integration.py::test_flow_config_rejects_missing_or_wrong_types[bad_flow]": "FAILED",
+        "backend/tests/test_parser_integration.py::test_flow_config_rejects_missing_or_wrong_types[missing_field]": "FAILED",
+        "backend/tests/test_parser_integration.py::test_flow_config_rejects_missing_or_wrong_types[wrong_type]": "FAILED",
+        "backend/tests/test_payload_decoder.py::test_decodes_archived_record_from_temporary_sqlite[  fixture \\r\\nTi\\xe1\\xba\\xbfng Vi\\xe1\\xbb\\x87t\\n-text/plain-TEXT-  fixture \\r\\nTi\\u1ebfng Vi\\u1ec7t\\n]": "FAILED",
+        "backend/tests/test_payload_decoder.py::test_decodes_archived_record_from_temporary_sqlite[\\xef\\xbb\\xbf{\"fixture\":[1,2]}\\n-application/json-JSON_OBJECT-value0]": "FAILED",
+        "backend/tests/test_raw_persistence.py::test_rp01_fresh_catalog": "FAILED",
+        "backend/tests/test_raw_persistence.py::test_rp02_upgrade_registry_without_changes": "FAILED",
+        "backend/tests/test_runtime_attribution.py::test_approval_resolves_with_scoped_identity[0-suricata]": "ERROR",
+        "backend/tests/test_runtime_attribution.py::test_approval_resolves_with_scoped_identity[1-ansible]": "ERROR",
+        "backend/tests/test_runtime_attribution.py::test_external_metadata_cannot_grant_approval": "FAILED",
+        "backend/tests/test_runtime_attribution.py::test_missing_invalid_and_outside_approval": "ERROR",
+        "backend/tests/test_runtime_attribution.py::test_openssh_approval_does_not_supply_trusted_time": "FAILED",
+        "backend/tests/test_runtime_attribution.py::test_operator_cli_dry_run_apply_and_scope_validation": "FAILED",
+        "backend/tests/test_runtime_attribution.py::test_parser_mismatch[candidate]": "ERROR",
+        "backend/tests/test_runtime_attribution.py::test_parser_mismatch[config_bytes]": "ERROR",
+        "backend/tests/test_runtime_attribution.py::test_parser_mismatch[implementation]": "ERROR",
+        "backend/tests/test_runtime_attribution.py::test_parser_mismatch[semantic_rule]": "ERROR",
+        "backend/tests/test_runtime_attribution.py::test_pipeline_rejects_conflicting_archived_approval[parser-PRODUCER_APPROVAL_PARSER_MISMATCH]": "ERROR",
+        "backend/tests/test_runtime_attribution.py::test_pipeline_rejects_conflicting_archived_approval[scope-PRODUCER_APPROVAL_SCOPE_MISMATCH]": "ERROR",
+        "backend/tests/test_runtime_attribution.py::test_scope_mismatch[binding_id]": "ERROR",
+        "backend/tests/test_runtime_attribution.py::test_scope_mismatch[client_id]": "ERROR",
+        "backend/tests/test_runtime_attribution.py::test_scope_mismatch[environment_id]": "ERROR",
+        "backend/tests/test_runtime_attribution.py::test_scope_mismatch[source_id]": "ERROR",
+        "backend/tests/test_runtime_attribution.py::test_update_preserves_snapshots_on_storage_retry_and_restart": "FAILED",
+        "backend/tests/test_runtime_attribution.py::test_wrong_raw_identity_or_digest[payload_sha256-1111111111111111111111111111111111111111111111111111111111111111]": "ERROR",
+        "backend/tests/test_runtime_attribution.py::test_wrong_raw_identity_or_digest[raw_payload-other payload]": "ERROR",
+        "backend/tests/test_runtime_attribution.py::test_wrong_raw_identity_or_digest[raw_record_id-None]": "ERROR",
+        "backend/tests/test_source_adapter_integration.py::test_bypass_keeps_raw_receipt_and_pending_state_in_temporary_sqlite": "FAILED",
+        "backend/tests/test_source_adapter_integration.py::test_development_bypasses_adaptation_and_keeps_supported_candidates": "FAILED",
+        "backend/tests/test_source_persistence.py::test_sp01_migration_new_database": "FAILED",
+        "backend/tests/test_text_parser.py::test_input_character_limit": "FAILED",
+        "backend/tests/test_validation_gate.py::test_upstream_failures_hold_before_toolkit[False]": "FAILED"
+      }
+    }
+  },
+  "live_kafka": {
+    "status": "PASS",
+    "decoded_uuid_bytes": 16,
+    "cli_cluster_id": "iUyD7dyN3UOAXB2QC3B_QA",
+    "cli_id": "uIYZDY5oT7Gu-98CN3fDFQ",
+    "first_runtime_id": "uIYZDY5oT7Gu-98CN3fDFQ",
+    "second_runtime_id": "uIYZDY5oT7Gu-98CN3fDFQ",
+    "cli_hex": "b886190d8e684fb1aefbdf023777c315",
+    "first_hex": "b886190d8e684fb1aefbdf023777c315",
+    "second_hex": "b886190d8e684fb1aefbdf023777c315",
+    "broker": {
+      "cluster_id": "iUyD7dyN3UOAXB2QC3B_QA",
+      "topic_incarnation": "uIYZDY5oT7Gu-98CN3fDFQ",
+      "topic": "soc.raw.logs.v1",
+      "group": "soc-raw-ingestion-v1",
+      "partitions": {
+        "0": {
+          "low": 0,
+          "high": 0,
+          "committed": null
+        },
+        "1": {
+          "low": 0,
+          "high": 0,
+          "committed": null
+        },
+        "2": {
+          "low": 0,
+          "high": 0,
+          "committed": null
+        }
+      }
+    },
+    "distinct_python_processes": 2,
+    "replay": "NOT_RUN"
+  },
+  "databases": {
+    "unchanged_from_kg_int01d_inventory": true,
+    "sqlite_quick_check": "ok",
+    "neo4j_ddl_submitted": 0,
+    "inventory": {
+      "milestone": "KG.INT.01A",
+      "mode": "read-only",
+      "errors": {},
+      "configured_target": {
+        "host": "127.0.0.1",
+        "port": 7687,
+        "database": "neo4j"
+      },
+      "sqlite": {
+        "path": "D:\\soc-graphrag\\data\\metadata\\soc-graphrag.sqlite3",
+        "counts": {
+          "environments": 1,
+          "ingestion_clients": 1,
+          "data_sources": 3,
+          "source_bindings": 3,
+          "raw_records": 0,
+          "raw_delivery_receipts": 0,
+          "raw_quarantine": 0,
+          "raw_processing_state": 0,
+          "normalized_events": 0,
+          "normalized_event_raw_refs": 0,
+          "graph_sync_jobs": 0,
+          "graph_sync_job_items": 0,
+          "graph_projection_state": 0
+        },
+        "migrations": [
+          {
+            "version": 1,
+            "name": "source_registry",
+            "checksum": "d5be1fd0af7562f794b14c338725670edc0796e196c1cfe9a8c9ddcc45a764d9"
+          },
+          {
+            "version": 2,
+            "name": "raw_persistence",
+            "checksum": "71c0485b30c311af9eebb694891db7e46372f695ee2c6c8983aadc9a4b8e7739"
+          },
+          {
+            "version": 3,
+            "name": "normalized_persistence",
+            "checksum": "bc5cc01314276046e4b46e41316e6c0fab02c1e37201455e7143bdb282028f31"
+          },
+          {
+            "version": 4,
+            "name": "normalization_state",
+            "checksum": "4034603ec6ef98226d901991d9271b43561d63bc2f8ac9b6ef34753cd0676150"
+          },
+          {
+            "version": 5,
+            "name": "graph_synchronization",
+            "checksum": "e0362d63659e4a2b5c7a29007c67e99c2490061aa930b6e9384809eeecd3a7f2"
+          },
+          {
+            "version": 6,
+            "name": "graph_sync_recovery",
+            "checksum": "16f1173238fc1b8a2ae1a765471ed4d31a6989cb227e7249a06a47b985986f02"
+          },
+          {
+            "version": 7,
+            "name": "normalized_optional_time",
+            "checksum": "425018e92ddf973ae7792c28333c43deb5eb7cd15fe25c2adbf1f6482f0c7509"
+          },
+          {
+            "version": 8,
+            "name": "ingestion_time_context",
+            "checksum": "4b5efeddcd04d39df3d3b8b9ee89eb66b0439dd2e19259c59e5a20370399dd7a"
+          },
+          {
+            "version": 9,
+            "name": "raw_payload_capacity",
+            "checksum": "8fdd75b649db1cb99ccda508c93c5e75bba40ba6b556e7cc299f66aedf729152"
+          },
+          {
+            "version": 10,
+            "name": "validation_simplification",
+            "checksum": "48e35a07a31ca1e5c324b38434cb23fde74877bb418a869a1abeae0aa05a6e2b"
+          }
+        ],
+        "migration_catalog_exact": true,
+        "quick_check": [
+          "ok"
+        ],
+        "foreign_key_violation_count": 0,
+        "normalized_groups": [],
+        "archived_scope_groups": [],
+        "sync_jobs": [],
+        "sync_items": [],
+        "projection_state": []
+      },
+      "neo4j": {
+        "database": [
+          {
+            "id": "D3476FF96A48F1AA899E368362DEEEBFAB68D9564D41DF714E5EB9924034ADC1",
+            "name": "neo4j"
+          }
+        ],
+        "server": [
+          {
+            "version": "5.26.34",
+            "edition": "community"
+          }
+        ],
+        "nodes": 0,
+        "relationships": 0,
+        "labels": [],
+        "relationship_types": [],
+        "projection_versions": [],
+        "event_nodes": 0,
+        "entity_nodes": 0,
+        "administrative_nodes": 0,
+        "v1_marker_count": 0,
+        "v2_marker_count": 0,
+        "ownership_markers": [],
+        "constraints": [
+          {
+            "name": "kg21_actor_account_id",
+            "type": "RELATIONSHIP_UNIQUENESS",
+            "entityType": "RELATIONSHIP",
+            "labelsOrTypes": [
+              "ACTOR_ACCOUNT"
+            ],
+            "properties": [
+              "rel_id"
+            ],
+            "ownedIndex": "kg21_actor_account_id"
+          },
+          {
+            "name": "kg21_destination_ip_id",
+            "type": "RELATIONSHIP_UNIQUENESS",
+            "entityType": "RELATIONSHIP",
+            "labelsOrTypes": [
+              "DESTINATION_IP"
+            ],
+            "properties": [
+              "rel_id"
+            ],
+            "ownedIndex": "kg21_destination_ip_id"
+          },
+          {
+            "name": "kg21_dns_answer_domain_id",
+            "type": "RELATIONSHIP_UNIQUENESS",
+            "entityType": "RELATIONSHIP",
+            "labelsOrTypes": [
+              "DNS_ANSWER_DOMAIN"
+            ],
+            "properties": [
+              "rel_id"
+            ],
+            "ownedIndex": "kg21_dns_answer_domain_id"
+          },
+          {
+            "name": "kg21_dns_answer_ip_id",
+            "type": "RELATIONSHIP_UNIQUENESS",
+            "entityType": "RELATIONSHIP",
+            "labelsOrTypes": [
+              "DNS_ANSWER_IP"
+            ],
+            "properties": [
+              "rel_id"
+            ],
+            "ownedIndex": "kg21_dns_answer_ip_id"
+          },
+          {
+            "name": "kg21_entity_id",
+            "type": "UNIQUENESS",
+            "entityType": "NODE",
+            "labelsOrTypes": [
+              "Entity"
+            ],
+            "properties": [
+              "entity_id"
+            ],
+            "ownedIndex": "kg21_entity_id"
+          },
+          {
+            "name": "kg21_event_id",
+            "type": "UNIQUENESS",
+            "entityType": "NODE",
+            "labelsOrTypes": [
+              "Event"
+            ],
+            "properties": [
+              "record_id"
+            ],
+            "ownedIndex": "kg21_event_id"
+          },
+          {
+            "name": "kg21_has_account_id",
+            "type": "RELATIONSHIP_UNIQUENESS",
+            "entityType": "RELATIONSHIP",
+            "labelsOrTypes": [
+              "HAS_ACCOUNT"
+            ],
+            "properties": [
+              "rel_id"
+            ],
+            "ownedIndex": "kg21_has_account_id"
+          },
+          {
+            "name": "kg21_observed_on_id",
+            "type": "RELATIONSHIP_UNIQUENESS",
+            "entityType": "RELATIONSHIP",
+            "labelsOrTypes": [
+              "OBSERVED_ON"
+            ],
+            "properties": [
+              "rel_id"
+            ],
+            "ownedIndex": "kg21_observed_on_id"
+          },
+          {
+            "name": "kg21_queries_domain_id",
+            "type": "RELATIONSHIP_UNIQUENESS",
+            "entityType": "RELATIONSHIP",
+            "labelsOrTypes": [
+              "QUERIES_DOMAIN"
+            ],
+            "properties": [
+              "rel_id"
+            ],
+            "ownedIndex": "kg21_queries_domain_id"
+          },
+          {
+            "name": "kg21_references_id",
+            "type": "RELATIONSHIP_UNIQUENESS",
+            "entityType": "RELATIONSHIP",
+            "labelsOrTypes": [
+              "REFERENCES"
+            ],
+            "properties": [
+              "rel_id"
+            ],
+            "ownedIndex": "kg21_references_id"
+          },
+          {
+            "name": "kg21_requests_url_id",
+            "type": "RELATIONSHIP_UNIQUENESS",
+            "entityType": "RELATIONSHIP",
+            "labelsOrTypes": [
+              "REQUESTS_URL"
+            ],
+            "properties": [
+              "rel_id"
+            ],
+            "ownedIndex": "kg21_requests_url_id"
+          },
+          {
+            "name": "kg21_source_device_id",
+            "type": "RELATIONSHIP_UNIQUENESS",
+            "entityType": "RELATIONSHIP",
+            "labelsOrTypes": [
+              "SOURCE_DEVICE"
+            ],
+            "properties": [
+              "rel_id"
+            ],
+            "ownedIndex": "kg21_source_device_id"
+          },
+          {
+            "name": "kg21_source_ip_id",
+            "type": "RELATIONSHIP_UNIQUENESS",
+            "entityType": "RELATIONSHIP",
+            "labelsOrTypes": [
+              "SOURCE_IP"
+            ],
+            "properties": [
+              "rel_id"
+            ],
+            "ownedIndex": "kg21_source_ip_id"
+          },
+          {
+            "name": "kg21_target_device_id",
+            "type": "RELATIONSHIP_UNIQUENESS",
+            "entityType": "RELATIONSHIP",
+            "labelsOrTypes": [
+              "TARGET_DEVICE"
+            ],
+            "properties": [
+              "rel_id"
+            ],
+            "ownedIndex": "kg21_target_device_id"
+          },
+          {
+            "name": "kg21_target_domain_id",
+            "type": "RELATIONSHIP_UNIQUENESS",
+            "entityType": "RELATIONSHIP",
+            "labelsOrTypes": [
+              "TARGET_DOMAIN"
+            ],
+            "properties": [
+              "rel_id"
+            ],
+            "ownedIndex": "kg21_target_domain_id"
+          }
+        ],
+        "indexes": [
+          {
+            "name": "index_343aff4e",
+            "type": "LOOKUP",
+            "entityType": "NODE",
+            "labelsOrTypes": null,
+            "properties": null,
+            "owningConstraint": null,
+            "state": "ONLINE"
+          },
+          {
+            "name": "index_f7700477",
+            "type": "LOOKUP",
+            "entityType": "RELATIONSHIP",
+            "labelsOrTypes": null,
+            "properties": null,
+            "owningConstraint": null,
+            "state": "ONLINE"
+          },
+          {
+            "name": "kg21_actor_account_id",
+            "type": "RANGE",
+            "entityType": "RELATIONSHIP",
+            "labelsOrTypes": [
+              "ACTOR_ACCOUNT"
+            ],
+            "properties": [
+              "rel_id"
+            ],
+            "owningConstraint": "kg21_actor_account_id",
+            "state": "ONLINE"
+          },
+          {
+            "name": "kg21_auth_host_time",
+            "type": "RANGE",
+            "entityType": "NODE",
+            "labelsOrTypes": [
+              "Authentication"
+            ],
+            "properties": [
+              "environment_id",
+              "host_scope",
+              "record_time_ms"
+            ],
+            "owningConstraint": null,
+            "state": "ONLINE"
+          },
+          {
+            "name": "kg21_destination_ip_id",
+            "type": "RANGE",
+            "entityType": "RELATIONSHIP",
+            "labelsOrTypes": [
+              "DESTINATION_IP"
+            ],
+            "properties": [
+              "rel_id"
+            ],
+            "owningConstraint": "kg21_destination_ip_id",
+            "state": "ONLINE"
+          },
+          {
+            "name": "kg21_dns_answer_domain_id",
+            "type": "RANGE",
+            "entityType": "RELATIONSHIP",
+            "labelsOrTypes": [
+              "DNS_ANSWER_DOMAIN"
+            ],
+            "properties": [
+              "rel_id"
+            ],
+            "owningConstraint": "kg21_dns_answer_domain_id",
+            "state": "ONLINE"
+          },
+          {
+            "name": "kg21_dns_answer_ip_id",
+            "type": "RANGE",
+            "entityType": "RELATIONSHIP",
+            "labelsOrTypes": [
+              "DNS_ANSWER_IP"
+            ],
+            "properties": [
+              "rel_id"
+            ],
+            "owningConstraint": "kg21_dns_answer_ip_id",
+            "state": "ONLINE"
+          },
+          {
+            "name": "kg21_entity_id",
+            "type": "RANGE",
+            "entityType": "NODE",
+            "labelsOrTypes": [
+              "Entity"
+            ],
+            "properties": [
+              "entity_id"
+            ],
+            "owningConstraint": "kg21_entity_id",
+            "state": "ONLINE"
+          },
+          {
+            "name": "kg21_entity_value",
+            "type": "RANGE",
+            "entityType": "NODE",
+            "labelsOrTypes": [
+              "Entity"
+            ],
+            "properties": [
+              "environment_id",
+              "entity_type",
+              "identity_value"
+            ],
+            "owningConstraint": null,
+            "state": "ONLINE"
+          },
+          {
+            "name": "kg21_event_id",
+            "type": "RANGE",
+            "entityType": "NODE",
+            "labelsOrTypes": [
+              "Event"
+            ],
+            "properties": [
+              "record_id"
+            ],
+            "owningConstraint": "kg21_event_id",
+            "state": "ONLINE"
+          },
+          {
+            "name": "kg21_event_scope_class_time",
+            "type": "RANGE",
+            "entityType": "NODE",
+            "labelsOrTypes": [
+              "Event"
+            ],
+            "properties": [
+              "environment_id",
+              "class_uid",
+              "record_time_ms"
+            ],
+            "owningConstraint": null,
+            "state": "ONLINE"
+          },
+          {
+            "name": "kg21_event_sensor_flow",
+            "type": "RANGE",
+            "entityType": "NODE",
+            "labelsOrTypes": [
+              "Event"
+            ],
+            "properties": [
+              "environment_id",
+              "sensor_scope",
+              "native_flow_id"
+            ],
+            "owningConstraint": null,
+            "state": "ONLINE"
+          },
+          {
+            "name": "kg21_has_account_id",
+            "type": "RANGE",
+            "entityType": "RELATIONSHIP",
+            "labelsOrTypes": [
+              "HAS_ACCOUNT"
+            ],
+            "properties": [
+              "rel_id"
+            ],
+            "owningConstraint": "kg21_has_account_id",
+            "state": "ONLINE"
+          },
+          {
+            "name": "kg21_observed_on_id",
+            "type": "RANGE",
+            "entityType": "RELATIONSHIP",
+            "labelsOrTypes": [
+              "OBSERVED_ON"
+            ],
+            "properties": [
+              "rel_id"
+            ],
+            "owningConstraint": "kg21_observed_on_id",
+            "state": "ONLINE"
+          },
+          {
+            "name": "kg21_queries_domain_id",
+            "type": "RANGE",
+            "entityType": "RELATIONSHIP",
+            "labelsOrTypes": [
+              "QUERIES_DOMAIN"
+            ],
+            "properties": [
+              "rel_id"
+            ],
+            "owningConstraint": "kg21_queries_domain_id",
+            "state": "ONLINE"
+          },
+          {
+            "name": "kg21_references_id",
+            "type": "RANGE",
+            "entityType": "RELATIONSHIP",
+            "labelsOrTypes": [
+              "REFERENCES"
+            ],
+            "properties": [
+              "rel_id"
+            ],
+            "owningConstraint": "kg21_references_id",
+            "state": "ONLINE"
+          },
+          {
+            "name": "kg21_requests_url_id",
+            "type": "RANGE",
+            "entityType": "RELATIONSHIP",
+            "labelsOrTypes": [
+              "REQUESTS_URL"
+            ],
+            "properties": [
+              "rel_id"
+            ],
+            "owningConstraint": "kg21_requests_url_id",
+            "state": "ONLINE"
+          },
+          {
+            "name": "kg21_source_device_id",
+            "type": "RANGE",
+            "entityType": "RELATIONSHIP",
+            "labelsOrTypes": [
+              "SOURCE_DEVICE"
+            ],
+            "properties": [
+              "rel_id"
+            ],
+            "owningConstraint": "kg21_source_device_id",
+            "state": "ONLINE"
+          },
+          {
+            "name": "kg21_source_ip_id",
+            "type": "RANGE",
+            "entityType": "RELATIONSHIP",
+            "labelsOrTypes": [
+              "SOURCE_IP"
+            ],
+            "properties": [
+              "rel_id"
+            ],
+            "owningConstraint": "kg21_source_ip_id",
+            "state": "ONLINE"
+          },
+          {
+            "name": "kg21_target_device_id",
+            "type": "RANGE",
+            "entityType": "RELATIONSHIP",
+            "labelsOrTypes": [
+              "TARGET_DEVICE"
+            ],
+            "properties": [
+              "rel_id"
+            ],
+            "owningConstraint": "kg21_target_device_id",
+            "state": "ONLINE"
+          },
+          {
+            "name": "kg21_target_domain_id",
+            "type": "RANGE",
+            "entityType": "RELATIONSHIP",
+            "labelsOrTypes": [
+              "TARGET_DOMAIN"
+            ],
+            "properties": [
+              "rel_id"
+            ],
+            "owningConstraint": "kg21_target_domain_id",
+            "state": "ONLINE"
+          }
+        ],
+        "v21_catalog_exact": true
+      }
+    }
+  },
+  "constraints": {
+    "logs_sent": 0,
+    "job_created": false,
+    "offset_reset": false,
+    "topic_deleted": false,
+    "compose_changed": false,
+    "commit_created": false
+  },
+  "outcome": "PASS"
+}

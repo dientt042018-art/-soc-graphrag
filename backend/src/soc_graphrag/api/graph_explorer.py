@@ -22,7 +22,13 @@ from soc_graphrag.core.config import PROJECT_ROOT
 from soc_graphrag.modules.evidence_access import retrieval as evidence
 from soc_graphrag.modules.evidence_access.graph import EventFilter, GraphQueryService
 from soc_graphrag.modules.evidence_access.inspector import EvidenceInspector
-from soc_graphrag.modules.knowledge_graph.schema_v21 import RELATIONSHIP_TARGETS
+from soc_graphrag.modules.knowledge_graph.schema_v21 import (
+    RELATIONSHIP_TARGETS,
+    REPLAY_FIELDS,
+    SOURCE_TYPES,
+)
+from soc_graphrag.modules.source_registry.repository import SourceRepository
+from soc_graphrag.modules.source_registry.scope import scope_metadata
 
 MAX_INT = 2**53 - 1
 logger = logging.getLogger(__name__)
@@ -83,6 +89,20 @@ class GetEvent(StrictRequest):
     record_id: RecordID
 
 
+class GetSubgraph(StrictRequest):
+    operation: Literal["GetSubgraph"]
+    filters: Filters = Field(default_factory=Filters)
+    record_ids: list[RecordID] = Field(default_factory=list, max_length=50)
+    entity_ids: list[Digest] = Field(default_factory=list, max_length=50)
+
+    @model_validator(mode="after")
+    def unique_seeds(self):
+        if (len(set(self.record_ids)) != len(self.record_ids)
+                or len(set(self.entity_ids)) != len(self.entity_ids)):
+            raise ValueError("Duplicate graph seed")
+        return self
+
+
 class ExpandEntity(Page):
     operation: Literal["ExpandEntity"]
     entity_id: Digest
@@ -110,7 +130,7 @@ class InspectEvidence(StrictRequest):
 
 
 ExplorerRequest = Annotated[
-    FindEvents | FindEntities | GetEvent | ExpandEntity | CorrelateEvent | InspectEvidence,
+    FindEvents | FindEntities | GetEvent | GetSubgraph | ExpandEntity | CorrelateEvent | InspectEvidence,
     Field(discriminator="operation"),
 ]
 
@@ -169,6 +189,37 @@ def create_app(make_reader: Callable[[], GraphQueryService], *, port: int) -> Fa
     def index():
         return RedirectResponse("/explorer/")
 
+    @app.get("/api/explorer/context")
+    def context():
+        try:
+            with query_lock:
+                reader = make_reader()
+                reader.events(limit=1)
+                environment_id = reader.environment_id
+                with reader.service.state.database.read_only() as connection:
+                    registry = SourceRepository(connection)
+                    environment = registry.get_environment(environment_id)
+                    sources = registry.list_sources(environment_id)
+                plan = reader.service.replay_plan
+                scopes = {}
+                if plan is not None and str(plan.environment_id) == environment_id:
+                    for assignment in plan.assignments:
+                        metadata = scope_metadata(plan, assignment)
+                        for field in REPLAY_FIELDS:
+                            if field in metadata:
+                                scopes[metadata[field]] = f"{field} · {assignment.host_partition}"
+                return {
+                    "environment_id": environment_id,
+                    "environment_name": environment.name,
+                    "target_id": reader.target_id,
+                    "sources": [{"source_id": entry.source_id, "name": entry.name} for entry in sources],
+                    "scopes": [{"token": token, "label": scopes[token]} for token in sorted(scopes)],
+                    "event_types": sorted({event_type for _, event_type in SOURCE_TYPES.values()}),
+                }
+        except Exception as exc:
+            logger.warning("Explorer context unavailable (%s)", type(exc).__name__)
+            return JSONResponse({"detail": "Explorer context unavailable"}, status_code=503)
+
     @app.post("/api/explorer")
     def query(body: ExplorerRequest):
         # The shared runtime target lock is nonblocking, even between readers.
@@ -176,6 +227,20 @@ def create_app(make_reader: Callable[[], GraphQueryService], *, port: int) -> Fa
         try:
             with query_lock:
                 reader = make_reader()
+                if isinstance(body, GetSubgraph):
+                    result = reader.visualization(
+                        filters=EventFilter(**body.filters.model_dump()),
+                        record_ids=body.record_ids, entity_ids=body.entity_ids,
+                    )
+                    response = JSONResponse({
+                        "version": "graph-visualization-1.0.0",
+                        "context": {"environment_id": reader.environment_id, "target_id": reader.target_id},
+                        **result,
+                    })
+                    if len(response.body) > evidence.MAX_BUNDLE_BYTES:
+                        return JSONResponse({"detail": "Graph response exceeds byte limit. Narrow filters."},
+                                            status_code=413)
+                    return response
                 if isinstance(body, InspectEvidence):
                     service = EvidenceInspector(reader)
                 else:

@@ -1,0 +1,198 @@
+{
+  "event_types": {
+    "alert": {
+      "class_uid": 2004,
+      "meaning": "Suricata network detection alert.",
+      "limitations": "Not proof of compromise or an incident."
+    },
+    "flow": {
+      "class_uid": 4001,
+      "meaning": "Suricata observed network communication between endpoints.",
+      "limitations": "Not necessarily an application request."
+    },
+    "dns": {
+      "class_uid": 4003,
+      "meaning": "Suricata observed name resolution (queries/responses).",
+      "limitations": "Does not prove a subsequent web connection."
+    },
+    "http_request": {
+      "class_uid": 4002,
+      "meaning": "Apache observed HTTP request.",
+      "limitations": "Not proof of successful access or compromise."
+    },
+    "ssh_login_accepted": {
+      "class_uid": 3002,
+      "meaning": "OpenSSH accepted SSH authentication.",
+      "limitations": "Not proof of unauthorized access or a corresponding PAM session."
+    },
+    "user_auth": {
+      "class_uid": 3002,
+      "meaning": "Linux Audit USER_AUTH authentication operation and outcome.",
+      "limitations": "Not necessarily SSH or a completed login."
+    },
+    "user_acct": {
+      "class_uid": 3002,
+      "meaning": "Linux Audit USER_ACCT account check.",
+      "limitations": "Success does not imply authentication or login succeeded."
+    },
+    "user_start": {
+      "class_uid": 3002,
+      "meaning": "Linux Audit USER_START session-start operation.",
+      "limitations": "Does not identify its matching SSH record."
+    }
+  },
+  "entity_types": {
+    "Account": {
+      "literal_type": "USERNAME",
+      "meaning": "Observed account name or scoped identifier, not a proven person."
+    },
+    "IPAddress": {
+      "literal_type": "IP",
+      "meaning": "Observed network address, not a unique user/device."
+    },
+    "Device": {
+      "literal_type": "HOSTNAME",
+      "meaning": "Observed hostname or scoped device identifier."
+    },
+    "Domain": {
+      "literal_type": "DOMAIN",
+      "meaning": "Recorded DNS name, not necessarily an accessed resource."
+    },
+    "URL": {
+      "literal_type": "URL",
+      "meaning": "Observed web resource identifier.",
+      "limitations": "No supported URL observation scope in the current Planner."
+    }
+  },
+  "relationship_roles": {
+    "SOURCE_IP": {
+      "from": "Event",
+      "to": [
+        "IPAddress"
+      ],
+      "meaning": "Observed source network address."
+    },
+    "DESTINATION_IP": {
+      "from": "Event",
+      "to": [
+        "IPAddress"
+      ],
+      "meaning": "Observed destination network address."
+    },
+    "HAS_ACCOUNT": {
+      "from": "Event",
+      "to": [
+        "Account"
+      ],
+      "meaning": "Account associated with the event; does not by itself identify the actor."
+    },
+    "ACTOR_ACCOUNT": {
+      "from": "Event",
+      "to": [
+        "Account"
+      ],
+      "meaning": "Account recorded in the actor role."
+    },
+    "SOURCE_DEVICE": {
+      "from": "Event",
+      "to": [
+        "Device"
+      ],
+      "meaning": "Device recorded in the source role."
+    },
+    "TARGET_DEVICE": {
+      "from": "Event",
+      "to": [
+        "Device"
+      ],
+      "meaning": "Device recorded in the target role."
+    },
+    "OBSERVED_ON": {
+      "from": "Event",
+      "to": [
+        "Device"
+      ],
+      "meaning": "Device on which the event was observed, not necessarily its target."
+    },
+    "QUERIES_DOMAIN": {
+      "from": "Event",
+      "to": [
+        "Domain"
+      ],
+      "meaning": "Domain queried in DNS activity."
+    },
+    "DNS_ANSWER_IP": {
+      "from": "Event",
+      "to": [
+        "IPAddress"
+      ],
+      "meaning": "IP address recorded in a DNS answer."
+    },
+    "DNS_ANSWER_DOMAIN": {
+      "from": "Event",
+      "to": [
+        "Domain"
+      ],
+      "meaning": "Domain recorded in a DNS answer."
+    },
+    "TARGET_DOMAIN": {
+      "from": "Event",
+      "to": [
+        "Domain"
+      ],
+      "meaning": "Domain recorded in the target role."
+    },
+    "REQUESTS_URL": {
+      "from": "Event",
+      "to": [
+        "URL"
+      ],
+      "meaning": "Web resource requested in the event."
+    },
+    "REFERENCES": {
+      "from": "Event",
+      "to": [
+        "Account",
+        "Device",
+        "Domain",
+        "IPAddress",
+        "URL"
+      ],
+      "meaning": "Generic reference to a recorded identifier; not a specific actor, source, destination or causal link."
+    }
+  },
+  "status_values": {
+    "1": {
+      "meaning": "Success",
+      "evaluation_example": "user_acct successful account check"
+    },
+    "2": {
+      "meaning": "Failure",
+      "evaluation_example": "user_auth failed authentication"
+    },
+    "guidance": "Meanings evidenced by supplied evaluation expectations (failure also in selector). Only use for relevant recorded outcome; not all subtypes have status_id. Not HTTP response_code or DNS rcode. Do not infer event subtype from status."
+  },
+  "capabilities": {
+    "FindEvents": "Find events in the authorized source/scope set. Source, scope and time filters are optional. Direct IP/account matches are observations, not directional or resolved identities.",
+    "FindEntities": "Discover scoped entities by type/value; no Event time or source filter.",
+    "GetEvent": "Retrieve an identifiable event and its observations.",
+    "ExpandEntity": "Retrieve events linked to an Entity ID with Event filters and optional role.",
+    "CorrelateEvent": "Retrieve candidates and matching evidence using a supported rule and typed seed events.",
+    "AggregateEvents": "Count or group matching events; not distinct entities; exactness subject to execution limits.",
+    "InspectEvidence": "Inspect provenance/evidence of an identifiable event."
+  },
+  "correlation_rules": {
+    "EC.01": {
+      "seed_event_type": "alert",
+      "meaning": "Find network-flow candidates corresponding to an alert."
+    },
+    "EC.02": {
+      "seed_event_type": "dns",
+      "meaning": "Find network-flow candidates corresponding to DNS activity."
+    },
+    "EC.03-O": {
+      "seed_event_type": "ssh_login_accepted",
+      "meaning": "Find Linux Audit observation candidates relevant to accepted SSH login; does not establish a single session."
+    }
+  }
+}

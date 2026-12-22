@@ -74,8 +74,11 @@ def matches_event(props: dict, f: EventFilter) -> bool:
         if value is not None and props.get(key) != value:
             return False
     time = props.get("record_time_ms")
+    scopes = event_scopes(props)
     return (
-        (f.scope is None or f.scope in event_scopes(props))
+        (not f.source_ids or props.get("source_id") in f.source_ids)
+        and (f.scope is None or f.scope in scopes)
+        and (not f.scopes or not scopes.isdisjoint(f.scopes))
         and (f.start_ms is None or (type(time) is int and f.start_ms <= time))
         and (f.end_ms is None or (type(time) is int and time <= f.end_ms))
         and (f.observed_ip is None or f.observed_ip in props.get("observed_ips", ()))

@@ -1,0 +1,50 @@
+.pipeline {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  container: pipeline / inline-size;
+}
+.pipeline-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.pipeline-heading h1 { margin: 0 0 12px; }
+.pipeline-picker { display: grid; gap: 4px; width: min(250px, 70vw); }
+.pipeline-kpis, .pipeline-services, .pipeline-flow { display: grid; gap: 12px; }
+.pipeline-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.pipeline-kpis .ant-card, .pipeline .ant-card, .pipeline-flow > li { min-width: 0; }
+.pipeline-metric-title, .pipeline-stage-name { display: flex; align-items: center; gap: 7px; font-weight: 600; }
+.pipeline-metric-title svg, .pipeline-stage-name svg { color: var(--color-primary); flex: none; }
+.pipeline-value { font-size: 1.7rem; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.4; }
+.pipeline-muted { color: var(--color-muted); font-size: 0.82rem; overflow-wrap: anywhere; }
+.pipeline-flow, .pipeline-services { list-style: none; padding: 0; margin: 0; }
+.pipeline-flow { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 18px; }
+.pipeline-flow > li { position: relative; }
+.pipeline-stage, .pipeline-services > li {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 9px;
+}
+.pipeline-stage { height: 100%; display: grid; justify-items: start; align-content: start; gap: 6px; }
+.pipeline-stage-name { min-height: 2.75em; line-height: 1.25; overflow-wrap: anywhere; }
+.pipeline-arrow { position: absolute; inset: 15px auto auto -17px; color: var(--color-muted); }
+.pipeline-services { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.pipeline-services li > div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px; }
+.pipeline :is(.pipeline-flow, .pipeline-services) .ant-tag { margin-inline-end: 0; }
+.pipeline-table-note { margin: 8px 0 0; }
+
+@container pipeline (max-width: 1110px) {
+  .pipeline-flow { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .pipeline-stage { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .pipeline-stage-name { min-height: 0; margin-inline-end: auto; }
+  .pipeline-arrow { inset: -15px auto auto 10px; transform: rotate(90deg); }
+}
+@container pipeline (max-width: 730px) {
+  .pipeline-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container pipeline (max-width: 390px) {
+  .pipeline-kpis, .pipeline-services { grid-template-columns: minmax(0, 1fr); }
+}

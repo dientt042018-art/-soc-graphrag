@@ -1,0 +1,42 @@
+.rag-page { display: grid; gap: 16px; min-width: 0; container: rag / inline-size; }
+.rag-page > h1 { margin: 0; }
+.rag-context,.rag-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.rag-context { justify-content: space-between; }
+.rag-context label,.rag-filters label { display: grid; gap: 4px; min-width: 0; }
+.rag-context label { min-width: 180px; }
+.rag-context .ant-tag { white-space: normal; }
+.rag-advanced { margin-top: 10px; }
+.rag-advanced summary,.rag-response summary,.rag-execution summary { cursor: pointer; }
+.rag-filters { display: grid; gap: 10px; margin-top: 12px; grid-template-columns: repeat(3, minmax(0,1fr)); }
+.rag-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .86fr); gap: 14px; align-items: start; }
+.rag-column { min-width: 0; display: grid; gap: 12px; }
+.rag-result-card,.rag-workspace { min-width: 0; overflow-wrap: anywhere; }
+.rag-result-card .ant-card-body,.rag-workspace .ant-tabs-content-holder { max-height: min(65vh, 680px); overflow: auto; }
+.rag-workspace .ant-tabs-nav { margin: 0 0 10px; }
+.rag-composer { display: grid; gap: 10px; }
+.rag-composer .ant-btn { justify-self: start; }
+.rag-response { display: grid; gap: 10px; }
+.rag-response h2,.rag-response h3,.rag-execution h3 { margin: 0 0 6px; font-size: 15px; }
+.rag-answer { margin: 0; white-space: pre-wrap; line-height: 1.65; }
+.rag-section { padding-top: 8px; border-top: 1px solid var(--color-border); }
+.rag-section ul,.rag-diagnostics ul { margin: 4px 0; padding-inline-start: 21px; }
+.rag-muted { color: var(--color-muted); font-size: 13px; }
+.rag-citation { padding: 1px 6px; cursor: pointer; color: var(--color-primary); border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-background); font: inherit; }
+.rag-assessment { margin-top: 8px; padding: 7px; border: 1px solid var(--color-border); border-radius: var(--radius); }
+.rag-stage { height: 330px; position: relative; margin-top: 8px; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-background); }
+.rag-stage .kg-canvas { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
+.rag-workspace .kg-legend { display: flex; flex-wrap: wrap; list-style: none; gap: 8px; margin: 8px 0; padding: 0; color: var(--color-muted); font-size: 12px; }
+.rag-workspace .kg-legend li { display: flex; align-items: center; gap: 4px; }
+.rag-workspace .kg-legend span { border-radius: 50%; width: 8px; height: 8px; }
+.rag-table { overflow: auto; }
+.rag-table table { width: 100%; border-collapse: collapse; text-align: start; }
+.rag-table :is(td,th) { text-align: start; padding: 5px; border-bottom: 1px solid var(--color-border); }
+.rag-evidence-list { display: grid; gap: 5px; list-style: none; margin: 0; padding: 0; }
+.rag-evidence-list li { border: 1px solid var(--color-border); border-radius: var(--radius); }
+.rag-evidence-list li[data-selected='true'] { border-color: var(--color-primary); }
+.rag-evidence-list li > .ant-btn { text-align: start; align-items: start; width: 100%; height: auto; display: grid; white-space: normal; }
+.rag-ref-label { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.rag-evidence-list details { padding: 0 9px 8px; }
+.rag-execution dl > div { display: flex; justify-content: space-between; gap: 8px; }
+@container rag (max-width: 960px) { .rag-layout { grid-template-columns: minmax(0, 1fr); } }
+@container rag (max-width: 660px) { .rag-filters { grid-template-columns: minmax(0, 1fr); } }

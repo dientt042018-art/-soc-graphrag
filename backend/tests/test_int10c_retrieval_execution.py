@@ -1,6 +1,6 @@
 import json
 import runpy
-from dataclasses import asdict, replace
+from dataclasses import replace
 from uuid import uuid4
 
 import pytest
@@ -10,7 +10,7 @@ from test_int09c_evidence_retrieval import graph as graph
 from test_int09c_evidence_retrieval import service as service
 from test_int09c_evidence_retrieval import setup as setup
 from test_int09c_evidence_retrieval import valid_report as valid_report
-from test_int10a_query_understanding import objective, ready, reference, run
+from test_int10a_query_understanding import literal, objective, ready, reference, run
 from test_kg_int01c import Rows
 
 from soc_graphrag.core.config import PROJECT_ROOT
@@ -51,7 +51,6 @@ def prepare(
     *objectives,
     budget=None,
     question="Show evidence",
-    intent="LOOKUP",
     time=None,
     **authority,
 ):
@@ -65,7 +64,7 @@ def prepare(
         | authority
     )
     query = run(
-        ready(*objectives, intent=intent),
+        ready(*objectives),
         QueryRequest(question=question, context=context, time=time),
     )
     result = RetrievalPlanner(budget).plan(query)
@@ -91,6 +90,50 @@ def test_paged_reads_and_exact_aggregate(service, graph):
     assert ExecutionResult.model_validate_json(result.model_dump_json()) == result
 
 
+def test_observed_search_and_count_use_intersection_of_authorized_sets(service, graph):
+    scoped_id = next(iter(graph[4]))
+    scoped = service.retrieve(GetEvent(scoped_id)).data["events"][0]["props"]
+    scopes = (scoped["host_scope"], scoped["account_observation_scope"])
+    sources = (scoped["source_id"], str(uuid4()))
+    subjects = [literal("jhall", "USERNAME")]
+    spy = Spy(service)
+    result = execute(
+        spy,
+        objective(subjects=subjects),
+        objective("count", expected="COUNT", subjects=subjects),
+        question="Find and count events observing account jhall.",
+        allow_all_sources=False,
+        allowed_source_ids=sources,
+        allowed_scopes=scopes,
+    )
+    assert result.status == "COMPLETE"
+    assert set(result.evidence_set.events) == graph[4]
+    assert result.objectives[1].exact_count == len(graph[4])
+    assert len(spy.calls) == 2
+    assert all(
+        call.filters.source_ids == sources and call.filters.scopes == scopes
+        for call in spy.calls
+    )
+
+    outside = execute(
+        service,
+        objective(subjects=subjects),
+        question="Find events observing account jhall.",
+        allow_all_sources=False,
+        allowed_source_ids=(str(uuid4()), str(uuid4())),
+        allowed_scopes=scopes,
+    )
+    assert outside.status == "COMPLETE" and not outside.evidence_set.events
+
+    unfiltered = execute(
+        service,
+        objective(subjects=subjects),
+        question="Find events observing account jhall.",
+    )
+    assert unfiltered.status == "COMPLETE"
+    assert set(unfiltered.evidence_set.events) == graph[4] | {graph[5]}
+
+
 @pytest.mark.parametrize(
     "output,request_type",
     [("OBSERVATIONS", GetEvent), ("EVIDENCE_DETAILS", InspectEvidence)],
@@ -100,7 +143,7 @@ def test_event_binding_and_lineage(service, graph, output, request_type):
     result = execute(
         spy,
         objective(),
-        objective("b", subjects=[reference()], depends=["a"], expected=output),
+        objective("b", subjects=[reference()], expected=output),
     )
     assert result.status == "COMPLETE", result
     ids = graph[4] | {graph[5]}
@@ -323,9 +366,9 @@ def test_bundle_authority_violation_aborts_other_steps(service, graph):
     )
     selected = selected or str(uuid4())
 
-    def transform(req, _bundle):
+    def transform(req, original):
         broad = service.retrieve(FindEvents(limit=req.limit))
-        return replace(broad, request=asdict(req))
+        return replace(broad, request=original.request)
 
     spy = Spy(service, transform)
     result = execute(
@@ -431,7 +474,6 @@ def test_correlation_empty_vs_incomplete(
         allowed_scopes=(scope,),
         selected_scope=scope,
         mode=Mode.INVESTIGATION,
-        intent="INVESTIGATE",
     )
     assert result.status == ("PARTIAL" if insufficient else "COMPLETE"), result
     assert {r.record_id for r in spy.calls if isinstance(r, CorrelateEvent)} == graph[4]
@@ -567,9 +609,9 @@ def test_runtime_benchmark_uses_projected_alert_occurrences(
     baseline = benchmark_baseline(service, graph)
     rid = sorted(graph[4])[0]
     events = service.graph.events
+    find_events = service.graph.find_events
 
-    def alert_projection(**kwargs):
-        page = events(**kwargs)
+    def alert_projection(page):
         rows = []
         for row in page["items"]:
             props = row["props"]
@@ -593,7 +635,14 @@ def test_runtime_benchmark_uses_projected_alert_occurrences(
             rows.append(row | {"props": props})
         return page | {"items": rows}
 
-    monkeypatch.setattr(service.graph, "events", alert_projection)
+    monkeypatch.setattr(
+        service.graph, "events", lambda **kwargs: alert_projection(events(**kwargs))
+    )
+    monkeypatch.setattr(
+        service.graph,
+        "find_events",
+        lambda *args, **kwargs: alert_projection(find_events(*args, **kwargs)),
+    )
     public = service.retrieve(FindEvents())
     alert = next(
         row["props"]

@@ -6,6 +6,7 @@ from test_int10a_query_understanding import (
     literal,
     objective,
     ready,
+    reference,
     request,
     run,
 )
@@ -223,7 +224,7 @@ def test_correlation_wont_use_unrelated_identity_scope(cases):
     )
 
 
-def test_scope_partitions_for_entities_and_no_assumed_union_for_counts(cases):
+def test_scope_partitions_for_entities_and_single_aggregate_for_scope_union(cases):
     case = cases["U28"]
     host_a = cases["U22"].request.context.selected_scope
     host_b = cases["U24"].request.context.selected_scope
@@ -234,12 +235,19 @@ def test_scope_partitions_for_entities_and_no_assumed_union_for_counts(cases):
     request_ = case.request.model_copy(update={"context": context})
     discovery = run(case.oracle.model_dump(mode="json"), request_)
     assert PLANNER.plan(discovery).plan.steps[0].parameters.scopes == scopes
+    mixed = context.model_copy(update={"allowed_scopes": (*scopes, host_a)})
+    mixed_request = case.request.model_copy(update={"context": mixed})
+    mixed_discovery = run(case.oracle.model_dump(mode="json"), mixed_request)
+    assert PLANNER.plan(mixed_discovery).plan.steps[0].parameters.scopes == scopes
     assert (
         RetrievalPlanner(RetrievalBudget(max_tool_calls=1)).plan(discovery).reason
         == "RETRIEVAL_CALL_BUDGET_EXCEEDED"
     )
-    counted = run(ready(objective(expected="COUNT"), intent="COUNT"), request_)
-    assert PLANNER.plan(counted).reason == "SCOPE_SET_NOT_EXPRESSIBLE_BY_OPERATION"
+    counted = run(ready(objective(expected="COUNT")), request_)
+    (step,) = PLANNER.plan(counted).plan.steps
+    assert step.operation == "AggregateEvents"
+    assert step.parameters.filters.scopes == scopes
+    assert step.parameters.filters.scope is None
     unrelated = case.request.context.model_copy(
         update={"allowed_scopes": (host_a,), "selected_scope": host_a}
     )
@@ -260,10 +268,9 @@ def test_source_allowlist_cannot_be_widened():
         0
     ].parameters.filters.source_id == str(one)
     multi = request(allow_all_sources=False, allowed_source_ids=(one, two))
-    assert (
-        PLANNER.plan(run(doc, multi)).reason
-        == "SOURCE_SET_NOT_EXPRESSIBLE_BY_OPERATION"
-    )
+    (step,) = PLANNER.plan(run(doc, multi)).plan.steps
+    assert step.parameters.filters.source_ids == (str(one), str(two))
+    assert step.parameters.filters.source_id is None
 
 
 def test_scope_from_another_environment_is_blocked(cases):
@@ -292,6 +299,67 @@ def test_filtered_direct_event_lookup_and_missing_capability_block():
     assert (
         PLANNER.plan(run(draft, denied)).reason == "REQUIRED_OPERATION_NOT_AUTHORIZED"
     )
+    allowed = request(
+        f"Read {event_id}", capabilities=frozenset({Capability.GET_EVENT})
+    )
+    result = run(draft, allowed)
+    assert result.status == "READY"
+    assert PLANNER.plan(result).plan.steps[0].operation == "GetEvent"
+
+
+def test_event_reference_uses_get_event_even_without_find_events_permission():
+    event_id = str(uuid5(NAMESPACE_URL, "detail-seed"))
+    req = request(
+        f"Read {event_id} and retrieve its detail.",
+        capabilities=frozenset({Capability.GET_EVENT}),
+    )
+    result = run(
+        ready(
+            objective("detail", subjects=[reference("seed")]),
+            objective("seed", subjects=[literal(event_id, "EVENT_ID")]),
+        ),
+        req,
+    )
+    planned = PLANNER.plan(result)
+    assert planned.status is PlanStatus.READY
+    seed, detail = planned.plan.steps
+    assert seed.operation == detail.operation == "GetEvent"
+    assert detail.dependencies == ("seed",)
+    assert detail.input_bindings[0].upstream_step_id == "seed"
+
+
+def test_planner_refuses_to_discard_an_unsupported_observed_hostname():
+    draft = ready(objective(subjects=[literal("node.example", "HOSTNAME")]))
+    result = run(draft, request("Find events observing node.example."))
+    assert result.status == "READY"
+    assert PLANNER.plan(result).reason == "LITERAL_TYPE_NOT_SUPPORTED_BY_OPERATION"
+
+
+def test_redundant_bound_entity_type_preserves_the_existing_operation():
+    req = request("Find accounts and their events.")
+    seed = objective("account", fields={"entity_type": "Account"}, expected="ENTITIES")
+    consumer = objective("activity", subjects=[reference("account", "ENTITIES")])
+    baseline = PLANNER.plan(run(ready(seed, consumer), req))
+    assert baseline.status is PlanStatus.READY
+    consumer["constraints"]["entity_type"] = "Account"
+    assert PLANNER.plan(run(ready(seed, consumer), req)) == baseline
+    consumer["constraints"]["entity_type"] = "Device"
+    assert PLANNER.plan(run(ready(seed, consumer), req)).reason == "ENTITY_SEED_TYPE_MISMATCH"
+    consumer["subjects"] = []
+    assert PLANNER.plan(run(ready(seed, consumer), req)).reason == "EVENT_ENTITY_TYPE_FILTER_UNSUPPORTED"
+
+
+def test_distinct_typed_dependencies_still_require_single_binding():
+    result = run(
+        ready(
+            objective("alerts", fields={"source_event_type": "alert"}),
+            objective("dns", fields={"source_event_type": "dns"}),
+            objective("detail", subjects=[reference("dns"), reference("alerts")]),
+        )
+    )
+    assert result.status == "READY"
+    assert result.objectives[-1].depends_on == ("dns", "alerts")
+    assert PLANNER.plan(result).reason == "DEPENDENCY_REQUIRES_SINGLE_TYPED_REFERENCE"
 
 
 def test_exact_aggregate_never_sums_over_multiple_bound_entities(cases):

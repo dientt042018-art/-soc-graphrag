@@ -66,11 +66,15 @@ class AcquisitionRuntime:
             return False
 
     async def is_ready(self) -> bool:
-        if not self._running():
+        if not self.is_accepting():
             return False
+        return await self.is_topic_available() and self.is_accepting()
+
+    async def is_topic_available(self) -> bool:
+        """Share the existing coalesced read-only Kafka metadata check."""
         if self._probe is None or self._probe.done():
             self._probe = asyncio.create_task(run_sync(self._probe_topic))
-        return await asyncio.shield(self._probe) and self._running()
+        return await asyncio.shield(self._probe)
 
-    def _running(self) -> bool:
+    def is_accepting(self) -> bool:
         return self._open and self._coordinator.health().state is CoordinatorState.RUNNING

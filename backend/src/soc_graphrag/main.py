@@ -7,7 +7,10 @@ from fastapi.concurrency import contextmanager_in_threadpool, run_in_threadpool
 
 from soc_graphrag.api.acquisition import router as acquisition_router
 from soc_graphrag.api.acquisition_runtime import AcquisitionRuntime
+from soc_graphrag.api.dashboard import router as dashboard_router
+from soc_graphrag.api.graphrag import router as graphrag_router
 from soc_graphrag.api.health import router
+from soc_graphrag.api.pipeline import router as pipeline_router
 from soc_graphrag.api.source_registry import router as source_registry_router
 from soc_graphrag.bootstrap import open_infrastructure
 from soc_graphrag.core.config import Settings
@@ -43,6 +46,7 @@ def create_app(
         config = settings if settings is not None else await run_in_threadpool(Settings)
         async with contextmanager_in_threadpool(open_infrastructure(config)) as infrastructure:
             application.state.infrastructure = infrastructure
+            application.state.dashboard_settings = config
 
             def prepare() -> tuple[ProducerCoordinator, KafkaAdmin, AcquisitionService]:
                 coordinator = coordinator_factory(config)
@@ -71,8 +75,12 @@ def create_app(
                 await run_in_threadpool(_close_acquisition, coordinator)
 
     application = FastAPI(title="SOC GraphRAG", lifespan=lifespan)
+    application.state.graphrag_settings = settings
     application.include_router(router)
     application.include_router(source_registry_router)
+    application.include_router(dashboard_router)
+    application.include_router(pipeline_router)
+    application.include_router(graphrag_router)
     application.include_router(acquisition_router)
     return application
 

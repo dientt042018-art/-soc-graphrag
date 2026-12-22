@@ -17,9 +17,10 @@ from soc_graphrag.modules.query_understanding.models import (
 )
 from soc_graphrag.modules.query_understanding.prompts import build_prompt
 from soc_graphrag.modules.query_understanding.service import QueryUnderstandingService
+from soc_graphrag.modules.retrieval_planning import RetrievalPlanner
 
 FIXTURE = PROJECT_ROOT / "resources/query_understanding/soc_business_evaluation_v2.json"
-REVIEWS = PROJECT_ROOT / "docs/int10a_fix02_oracle_reviews.json"
+REVIEWS = PROJECT_ROOT / "docs/int10a_fixd_oracle_reviews.json"
 
 
 @pytest.fixture(scope="module")
@@ -76,35 +77,19 @@ def test_discovery_retains_scope_semantics_and_event_time(cases, case_id):
         ("U44", "USERNAME", "jhall"),
     ],
 )
-def test_unscoped_observed_event_query_still_requires_clarification(
+def test_observed_event_search_uses_authority_without_a_preselected_filter(
     cases, case_id, value_type, value
 ):
     case = cases[case_id]
 
-    def direct_lookup(draft):
-        draft.update(
-            status="READY",
-            intent="LOOKUP",
-            reason=None,
-            objectives=[
-                {
-                    "objective_id": "events",
-                    "goal": "Find observed value",
-                    "expected_output": "EVENTS",
-                    "subjects": [
-                        {"kind": "LITERAL", "value_type": value_type, "value": value}
-                    ],
-                    "constraints": {},
-                    "depends_on": [],
-                }
-            ],
-        )
-
-    for result in (replay(case), replay(case, edit=direct_lookup)):
-        assert (
-            result.status == "NEEDS_CLARIFICATION" and result.reason == "SCOPE_REQUIRED"
-        )
-        assert not result.objectives
+    result = replay(case)
+    assert result.status == "READY" and result.reason is None
+    (objective,) = result.objectives
+    (subject,) = objective.subjects
+    assert (subject.value_type, subject.value) == (value_type, value)
+    assert objective.expected_output == "EVENTS"
+    assert objective.constraints.source_id is objective.constraints.scope is None
+    assert ev.evaluate(case, result)["outcome"] == "PASS"
 
 
 def test_allowlist_survives_without_inventing_single_scope(cases):
@@ -116,7 +101,7 @@ def test_allowlist_survives_without_inventing_single_scope(cases):
     assert result.status == "READY" and result.objectives[0].constraints.scope is None
     assert result.request.context.allowed_scopes == (scope, other)
     system, text = build_prompt(request)
-    assert "Do not substitute an Entity pivot" in system
+    assert "Entity pivot for a request for all observed events" in system
     assert json.loads(text)["selection"]["has_identity_scope_allowlist"] is True
     assert scope not in text and other not in text
     selected = replay(
@@ -132,11 +117,14 @@ def test_discovery_does_not_accept_source_limited_or_outside_scope(cases):
     case = cases["U28"]
     sid = uuid4()
     limited = request_with(case, allow_all_sources=False, allowed_source_ids=(sid,))
-    assert replay(case, request=limited).reason == "UNSUPPORTED_CAPABILITY"
     filtered = request_with(case, selected_source_id=sid)
-    assert replay(case, request=filtered).reason == "UNSUPPORTED_CAPABILITY"
+    planner = RetrievalPlanner()
+    for scoped in (limited, filtered):
+        result = replay(case, request=scoped)
+        assert result.status == "READY"
+        assert planner.plan(result).reason == "ENTITY_DISCOVERY_REQUIRES_UNSCOPED_SOURCE_ACCESS"
     denied = request_with(case, capabilities=frozenset({Capability.FIND_EVENTS}))
-    assert replay(case, request=denied).reason == "UNSUPPORTED_CAPABILITY"
+    assert planner.plan(replay(case, request=denied)).reason == "REQUIRED_OPERATION_NOT_AUTHORIZED"
     scope = cases["U22"].request.context.selected_scope
     wrong = cases["U24"].request.context.selected_scope
     lookup = request_with(case, allowed_scopes=(scope,), selected_scope=scope)
@@ -164,13 +152,15 @@ def test_rejects_value_type_mix_and_fabricated_id(cases):
         pivot,
         capabilities=frozenset({Capability.FIND_ENTITIES, Capability.FIND_EVENTS}),
     )
-    assert replay(pivot, request=denied).reason == "UNSUPPORTED_CAPABILITY"
+    planner = RetrievalPlanner()
+    assert planner.plan(replay(pivot, request=denied)).reason == "REQUIRED_OPERATION_NOT_AUTHORIZED"
     exists = replay(
         pivot,
         request=denied,
         edit=lambda d: d["objectives"][1].update(expected_output="EXISTS"),
     )
-    assert exists.reason == "UNSUPPORTED_CAPABILITY"
+    assert exists.status == "READY"
+    assert planner.plan(exists).reason == "REQUIRED_OPERATION_NOT_AUTHORIZED"
 
 
 def test_rejects_temporal_rewrite_and_entity_only_time(cases):
@@ -190,24 +180,23 @@ def test_rejects_temporal_rewrite_and_entity_only_time(cases):
     assert replay(entity, request=timed).reason == "TIME_REQUIRED"
 
 
-def test_textual_time_is_required_on_each_pivot_branch(cases):
+def test_textual_time_is_bound_only_to_the_requested_pivot_branch(cases):
     case = cases["U15"]
     stamp = "2022-01-24T03:50:00Z"
+    ip = case.oracle.objectives[0].subjects[0].value
     request = QueryRequest(
-        question=case.request.question + " " + stamp, context=case.request.context
+        question=f"Find entities for IP {ip}, alerts linked to them since {stamp}, and all their linked web requests.",
+        context=case.request.context,
     )
     start = case.request.time.start_ms
 
-    def bind(draft, include_http):
+    def bind(draft):
         draft["objectives"][1]["constraints"]["start_ms"] = start
-        if include_http:
-            draft["objectives"][2]["constraints"]["start_ms"] = start
 
-    assert (
-        replay(case, request=request, edit=lambda d: bind(d, False)).reason
-        == "TIME_REQUIRED"
-    )
-    assert replay(case, request=request, edit=lambda d: bind(d, True)).status == "READY"
+    result = replay(case, request=request, edit=bind)
+    assert result.status == "READY"
+    assert [o.constraints.start_ms for o in result.objectives] == [None, start, None]
+    assert replay(case, request=request).reason == "TIME_REQUIRED"
 
 
 def test_offline_review_ledger_has_evidence_and_pending_requires_review(cases):

@@ -1,0 +1,593 @@
+{
+  "acceptance_checks": {
+    "counts": true,
+    "scope": true,
+    "scope_pre_envelope": true,
+    "ssh": true,
+    "warningSame": true
+  },
+  "dataset": "D:/SOC-Datasets/russellmitchell_development",
+  "focused_pytest": {
+    "dataset_case_included": true,
+    "exit_code": 0,
+    "kg08r2": 8,
+    "kg08r3": 11,
+    "passed": 19,
+    "real_pipeline_verified_separately": true,
+    "storage_scope_fixtures_used": true
+  },
+  "full_regression": {
+    "baseline_count": 122,
+    "baseline_not_observed": [],
+    "baseline_status_changes": {},
+    "exit_code": 1,
+    "matching_known_fail_or_error": {
+      "backend/tests/cdm_core/test_audit_classification_warnings.py::AuditClassificationWarningTests::test_conflict_includes_warnings_only_from_matches": "FAILED",
+      "backend/tests/cdm_core/test_audit_classification_warnings.py::AuditClassificationWarningTests::test_invalid_input_keeps_condition_issue_without_any_mapping_warnings": "FAILED",
+      "backend/tests/cdm_core/test_audit_classification_warnings.py::AuditClassificationWarningTests::test_no_match_discards_candidate_warnings": "FAILED",
+      "backend/tests/cdm_core/test_audit_classification_warnings.py::AuditClassificationWarningTests::test_unmatched_warning_does_not_leak_to_selected_mapping": "FAILED",
+      "backend/tests/cdm_core/test_audit_source_context.py::AuditSourceContextTests::test_mapping_input_without_time_context_is_not_populated_by_classifier": "FAILED",
+      "backend/tests/cdm_core/test_classification.py::ClassificationTests::test_index_hit_but_no_matching_condition": "FAILED",
+      "backend/tests/cdm_core/test_classification.py::ClassificationTests::test_invalid_condition_container_is_input_invalid": "FAILED",
+      "backend/tests/test_event_builder_service.py::test_rejects_upstream_classification_without_losing_findings[SOURCE_UNVERIFIED]": "FAILED",
+      "backend/tests/test_graph_sync_recovery.py::test_explicit_failed_retry_only_and_frozen_intent": "ERROR",
+      "backend/tests/test_graph_sync_recovery.py::test_initialization_and_unprepared_claim_recover_only_same_job": "ERROR",
+      "backend/tests/test_graph_sync_recovery.py::test_migration_0006_preserves_confirmed_state_and_legacy_unknown_intent": "ERROR",
+      "backend/tests/test_graph_sync_recovery.py::test_retry_budget_persists_across_restart[False]": "ERROR",
+      "backend/tests/test_graph_sync_recovery.py::test_retry_budget_persists_across_restart[True]": "ERROR",
+      "backend/tests/test_graph_sync_recovery.py::test_sqlite_ack_retry_does_not_write_graph_again": "ERROR",
+      "backend/tests/test_graph_synchronization.py::test_durable_intent_and_acknowledgement_failure[ack-after]": "ERROR",
+      "backend/tests/test_graph_synchronization.py::test_durable_intent_and_acknowledgement_failure[ack-before]": "ERROR",
+      "backend/tests/test_graph_synchronization.py::test_durable_intent_and_acknowledgement_failure[ack-storage-down]": "ERROR",
+      "backend/tests/test_graph_synchronization.py::test_durable_intent_and_acknowledgement_failure[unknown]": "ERROR",
+      "backend/tests/test_graph_synchronization.py::test_durable_intent_and_acknowledgement_failure[wrong-fingerprint]": "ERROR",
+      "backend/tests/test_graph_synchronization.py::test_policy_pinning_and_missing_marker_fail_closed": "ERROR",
+      "backend/tests/test_graph_synchronization.py::test_scope_skip_failure_and_graceful_resume": "ERROR",
+      "backend/tests/test_graph_synchronization.py::test_upgrade_from_0004_and_atomic_membership_constraints": "ERROR",
+      "backend/tests/test_mapping_config_registry.py::test_ambiguous_mappings_never_select_by_order": "FAILED",
+      "backend/tests/test_mapping_config_registry.py::test_classification_and_references_match_builder[ansible-expected_target2-paths2]": "FAILED",
+      "backend/tests/test_mapping_config_registry.py::test_classification_and_references_match_builder[suricata-expected_target0-paths0]": "FAILED",
+      "backend/tests/test_mapping_config_registry.py::test_protocol_lookup_and_guard_from_prepared_mapping": "FAILED",
+      "backend/tests/test_mapping_config_registry.py::test_soc_revisions_pin_bytes_and_share_schema_snapshot": "FAILED",
+      "backend/tests/test_mapping_input_builder.py::test_accepts_only_deliberate_scoped_attribution[ansible-gathered_facts_json]": "FAILED",
+      "backend/tests/test_mapping_input_builder.py::test_accepts_only_deliberate_scoped_attribution[openssh-syslog_text]": "FAILED",
+      "backend/tests/test_mapping_input_builder.py::test_accepts_only_deliberate_scoped_attribution[suricata-eve_json]": "FAILED",
+      "backend/tests/test_mapping_input_builder.py::test_mismatched_attribution_blocks_without_partial_output[binding_id]": "FAILED",
+      "backend/tests/test_mapping_input_builder.py::test_mismatched_attribution_blocks_without_partial_output[config]": "FAILED",
+      "backend/tests/test_mapping_input_builder.py::test_mismatched_attribution_blocks_without_partial_output[environment_id]": "FAILED",
+      "backend/tests/test_mapping_input_builder.py::test_mismatched_attribution_blocks_without_partial_output[event_type]": "FAILED",
+      "backend/tests/test_mapping_input_builder.py::test_mismatched_attribution_blocks_without_partial_output[expired]": "FAILED",
+      "backend/tests/test_mapping_input_builder.py::test_mismatched_attribution_blocks_without_partial_output[payload_sha256]": "FAILED",
+      "backend/tests/test_mapping_input_builder.py::test_mismatched_attribution_blocks_without_partial_output[producer]": "FAILED",
+      "backend/tests/test_mapping_input_builder.py::test_mismatched_attribution_blocks_without_partial_output[raw_record_id]": "FAILED",
+      "backend/tests/test_mapping_input_builder.py::test_mismatched_attribution_blocks_without_partial_output[semantic]": "FAILED",
+      "backend/tests/test_mapping_input_builder.py::test_mismatched_attribution_blocks_without_partial_output[source_id]": "FAILED",
+      "backend/tests/test_mapping_input_builder.py::test_mismatched_attribution_blocks_without_partial_output[starts_later]": "FAILED",
+      "backend/tests/test_mapping_input_builder.py::test_missing_semantic_evidence_cannot_emit_event_type": "FAILED",
+      "backend/tests/test_mapping_input_builder.py::test_upstream_failure_and_unknown_route": "FAILED",
+      "backend/tests/test_mapping_input_integration.py::test_fixture_attribution_allows_classification[ansible-5001]": "FAILED",
+      "backend/tests/test_mapping_input_integration.py::test_fixture_attribution_allows_classification[suricata-4001]": "FAILED",
+      "backend/tests/test_mapping_runtime_integration.py::test_mapping_service_blocks_tampered_build[binding-PRODUCER_EVIDENCE_MISMATCH]": "FAILED",
+      "backend/tests/test_mapping_runtime_integration.py::test_mapping_service_blocks_tampered_build[digest-PRODUCER_EVIDENCE_MISMATCH]": "FAILED",
+      "backend/tests/test_mapping_runtime_integration.py::test_mapping_service_blocks_tampered_build[producer-PRODUCER_EVIDENCE_REQUIRED]": "FAILED",
+      "backend/tests/test_mapping_runtime_integration.py::test_native_invalid_transform_data_and_configuration_errors": "FAILED",
+      "backend/tests/test_mapping_runtime_integration.py::test_nonclassified_never_invokes_runtime[bad-container-INPUT_INVALID]": "FAILED",
+      "backend/tests/test_mapping_runtime_integration.py::test_nonclassified_never_invokes_runtime[no-evidence-SOURCE_UNVERIFIED]": "FAILED",
+      "backend/tests/test_mapping_runtime_integration.py::test_nonclassified_never_invokes_runtime[no-match-NO_MATCH]": "FAILED",
+      "backend/tests/test_mapping_runtime_integration.py::test_producer_requires_archived_binding": "FAILED",
+      "backend/tests/test_mapping_runtime_integration.py::test_recognized_source_keeps_integrity_guards[parser-PRODUCER_EVIDENCE_REQUIRED]": "FAILED",
+      "backend/tests/test_mapping_runtime_integration.py::test_recognized_source_keeps_integrity_guards[semantic-PRODUCER_EVIDENCE_REQUIRED]": "FAILED",
+      "backend/tests/test_normalization_worker.py::test_draft_opt_in_and_recognized_producer": "ERROR",
+      "backend/tests/test_normalization_worker.py::test_graceful_shutdown_finishes_claim_without_claiming_next": "ERROR",
+      "backend/tests/test_normalization_worker.py::test_migration_from_v3_keeps_pending_and_raw_evidence": "FAILED",
+      "backend/tests/test_normalization_worker.py::test_pipeline_ready_and_temporary_persistence_error": "ERROR",
+      "backend/tests/test_normalization_worker.py::test_restart_before_or_after_normalized_commit[False]": "ERROR",
+      "backend/tests/test_normalization_worker.py::test_restart_before_or_after_normalized_commit[True]": "ERROR",
+      "backend/tests/test_normalization_worker.py::test_retry_delay_cap_and_exhaustion": "ERROR",
+      "backend/tests/test_normalization_worker.py::test_snapshot_change_fails_interrupted_identity": "ERROR",
+      "backend/tests/test_normalization_worker.py::test_worker_polls_late_raw_handles_failures_and_locks": "ERROR",
+      "backend/tests/test_normalized_storage.py::test_concurrent_replay_has_one_commit": "ERROR",
+      "backend/tests/test_normalized_storage.py::test_graph_handoff_empty_and_uncommitted_eligibility": "ERROR",
+      "backend/tests/test_normalized_storage.py::test_graph_handoff_fails_closed_on_corrupt_stored_data[UPDATE normalized_event_raw_refs SET ordinal = 2-incomplete]": "ERROR",
+      "backend/tests/test_normalized_storage.py::test_graph_handoff_fails_closed_on_corrupt_stored_data[UPDATE normalized_event_raw_refs SET raw_ref_json = json_remove(raw_ref_json, '$.source_id')-metadata]": "ERROR",
+      "backend/tests/test_normalized_storage.py::test_graph_handoff_fails_closed_on_corrupt_stored_data[UPDATE normalized_events SET payload_sha256 = printf('%064d', 0)-digest]": "ERROR",
+      "backend/tests/test_normalized_storage.py::test_graph_handoff_fails_closed_on_corrupt_stored_data[UPDATE normalized_events SET validation_report_sha256 = printf('%064d', 0)-digest]": "ERROR",
+      "backend/tests/test_normalized_storage.py::test_graph_handoff_filters_environment_source_and_eligibility": "ERROR",
+      "backend/tests/test_normalized_storage.py::test_graph_handoff_paginates_fixed_set_and_preserves_payload_and_provenance": "ERROR",
+      "backend/tests/test_normalized_storage.py::test_graph_handoff_validates_limits[0]": "ERROR",
+      "backend/tests/test_normalized_storage.py::test_graph_handoff_validates_limits[101]": "ERROR",
+      "backend/tests/test_normalized_storage.py::test_graph_handoff_validates_limits[True]": "ERROR",
+      "backend/tests/test_normalized_storage.py::test_identity_replay_and_distinct_units": "ERROR",
+      "backend/tests/test_normalized_storage.py::test_ineligible_is_skipped[HOLD]": "ERROR",
+      "backend/tests/test_normalized_storage.py::test_ineligible_is_skipped[RETRY]": "ERROR",
+      "backend/tests/test_normalized_storage.py::test_preserves_snapshot_representation_and_detects_payload_conflict": "ERROR",
+      "backend/tests/test_normalized_storage.py::test_raw_references_fail_integrity[digest]": "ERROR",
+      "backend/tests/test_normalized_storage.py::test_raw_references_fail_integrity[missing]": "ERROR",
+      "backend/tests/test_normalized_storage.py::test_raw_references_fail_integrity[scope]": "ERROR",
+      "backend/tests/test_normalized_storage.py::test_ready_preserves_validated_bytes_report_and_lineage": "ERROR",
+      "backend/tests/test_normalized_storage.py::test_rejects_inconsistent_validation_digests[payload_sha]": "ERROR",
+      "backend/tests/test_normalized_storage.py::test_rejects_inconsistent_validation_digests[report_input]": "ERROR",
+      "backend/tests/test_normalized_storage.py::test_rejects_inconsistent_validation_digests[report_sha]": "ERROR",
+      "backend/tests/test_normalized_storage.py::test_rolls_back_on_second_reference_write_failure": "ERROR",
+      "backend/tests/test_parser_integration.py::test_ansible_rejects_fragments_and_unrelated_objects[data0]": "FAILED",
+      "backend/tests/test_parser_integration.py::test_ansible_rejects_fragments_and_unrelated_objects[data1]": "FAILED",
+      "backend/tests/test_parser_integration.py::test_ansible_rejects_fragments_and_unrelated_objects[data2]": "FAILED",
+      "backend/tests/test_parser_integration.py::test_flow_config_rejects_missing_or_wrong_types[bad_flow]": "FAILED",
+      "backend/tests/test_parser_integration.py::test_flow_config_rejects_missing_or_wrong_types[missing_field]": "FAILED",
+      "backend/tests/test_parser_integration.py::test_flow_config_rejects_missing_or_wrong_types[wrong_type]": "FAILED",
+      "backend/tests/test_payload_decoder.py::test_decodes_archived_record_from_temporary_sqlite[  fixture \\r\\nTi\\xe1\\xba\\xbfng Vi\\xe1\\xbb\\x87t\\n-text/plain-TEXT-  fixture \\r\\nTi\\u1ebfng Vi\\u1ec7t\\n]": "FAILED",
+      "backend/tests/test_payload_decoder.py::test_decodes_archived_record_from_temporary_sqlite[\\xef\\xbb\\xbf{\"fixture\":[1,2]}\\n-application/json-JSON_OBJECT-value0]": "FAILED",
+      "backend/tests/test_raw_persistence.py::test_rp01_fresh_catalog": "FAILED",
+      "backend/tests/test_raw_persistence.py::test_rp02_upgrade_registry_without_changes": "FAILED",
+      "backend/tests/test_runtime_attribution.py::test_approval_resolves_with_scoped_identity[0-suricata]": "ERROR",
+      "backend/tests/test_runtime_attribution.py::test_approval_resolves_with_scoped_identity[1-ansible]": "ERROR",
+      "backend/tests/test_runtime_attribution.py::test_external_metadata_cannot_grant_approval": "FAILED",
+      "backend/tests/test_runtime_attribution.py::test_missing_invalid_and_outside_approval": "ERROR",
+      "backend/tests/test_runtime_attribution.py::test_openssh_approval_does_not_supply_trusted_time": "FAILED",
+      "backend/tests/test_runtime_attribution.py::test_operator_cli_dry_run_apply_and_scope_validation": "FAILED",
+      "backend/tests/test_runtime_attribution.py::test_parser_mismatch[candidate]": "ERROR",
+      "backend/tests/test_runtime_attribution.py::test_parser_mismatch[config_bytes]": "ERROR",
+      "backend/tests/test_runtime_attribution.py::test_parser_mismatch[implementation]": "ERROR",
+      "backend/tests/test_runtime_attribution.py::test_parser_mismatch[semantic_rule]": "ERROR",
+      "backend/tests/test_runtime_attribution.py::test_pipeline_rejects_conflicting_archived_approval[parser-PRODUCER_APPROVAL_PARSER_MISMATCH]": "ERROR",
+      "backend/tests/test_runtime_attribution.py::test_pipeline_rejects_conflicting_archived_approval[scope-PRODUCER_APPROVAL_SCOPE_MISMATCH]": "ERROR",
+      "backend/tests/test_runtime_attribution.py::test_scope_mismatch[binding_id]": "ERROR",
+      "backend/tests/test_runtime_attribution.py::test_scope_mismatch[client_id]": "ERROR",
+      "backend/tests/test_runtime_attribution.py::test_scope_mismatch[environment_id]": "ERROR",
+      "backend/tests/test_runtime_attribution.py::test_scope_mismatch[source_id]": "ERROR",
+      "backend/tests/test_runtime_attribution.py::test_update_preserves_snapshots_on_storage_retry_and_restart": "FAILED",
+      "backend/tests/test_runtime_attribution.py::test_wrong_raw_identity_or_digest[payload_sha256-1111111111111111111111111111111111111111111111111111111111111111]": "ERROR",
+      "backend/tests/test_runtime_attribution.py::test_wrong_raw_identity_or_digest[raw_payload-other payload]": "ERROR",
+      "backend/tests/test_runtime_attribution.py::test_wrong_raw_identity_or_digest[raw_record_id-None]": "ERROR",
+      "backend/tests/test_source_adapter_integration.py::test_bypass_keeps_raw_receipt_and_pending_state_in_temporary_sqlite": "FAILED",
+      "backend/tests/test_source_adapter_integration.py::test_development_bypasses_adaptation_and_keeps_supported_candidates": "FAILED",
+      "backend/tests/test_source_persistence.py::test_sp01_migration_new_database": "FAILED",
+      "backend/tests/test_text_parser.py::test_input_character_limit": "FAILED",
+      "backend/tests/test_validation_gate.py::test_upstream_failures_hold_before_toolkit[False]": "FAILED"
+    },
+    "new_fail_or_error": {},
+    "summary": "61 failed, 1268 passed, 13 skipped, 1 warning, 61 errors, 803 subtests passed in 63.47s (0:01:03)"
+  },
+  "harness": "scripts/verify-fix05e.py --scope-plan resources/source_registry/development-ds02-scopes.json",
+  "limits": {
+    "EC03": "BLOCKED_NO_AUTHORITATIVE_ACCOUNT_NAMESPACE",
+    "event_correlation_added": false,
+    "graph_schema_modified": false,
+    "main_database_modified": false
+  },
+  "milestone": "KG.08R.3",
+  "negative_controls": {
+    "historical_snapshot_after_registry_update": "Archival scope unchanged in test_current_config_change_does_not_change_archived_scope",
+    "results": {
+      "duplicate_digest_partition_1": {
+        "reason": "RAW_DIGEST_AMBIGUOUS_ACROSS_PARTITIONS",
+        "status": "REJECTED_SCOPE"
+      },
+      "duplicate_digest_partition_2": {
+        "reason": "RAW_DIGEST_AMBIGUOUS_ACROSS_PARTITIONS",
+        "status": "REJECTED_SCOPE"
+      },
+      "missing_metadata_historical_snapshot": {
+        "reason": "ARCHIVED_SCOPE_ABSENT",
+        "status": "MISSING_SCOPE"
+      },
+      "wrong_binding_at_handoff": {
+        "reason": "ARCHIVED_SCOPE_OR_BINDING_MISMATCH",
+        "status": "REJECTED_SCOPE"
+      },
+      "wrong_binding_at_ingestion": {
+        "reason": "invalid_source_context",
+        "status": "REJECTED"
+      },
+      "wrong_digest": {
+        "reason": "RAW_REFERENCE_INTEGRITY_MISMATCH",
+        "status": "REJECTED_SCOPE"
+      },
+      "wrong_partition": {
+        "reason": "RAW_NOT_IN_DECLARED_PARTITION",
+        "status": "REJECTED_SCOPE"
+      },
+      "wrong_source": {
+        "reason": "RAW_REFERENCE_INTEGRITY_MISMATCH",
+        "status": "REJECTED_SCOPE"
+      }
+    },
+    "scope_fixtures_only": true
+  },
+  "outcome": "PASS_FUNCTIONAL_WITH_RUFF_FINDINGS",
+  "package_comparison": {
+    "KG08R2_Complete_Files.zip": {
+      "members": {
+        "README_KG08R2.md": {
+          "eol_equivalent": false,
+          "exact": false,
+          "installed": false,
+          "sha256": "c7ad3ef5d472a51c478deac29f70d56fa19d1dbb46e7673af3cb71105a9e0d7c"
+        },
+        "backend/src/soc_graphrag/modules/source_registry/provisioning.py": {
+          "eol_equivalent": true,
+          "exact": true,
+          "installed": true,
+          "sha256": "1e0b097aa43cd9cfb65e714774906305bf3d0179628f4e8d8f7529856ddff116"
+        },
+        "backend/src/soc_graphrag/modules/source_registry/scope.py": {
+          "eol_equivalent": true,
+          "exact": true,
+          "installed": true,
+          "sha256": "cda932099298da4714c8af68d2e8d6c682b7be53c9497d892588379a02eeb442"
+        },
+        "backend/tests/test_kg08r2_source_scopes.py": {
+          "eol_equivalent": true,
+          "exact": true,
+          "installed": true,
+          "sha256": "fcef733c8608900c8e107387b93ae05b9949a1da331355a923e5366c0aa4b801"
+        },
+        "resources/source_registry/development-ds02-scopes.json": {
+          "eol_equivalent": true,
+          "exact": true,
+          "installed": true,
+          "sha256": "c79ed05a064bf5980ce74a51775beb9c523033a523970eccf5d1a1f479cd6f34"
+        },
+        "scripts/provision-source-scopes.py": {
+          "eol_equivalent": true,
+          "exact": true,
+          "installed": true,
+          "sha256": "a0641627960f696dd3f4c9a8c5f1a5c9085c6165bc79a9d0394345b0be65ca69"
+        }
+      },
+      "sha256": "f053d85c0b91610bd411c11d2132487a7d94e6d74321e09dfab1975e68ae86c5"
+    },
+    "KG08R3_Complete_Files.zip": {
+      "members": {
+        "README_KG08R3.md": {
+          "eol_equivalent": true,
+          "exact": true,
+          "installed": true,
+          "installed_path": "docs/README_KG08R3.md",
+          "sha256": "fa6b9993b90b674ce535b43f0764b17c617230b61a04d2fbcd4f8efc9cd0f0e9"
+        },
+        "backend/src/soc_graphrag/modules/normalized_storage/scope_handoff.py": {
+          "eol_equivalent": true,
+          "exact": true,
+          "installed": true,
+          "sha256": "a2529f3b954819969ea7cad17629ce64ad487b5f7de08b5f2d9c7dcb612fd9e6"
+        },
+        "backend/tests/test_kg08r3_scope_handoff.py": {
+          "eol_equivalent": true,
+          "exact": true,
+          "installed": true,
+          "sha256": "b5c5e246e2efcb96b379e38a5e3093369eb62087050cbf791a98d61c91dcc384"
+        }
+      },
+      "sha256": "f44dffb175522e593ed9762a8cb2cd0d12da32ebad256b7c382be6659104af2b"
+    }
+  },
+  "pipeline": {
+    "account_namespace_count": 0,
+    "assignments": [
+      {
+        "archive_members": [
+          "gather/intranet_server/logs/apache2/intranet.smith.russellmitchell.com-access.log.2"
+        ],
+        "binding_id": "be8b44ab-aa68-4b29-ad61-9851e593dfa1",
+        "external_source_id": "ds02-apache_access-intranet_server",
+        "host_partition": "intranet_server",
+        "observed_ssh_hostnames": [],
+        "producer": "apache_access",
+        "record_count": 96,
+        "source_id": "40601fef-5b79-48ac-bfbf-3fc74dcc03df"
+      },
+      {
+        "archive_members": [
+          "gather/cloud_share/logs/audit/audit.log"
+        ],
+        "binding_id": "3a96dc90-0641-469f-93eb-2cffce790fe0",
+        "external_source_id": "ds02-linux_audit-cloud_share",
+        "host_partition": "cloud_share",
+        "observed_ssh_hostnames": [],
+        "producer": "linux_audit",
+        "record_count": 6,
+        "source_id": "66b163ec-9c1a-4083-8c1a-f16e9abf8516"
+      },
+      {
+        "archive_members": [
+          "gather/inet-firewall/logs/audit/audit.log"
+        ],
+        "binding_id": "1dc2371e-b105-46a5-a380-07457320685d",
+        "external_source_id": "ds02-linux_audit-inet-firewall",
+        "host_partition": "inet-firewall",
+        "observed_ssh_hostnames": [],
+        "producer": "linux_audit",
+        "record_count": 6,
+        "source_id": "07cdda9a-0e4d-41f4-b33f-51ea89e40dba"
+      },
+      {
+        "archive_members": [
+          "gather/internal_share/logs/audit/audit.log"
+        ],
+        "binding_id": "a8192f48-a69c-406b-9fe7-785d9095717d",
+        "external_source_id": "ds02-linux_audit-internal_share",
+        "host_partition": "internal_share",
+        "observed_ssh_hostnames": [],
+        "producer": "linux_audit",
+        "record_count": 6,
+        "source_id": "07f3c0f2-9852-4d6d-8b03-ad0f3e3f6547"
+      },
+      {
+        "archive_members": [
+          "gather/intranet_server/logs/audit/audit.log"
+        ],
+        "binding_id": "87512c79-8a76-47e6-9ec8-9bbddf7a9082",
+        "external_source_id": "ds02-linux_audit-intranet_server",
+        "host_partition": "intranet_server",
+        "observed_ssh_hostnames": [],
+        "producer": "linux_audit",
+        "record_count": 13,
+        "source_id": "d48bcac2-48d2-4a99-be95-2ae3f2415c7c"
+      },
+      {
+        "archive_members": [
+          "gather/mail/logs/audit/audit.log"
+        ],
+        "binding_id": "eb8f262c-72ab-4de3-a783-9b2596dd3df6",
+        "external_source_id": "ds02-linux_audit-mail",
+        "host_partition": "mail",
+        "observed_ssh_hostnames": [],
+        "producer": "linux_audit",
+        "record_count": 15,
+        "source_id": "61fa9eff-0efc-4312-9936-34382c2bad1e"
+      },
+      {
+        "archive_members": [
+          "gather/vpn/logs/audit/audit.log"
+        ],
+        "binding_id": "e245c435-51de-45ab-abe8-8e9a2c3ec3a7",
+        "external_source_id": "ds02-linux_audit-vpn",
+        "host_partition": "vpn",
+        "observed_ssh_hostnames": [],
+        "producer": "linux_audit",
+        "record_count": 6,
+        "source_id": "8c0d2749-91d1-44ff-8529-704f1a601873"
+      },
+      {
+        "archive_members": [
+          "gather/webserver/logs/audit/audit.log"
+        ],
+        "binding_id": "9cb0ff1f-000a-48dd-8a74-f87507ab5595",
+        "external_source_id": "ds02-linux_audit-webserver",
+        "host_partition": "webserver",
+        "observed_ssh_hostnames": [],
+        "producer": "linux_audit",
+        "record_count": 6,
+        "source_id": "735591b5-3192-4084-8add-323094598852"
+      },
+      {
+        "archive_members": [
+          "gather/davey_mail/logs/auth.log",
+          "gather/davey_mail/logs/auth.log.1"
+        ],
+        "binding_id": "835b753f-e5d3-4ff8-ad65-7c7b28430180",
+        "external_source_id": "ds02-openssh-davey_mail",
+        "host_partition": "davey_mail",
+        "observed_ssh_hostnames": [
+          "davey-mail"
+        ],
+        "producer": "openssh",
+        "record_count": 9,
+        "source_id": "64b0fd9b-26fe-415e-9f7c-86c4f4270fad"
+      },
+      {
+        "archive_members": [
+          "gather/inet-dns/logs/auth.log",
+          "gather/inet-dns/logs/auth.log.1"
+        ],
+        "binding_id": "365c1b17-b728-456b-8f08-7baaaf001570",
+        "external_source_id": "ds02-openssh-inet-dns",
+        "host_partition": "inet-dns",
+        "observed_ssh_hostnames": [
+          "inet-dns"
+        ],
+        "producer": "openssh",
+        "record_count": 7,
+        "source_id": "899eeb45-e4f5-4ac7-9df4-03fbbd9d7175"
+      },
+      {
+        "archive_members": [
+          "gather/intranet_server/logs/auth.log",
+          "gather/intranet_server/logs/auth.log.1"
+        ],
+        "binding_id": "206919e6-3d19-48fc-9324-bb09c363517f",
+        "external_source_id": "ds02-openssh-intranet_server",
+        "host_partition": "intranet_server",
+        "observed_ssh_hostnames": [
+          "intranet-server"
+        ],
+        "producer": "openssh",
+        "record_count": 3,
+        "source_id": "5c7834de-2fc7-4955-92f5-b121425ae1f6"
+      },
+      {
+        "archive_members": [
+          "gather/mail/logs/auth.log",
+          "gather/mail/logs/auth.log.1"
+        ],
+        "binding_id": "cfbca199-0a14-43e7-8dd3-d5a7632c73d5",
+        "external_source_id": "ds02-openssh-mail",
+        "host_partition": "mail",
+        "observed_ssh_hostnames": [
+          "mail"
+        ],
+        "producer": "openssh",
+        "record_count": 3,
+        "source_id": "df184011-3d04-4ef2-92a2-dcd52bfe3830"
+      },
+      {
+        "archive_members": [
+          "gather/morris_mail/logs/auth.log",
+          "gather/morris_mail/logs/auth.log.1"
+        ],
+        "binding_id": "e41707a8-1e5a-4fa3-a89c-00155297419c",
+        "external_source_id": "ds02-openssh-morris_mail",
+        "host_partition": "morris_mail",
+        "observed_ssh_hostnames": [
+          "morris-mail"
+        ],
+        "producer": "openssh",
+        "record_count": 7,
+        "source_id": "98c99cf1-a515-41cd-8f97-0a7ad0d09576"
+      },
+      {
+        "archive_members": [
+          "gather/cloud_share/logs/suricata/eve.json"
+        ],
+        "binding_id": "dc6d3684-cb2d-463d-90dc-7168b68c291a",
+        "external_source_id": "ds02-suricata-cloud_share",
+        "host_partition": "cloud_share",
+        "observed_ssh_hostnames": [],
+        "producer": "suricata",
+        "record_count": 5,
+        "source_id": "cd9fcc23-f8f0-4b85-a98d-2fab2e597631"
+      },
+      {
+        "archive_members": [
+          "gather/inet-firewall/logs/suricata/eve.json"
+        ],
+        "binding_id": "d7cc86bd-472c-4499-b083-235b83ab2706",
+        "external_source_id": "ds02-suricata-inet-firewall",
+        "host_partition": "inet-firewall",
+        "observed_ssh_hostnames": [],
+        "producer": "suricata",
+        "record_count": 26,
+        "source_id": "688c9cdc-ec15-412f-af85-64ec97596892"
+      },
+      {
+        "archive_members": [
+          "gather/intranet_server/logs/suricata/eve.json"
+        ],
+        "binding_id": "1c1d4198-67d7-428d-851c-fbe8612c9b95",
+        "external_source_id": "ds02-suricata-intranet_server",
+        "host_partition": "intranet_server",
+        "observed_ssh_hostnames": [],
+        "producer": "suricata",
+        "record_count": 37,
+        "source_id": "6d20243e-1be9-48dc-a63e-ec58ccc1d171"
+      },
+      {
+        "archive_members": [
+          "gather/mail/logs/suricata/eve.json",
+          "gather/mail/logs/suricata/eve.json.1"
+        ],
+        "binding_id": "e6bbdcfb-c3c2-43bd-9e56-631431dbe690",
+        "external_source_id": "ds02-suricata-mail",
+        "host_partition": "mail",
+        "observed_ssh_hostnames": [],
+        "producer": "suricata",
+        "record_count": 15,
+        "source_id": "556f6375-95e1-439a-a7a4-93b0bf161a0f"
+      }
+    ],
+    "client_id": "0e94a8d0-f33d-4732-a903-000000000002",
+    "dataset_verified_before_provision": true,
+    "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+    "exit_code": 0,
+    "handoff": 266,
+    "handoff_and_database_unchanged": true,
+    "live_kafka_used": false,
+    "neo4j_used": false,
+    "network_scope_count": 0,
+    "provenance_sha256": "efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49",
+    "ready": 266,
+    "replay_already_stored": 266,
+    "schema_statuses": {
+      "VALID": 256,
+      "VALID_WITH_WARNINGS": 10
+    },
+    "scope_applied_before_envelope": true,
+    "scope_counts": {
+      "VERIFIED_REPLAY_SCOPE": 266,
+      "account_observation_scope": 87,
+      "host_scope": 183,
+      "openssh_observed_hostname": 29,
+      "openssh_pid": 29,
+      "pages": 6,
+      "sensor_scope": 83
+    },
+    "scoped_by_group": {
+      "apache_access/http_request": 96,
+      "linux_audit/user_acct": 28,
+      "linux_audit/user_auth": 7,
+      "linux_audit/user_start": 23,
+      "openssh/login_success": 29,
+      "suricata/alert": 9,
+      "suricata/dns": 22,
+      "suricata/flow": 52
+    },
+    "source_bindings_verified": 17,
+    "sqlite_counts": {
+      "graph_projection_state": 0,
+      "graph_sync_job_items": 0,
+      "normalized_event_raw_refs": 266,
+      "normalized_events": 266,
+      "raw_records": 266
+    },
+    "sqlite_foreign_keys": "PASS",
+    "sqlite_integrity": "PASS",
+    "sqlite_temporary": true,
+    "stored": 266,
+    "synthetic_normalized_events_used": false,
+    "toolkit": "v0.9.0",
+    "warning_findings": [
+      {
+        "code": "validation_attribute_enum_sibling_incorrect",
+        "count": 8,
+        "message": "Attribute \"rcode\" enum sibling does not match the schema caption of enum \"rcode_id\"; expected \"NoError\".",
+        "path": null
+      },
+      {
+        "code": "validation_attribute_enum_sibling_incorrect",
+        "count": 2,
+        "message": "Attribute \"rcode\" enum sibling does not match the schema caption of enum \"rcode_id\"; expected \"NXDomain\".",
+        "path": null
+      }
+    ],
+    "warning_records": [
+      "gather/inet-firewall/logs/suricata/eve.json:149016",
+      "gather/inet-firewall/logs/suricata/eve.json:149017",
+      "gather/inet-firewall/logs/suricata/eve.json:217846",
+      "gather/inet-firewall/logs/suricata/eve.json:217848",
+      "gather/inet-firewall/logs/suricata/eve.json:220864",
+      "gather/inet-firewall/logs/suricata/eve.json:220871",
+      "gather/inet-firewall/logs/suricata/eve.json:246898",
+      "gather/inet-firewall/logs/suricata/eve.json:246900",
+      "gather/intranet_server/logs/suricata/eve.json:36027",
+      "gather/intranet_server/logs/suricata/eve.json:36028"
+    ]
+  },
+  "ruff": {
+    "diagnostics": [
+      "backend\\src\\soc_graphrag\\modules\\normalized_storage\\service.py:3:1: I001 [*] Import block is un-sorted or un-formatted",
+      "backend\\tests\\cdm_core\\test_fix05c1_mapping_extensions.py:3:1: I001 [*] Import block is un-sorted or un-formatted",
+      "backend\\tests\\cdm_core\\test_fix05d_validation_simplification.py:2:1: I001 [*] Import block is un-sorted or un-formatted",
+      "backend\\tests\\cdm_core\\test_fix05d_validation_simplification.py:102:5: I001 [*] Import block is un-sorted or un-formatted",
+      "backend\\tests\\cdm_core\\test_fix05d_validation_simplification.py:130:28: E702 Multiple statements on one line (semicolon)",
+      "backend\\tests\\cdm_core\\test_fix05d_validation_simplification.py:130:75: E702 Multiple statements on one line (semicolon)",
+      "backend\\tests\\cdm_core\\test_fix05d_validation_simplification.py:130:91: E702 Multiple statements on one line (semicolon)",
+      "backend\\tests\\cdm_core\\test_fix05d_validation_simplification.py:132:26: E702 Multiple statements on one line (semicolon)",
+      "backend\\tests\\cdm_core\\test_fix05d_validation_simplification.py:132:73: E702 Multiple statements on one line (semicolon)",
+      "backend\\tests\\cdm_core\\test_fix05d_validation_simplification.py:132:89: E702 Multiple statements on one line (semicolon)",
+      "backend\\tests\\cdm_core\\test_fix05d_validation_simplification.py:133:55: E701 Multiple statements on one line (colon)",
+      "backend\\tests\\cdm_core\\test_fix05d_validation_simplification.py:136:55: E701 Multiple statements on one line (colon)",
+      "backend\\tests\\cdm_core\\test_fix05d_validation_simplification.py:138:48: E702 Multiple statements on one line (semicolon)",
+      "backend\\tests\\test_kg08r2_source_scopes.py:1:1: I001 [*] Import block is un-sorted or un-formatted",
+      "backend\\tests\\test_kg08r3_scope_handoff.py:3:1: I001 [*] Import block is un-sorted or un-formatted",
+      "scripts\\provision-source-scopes.py:3:1: I001 [*] Import block is un-sorted or un-formatted",
+      "scripts\\verify-fix05e.py:394:16: BLE001 Do not catch blind exception: `Exception`"
+    ],
+    "existing_fix05e_blind_exception": 1,
+    "exit_code": 1,
+    "package_diagnostics": 3,
+    "previous_backend_diagnostics": 13,
+    "total_diagnostics": 17
+  },
+  "ssh_time_context_pack": "D:/soc-log-replay-simulator/resources/datasets/russellmitchell-sample/records.jsonl"
+}

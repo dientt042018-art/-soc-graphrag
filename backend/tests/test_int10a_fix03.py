@@ -27,12 +27,12 @@ def cases():
 
 
 def test_prompt_contract_and_independent_examples(cases):
-    assert "Time is optional for Event objectives" in SYSTEM
-    assert "search across the authorized data" in SYSTEM
-    assert "A searchable seed set does not need analyst-provided Event IDs" in SYSTEM
-    assert "Ask for SEED_REQUIRED when a particular referenced Event" in SYSTEM
-    assert "ask for SCOPE_REQUIRED" in SYSTEM
-    assert "Synthetic examples:" in SYSTEM and "198.51.100.31" in SYSTEM
+    assert "Source and scope are optional filters" in SYSTEM
+    assert "search all authorized data" in SYSTEM
+    assert "Searchable seed sets need no analyst-supplied record ID" in SYSTEM
+    assert 'ask SEED_REQUIRED' in SYSTEM
+    assert "Do not copy it to independent objectives" in SYSTEM
+    assert "198.51.100.40" in SYSTEM
     technical = json.loads((RESOURCES / "evaluation.json").read_bytes())["cases"]
     questions = [c["question"] for c in technical] + [
         case.request.question for case in cases.values()
@@ -61,7 +61,6 @@ def test_dns_count_respects_missing_or_one_sided_trusted_bounds(bounded):
                 subjects=[literal("203.0.113.12", "IP")],
                 expected="COUNT",
             ),
-            intent="COUNT",
         )
     )
     result = QueryUnderstandingService(client).understand(query)
@@ -114,16 +113,6 @@ def test_evidence_question_uses_a_searchable_seed_and_preserves_scope():
             "TIME_REQUIRED",
         ),
         (
-            "Show resolver queries that contain 203.0.113.12.",
-            ready(
-                objective(
-                    fields={"source_event_type": "dns"},
-                    subjects=[literal("203.0.113.12", "IP")],
-                )
-            ),
-            "SCOPE_REQUIRED",
-        ),
-        (
             "What could link traffic to that particular resolver entry?",
             ready(
                 objective(
@@ -152,7 +141,6 @@ def test_smoke_outcomes_replayed_and_scored_without_gemini(cases, case_id, old_r
     case = cases[case_id]
     old_response = {
         "status": "NEEDS_CLARIFICATION",
-        "intent": "UNKNOWN",
         "reason": old_reason,
         "objectives": [],
     }

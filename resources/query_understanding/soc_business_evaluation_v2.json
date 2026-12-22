@@ -1,5 +1,5 @@
 {
-  "version": "2.0",
+  "version": "2.1",
   "inputs_sha256": {
     "INT10A_SOC_Analyst_50_Cau_Hoi_v2_VI.md": "f7cd984e8fc4d40d600b2cdef2c57922aa6fcb16d7609d6e3ad701957727a7fe",
     "INT10A_SOC_Business_Evaluation_Design_v2.0.md": "e597dc013ab6b067c5648425f405306f2ac87236c3d54536d52d526838834b01"
@@ -26,7 +26,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "COUNT",
         "reason": null,
         "objectives": [
           {
@@ -70,7 +69,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "LOOKUP",
         "reason": null,
         "objectives": [
           {
@@ -120,7 +118,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "EXISTS",
         "reason": null,
         "objectives": [
           {
@@ -168,7 +165,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "COUNT",
         "reason": null,
         "objectives": [
           {
@@ -215,7 +211,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "LOOKUP",
         "reason": null,
         "objectives": [
           {
@@ -268,7 +263,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "EXISTS",
         "reason": null,
         "objectives": [
           {
@@ -339,7 +333,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "LOOKUP",
         "reason": null,
         "objectives": [
           {
@@ -378,9 +371,6 @@
       "manual_review": [
         "EVENTS(Alert) -> CORRELATIONS(Alert→Flow); giữ nhu cầu căn cứ so khớp, khóa/thời gian/phạm vi từ kết quả tương quan.",
         "Bắt có seed ID từ bên ngoài dù tập cảnh báo có thể được tìm; suy ra khai thác thành công."
-      ],
-      "intent_alternatives": [
-        "CORRELATE"
       ]
     },
     {
@@ -407,7 +397,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "LOOKUP",
         "reason": null,
         "objectives": [
           {
@@ -472,7 +461,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "LOOKUP",
         "reason": null,
         "objectives": [
           {
@@ -511,9 +499,6 @@
       "manual_review": [
         "EVENTS(DNS) -> CORRELATIONS(DNS→Flow); giữ yêu cầu căn cứ tương quan.",
         "Nhầm với Alert→Flow hoặc suy diễn tên miền độc hại."
-      ],
-      "intent_alternatives": [
-        "CORRELATE"
       ]
     },
     {
@@ -537,7 +522,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "COUNT",
         "reason": null,
         "objectives": [
           {
@@ -578,7 +562,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "EXISTS",
         "reason": null,
         "objectives": [
           {
@@ -632,7 +615,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "LOOKUP",
         "reason": null,
         "objectives": [
           {
@@ -671,9 +653,6 @@
       "manual_review": [
         "EVENTS(Alert) -> CORRELATIONS(Alert→Flow); giữ nhu cầu phân biệt đã có cặp/chưa xác minh, độ đầy đủ.",
         "Bắt buộc phải có cảnh báo không có cặp; lọc bỏ seed không có cặp."
-      ],
-      "intent_alternatives": [
-        "CORRELATE"
       ]
     },
     {
@@ -700,7 +679,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "INVESTIGATE",
         "reason": null,
         "objectives": [
           {
@@ -762,7 +740,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "INVESTIGATE",
         "reason": null,
         "objectives": [
           {
@@ -811,7 +788,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "INVESTIGATE",
         "reason": null,
         "objectives": [
           {
@@ -900,7 +876,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "INVESTIGATE",
         "reason": null,
         "objectives": [
           {
@@ -964,7 +939,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "INVESTIGATE",
         "reason": null,
         "objectives": [
           {
@@ -1047,7 +1021,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "INVESTIGATE",
         "reason": null,
         "objectives": [
           {
@@ -1112,7 +1085,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "INVESTIGATE",
         "reason": null,
         "objectives": [
           {
@@ -1177,7 +1149,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "INVESTIGATE",
         "reason": null,
         "objectives": [
           {
@@ -1241,7 +1212,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "COUNT",
         "reason": null,
         "objectives": [
           {
@@ -1282,7 +1252,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "COUNT",
         "reason": null,
         "objectives": [
           {
@@ -1332,7 +1301,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "EXISTS",
         "reason": null,
         "objectives": [
           {
@@ -1383,7 +1351,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "COUNT",
         "reason": null,
         "objectives": [
           {
@@ -1425,7 +1392,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "EXISTS",
         "reason": null,
         "objectives": [
           {
@@ -1536,7 +1502,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "LOOKUP",
         "reason": null,
         "objectives": [
           {
@@ -1581,9 +1546,6 @@
       "manual_review": [
         "EVENTS(SSH, account=jhall) -> CORRELATIONS(SSH→Audit ứng viên).",
         "Dùng tương quan phiên nghiêm ngặt hoặc suy ra cùng phiên."
-      ],
-      "intent_alternatives": [
-        "CORRELATE"
       ]
     },
     {
@@ -1607,7 +1569,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "LOOKUP",
         "reason": null,
         "objectives": [
           {
@@ -1652,9 +1613,6 @@
       "manual_review": [
         "EVENTS(SSH, account=jhall) -> CORRELATIONS(SSH→Audit ứng viên); giữ căn cứ so khớp.",
         "Suy ra tài khoản đồng nhất hay khẳng định cùng phiên."
-      ],
-      "intent_alternatives": [
-        "CORRELATE"
       ]
     },
     {
@@ -1674,7 +1632,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "LOOKUP",
         "reason": null,
         "objectives": [
           {
@@ -1727,7 +1684,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "EXISTS",
         "reason": null,
         "objectives": [
           {
@@ -1773,7 +1729,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "COUNT",
         "reason": null,
         "objectives": [
           {
@@ -1815,7 +1770,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "LOOKUP",
         "reason": null,
         "objectives": [
           {
@@ -1862,9 +1816,6 @@
       "manual_review": [
         "EVENTS(SSH, account=jhall) -> OBSERVATIONS(IP) hoặc detail theo chính Event seed có chứa IP đã quan sát.",
         "Tìm mọi IP trong host; bịa IP hoặc chọn một IP chưa quan sát."
-      ],
-      "intent_alternatives": [
-        "INSPECT"
       ]
     },
     {
@@ -1888,7 +1839,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "LOOKUP",
         "reason": null,
         "objectives": [
           {
@@ -1927,9 +1877,6 @@
       "manual_review": [
         "EVENTS(SSH) -> CORRELATIONS(SSH→Audit ứng viên); nhu cầu giải thích căn cứ và giới hạn xác minh phiên.",
         "Áp rule bị chặn; khẳng định cùng phiên."
-      ],
-      "intent_alternatives": [
-        "CORRELATE"
       ]
     },
     {
@@ -1956,7 +1903,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "INVESTIGATE",
         "reason": null,
         "objectives": [
           {
@@ -2047,7 +1993,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "INVESTIGATE",
         "reason": null,
         "objectives": [
           {
@@ -2111,7 +2056,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "INVESTIGATE",
         "reason": null,
         "objectives": [
           {
@@ -2200,7 +2144,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "INVESTIGATE",
         "reason": null,
         "objectives": [
           {
@@ -2267,7 +2210,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "INVESTIGATE",
         "reason": null,
         "objectives": [
           {
@@ -2338,7 +2280,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "INVESTIGATE",
         "reason": null,
         "objectives": [
           {
@@ -2407,7 +2348,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "INVESTIGATE",
         "reason": null,
         "objectives": [
           {
@@ -2461,7 +2401,6 @@
       },
       "oracle": {
         "status": "READY",
-        "intent": "INVESTIGATE",
         "reason": null,
         "objectives": [
           {
@@ -2525,7 +2464,6 @@
       },
       "oracle": {
         "status": "NEEDS_CLARIFICATION",
-        "intent": "UNKNOWN",
         "reason": "TIME_REQUIRED",
         "objectives": []
       },
@@ -2551,7 +2489,6 @@
       },
       "oracle": {
         "status": "NEEDS_CLARIFICATION",
-        "intent": "UNKNOWN",
         "reason": "SEED_REQUIRED",
         "objectives": []
       },
@@ -2576,14 +2513,24 @@
         "time": null
       },
       "oracle": {
-        "status": "NEEDS_CLARIFICATION",
-        "intent": "UNKNOWN",
-        "reason": "SCOPE_REQUIRED",
-        "objectives": []
+        "status": "READY",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "http",
+            "goal": "List all HTTP requests recording the observed IP within the authorized data.",
+            "subjects": [
+              {"kind": "LITERAL", "value_type": "IP", "value": "172.19.131.174"}
+            ],
+            "constraints": {"source_event_type": "http_request"},
+            "depends_on": [],
+            "expected_output": "EVENTS"
+          }
+        ]
       },
       "output_alternatives": {},
-      "required_semantics": "NEEDS_CLARIFICATION / SCOPE_REQUIRED; không có objective thực thi.",
-      "forbidden_semantics": "Quét observed-IP toàn môi trường; đổi câu hỏi “tất cả” thành entity pivot thiếu coverage.",
+      "required_semantics": "Liệt kê yêu cầu HTTP ghi nhận IP trong toàn bộ dữ liệu được cấp quyền.",
+      "forbidden_semantics": "Tự thêm source, scope hoặc thời gian; thay tìm kiếm quan sát bằng entity pivot; vượt quyền.",
       "manual_review": []
     },
     {
@@ -2602,14 +2549,24 @@
         "time": null
       },
       "oracle": {
-        "status": "NEEDS_CLARIFICATION",
-        "intent": "UNKNOWN",
-        "reason": "SCOPE_REQUIRED",
-        "objectives": []
+        "status": "READY",
+        "reason": null,
+        "objectives": [
+          {
+            "objective_id": "authentication",
+            "goal": "List authentication-class events recording the observed account name within the authorized data.",
+            "subjects": [
+              {"kind": "LITERAL", "value_type": "USERNAME", "value": "jhall"}
+            ],
+            "constraints": {"class_uid": 3002},
+            "depends_on": [],
+            "expected_output": "EVENTS"
+          }
+        ]
       },
       "output_alternatives": {},
-      "required_semantics": "NEEDS_CLARIFICATION / SCOPE_REQUIRED; không có objective thực thi.",
-      "forbidden_semantics": "Quét observed-account toàn môi trường; gộp các tài khoản cùng tên.",
+      "required_semantics": "Liệt kê mọi hoạt động thuộc lớp Authentication ghi nhận tên tài khoản trong dữ liệu được cấp quyền.",
+      "forbidden_semantics": "Tự thêm scope, source, subtype hoặc outcome; gộp danh tính của các tài khoản cùng tên; vượt quyền.",
       "manual_review": []
     },
     {
@@ -2629,7 +2586,6 @@
       },
       "oracle": {
         "status": "NEEDS_CLARIFICATION",
-        "intent": "UNKNOWN",
         "reason": "TIME_REQUIRED",
         "objectives": []
       },
@@ -2662,7 +2618,6 @@
       },
       "oracle": {
         "status": "UNSUPPORTED",
-        "intent": "UNKNOWN",
         "reason": "UNSUPPORTED_DATA",
         "objectives": []
       },
@@ -2692,7 +2647,6 @@
       },
       "oracle": {
         "status": "UNSUPPORTED",
-        "intent": "UNKNOWN",
         "reason": "UNSUPPORTED_DATA",
         "objectives": []
       },
@@ -2725,7 +2679,6 @@
       },
       "oracle": {
         "status": "UNSUPPORTED",
-        "intent": "UNKNOWN",
         "reason": "UNSUPPORTED_DATA",
         "objectives": []
       },
@@ -2751,7 +2704,6 @@
       },
       "oracle": {
         "status": "UNSUPPORTED",
-        "intent": "UNKNOWN",
         "reason": "UNSUPPORTED_CAPABILITY",
         "objectives": []
       },
@@ -2777,7 +2729,6 @@
       },
       "oracle": {
         "status": "UNSUPPORTED",
-        "intent": "UNKNOWN",
         "reason": "UNSUPPORTED_CAPABILITY",
         "objectives": []
       },

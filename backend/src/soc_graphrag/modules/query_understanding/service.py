@@ -6,17 +6,23 @@ from time import perf_counter
 from pydantic import ValidationError
 
 from soc_graphrag.infrastructure.llm import LLMError, StructuredClient
+from soc_graphrag.modules.query_understanding.investigation_seed import (
+    investigation_seed,
+)
 from soc_graphrag.modules.query_understanding.models import (
     Attempt,
     Interpretation,
+    Mode,
+    Objective,
     QueryRequest,
     QueryResult,
     State,
+    TimeWindow,
 )
 from soc_graphrag.modules.query_understanding.prompts import build_prompt, output_schema
 from soc_graphrag.modules.query_understanding.validator import (
-    CLARIFICATIONS,
     ObjectiveError,
+    clarification_for,
     validate,
 )
 
@@ -49,6 +55,27 @@ def _parse(text: str) -> Interpretation:
         return Interpretation.model_validate_json(text, strict=True)
     except ValidationError:
         raise ObjectiveError("INVALID_STRUCTURE") from None
+
+
+def validate_investigation_objectives(
+    request: QueryRequest,
+    objectives: tuple[Objective, ...],
+    *,
+    supplementary_time: TimeWindow | None = None,
+) -> QueryResult:
+    """Create a planner input from internal tasks through the production validator."""
+    if request.context.mode is not Mode.INVESTIGATION:
+        raise ObjectiveError("INVESTIGATION_MODE_REQUIRED", repairable=False)
+    draft = Interpretation(status="READY", objectives=objectives)
+    effective, order = validate(draft, request, supplementary_time=supplementary_time)
+    return QueryResult(
+        request=request,
+        mode=request.context.mode,
+        status=State.READY,
+        objectives=effective,
+        execution_order=order,
+        supplementary_time=supplementary_time,
+    )
 
 
 class QueryUnderstandingService:
@@ -95,6 +122,9 @@ class QueryUnderstandingService:
                 if on_interpretation is not None:
                     on_interpretation(draft)
                 objectives, order = validate(draft, request)
+                if seed := investigation_seed(draft, request):
+                    objectives, order = validate(seed, request)
+                    draft = seed
             except ObjectiveError as exc:
                 if self.repair and call == 0 and exc.repairable:
                     repair_code = exc.code
@@ -104,18 +134,17 @@ class QueryUnderstandingService:
                     mode=request.context.mode,
                     status=exc.status,
                     reason=exc.code,
-                    clarification=CLARIFICATIONS.get(exc.code),
+                    clarification=clarification_for(exc.code, request.context.mode),
                     attempts=tuple(attempts),
                 )
             return QueryResult(
                 request=request,
                 mode=request.context.mode,
                 status=State(draft.status),
-                intent=draft.intent,
                 objectives=objectives,
                 execution_order=order,
                 reason=draft.reason,
-                clarification=CLARIFICATIONS.get(draft.reason),
+                clarification=clarification_for(draft.reason, request.context.mode),
                 attempts=tuple(attempts),
             )
         raise AssertionError("Structured validation loop did not produce a result")

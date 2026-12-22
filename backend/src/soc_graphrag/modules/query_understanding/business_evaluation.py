@@ -16,7 +16,6 @@ from pydantic import StringConstraints, model_validator
 from soc_graphrag.infrastructure.llm import StructuredResponse
 from soc_graphrag.modules.knowledge_graph.schema_v21 import SOURCE_TYPES
 from soc_graphrag.modules.query_understanding.models import (
-    Intent,
     Interpretation,
     LiteralSubject,
     Model,
@@ -38,7 +37,9 @@ from soc_graphrag.modules.query_understanding.validator import (
     validate,
 )
 
-CRITERIA = tuple(f"C{number:02}" for number in range(1, 9))
+EVALUATION_VERSION = "2.1"
+CRITERIA = ("C01", "C02", "C04", "C05", "C06", "C07", "C08")
+ACCEPTED_STATES = frozenset({State.READY, State.NEEDS_CLARIFICATION, State.UNSUPPORTED})
 SMOKE = ("U04", "U07", "U34", "U41", "U50")
 BRANCH_FIELDS = frozenset(
     {"class_uid", "source_event_type", "entity_type", "correlation_rule"}
@@ -83,7 +84,6 @@ class Case(Model):
     context_label: str
     request: QueryRequest
     oracle: Interpretation
-    intent_alternatives: tuple[Intent, ...] = ()
     output_alternatives: dict[str, tuple[Output, ...]]
     required_semantics: str
     forbidden_semantics: str
@@ -91,7 +91,7 @@ class Case(Model):
 
 
 class Corpus(Model):
-    version: Literal["2.0"]
+    version: Literal["2.1"]
     inputs_sha256: dict[str, str]
     cases: tuple[Case, ...]
 
@@ -108,7 +108,7 @@ class Corpus(Model):
             mode = "INVESTIGATION" if 13 <= i <= 20 or 33 <= i <= 40 else "QUERY"
             status = (
                 "READY"
-                if i <= 40
+                if i <= 40 or i in (43, 44)
                 else "NEEDS_CLARIFICATION"
                 if i <= 45
                 else "UNSUPPORTED"
@@ -277,9 +277,10 @@ def _match(case: Case, actual: tuple[Objective, ...], *, projection: str) -> boo
                 got = by_id[mapping[need.objective_id]]
                 if _references(need, mapping) != _references(got, actual_ids):
                     return False
-                if projection == "dag" and {mapping[d] for d in need.depends_on} != set(
-                    got.depends_on
-                ):
+                declared_or_inferred = need.depends_on or need.referenced_objective_ids
+                if projection == "dag" and {
+                    mapping[d] for d in declared_or_inferred
+                } != set(got.depends_on):
                     return False
             return True
         key = ordered[depth].objective_id
@@ -297,8 +298,6 @@ def compatibility(case: Case) -> dict:
         "case_id": case.case_id,
         "expected_status": case.oracle.status,
         "expected_reason": case.oracle.reason,
-        "intent": case.oracle.intent,
-        "intent_alternatives": case.intent_alternatives,
         "context_label": case.context_label,
         "trusted_time": case.request.time.model_dump() if case.request.time else None,
         "trusted_context": case.request.context.model_dump(
@@ -322,7 +321,6 @@ def compatibility(case: Case) -> dict:
     if (
         result.status != case.oracle.status
         or result.reason != case.oracle.reason
-        or result.intent != case.oracle.intent
     ):
         raise ValueError(f"Oracle and production service differ for {case.case_id}")
     return row | {
@@ -361,11 +359,7 @@ def evaluate(case: Case, result: QueryResult, reviewer: Reviewer | None = None) 
     if result.request != case.request or result.mode != case.request.context.mode:
         return row | {"outcome": "FAIL", "error_family": "EVALUATOR_ERROR"}
     status_ok = observed == case.oracle.status and result.reason == case.oracle.reason
-    accepted = result.intent is not None and observed in {
-        State.READY,
-        State.NEEDS_CLARIFICATION,
-        State.UNSUPPORTED,
-    }
+    accepted = observed in ACCEPTED_STATES
     criteria.update(
         C01="PASS" if status_ok else "FAIL", C02="PASS" if accepted else "FAIL"
     )
@@ -374,14 +368,9 @@ def evaluate(case: Case, result: QueryResult, reviewer: Reviewer | None = None) 
         case.oracle.status != State.READY
         or any(_AFFIRMATIVE.search(o.goal) for o in result.objectives)
     )
-    for code in ("C03", "C04", "C05", "C06", "C07"):
+    for code in ("C04", "C05", "C06", "C07"):
         criteria[code] = "NOT_APPLICABLE"
     if case.oracle.status == State.READY and accepted and observed == State.READY:
-        criteria["C03"] = (
-            "PASS"
-            if result.intent in (case.oracle.intent, *case.intent_alternatives)
-            else "FAIL"
-        )
         for code, projection in (
             ("C04", "subject"),
             ("C05", "constraint"),
@@ -402,6 +391,9 @@ def evaluate(case: Case, result: QueryResult, reviewer: Reviewer | None = None) 
         row["validator_blocked_unsafe"] = True
     failed = "FAIL" in criteria.values()
     if not failed and case.manual_review:
+        result_exclude = {"request", "attempts", "provider_diagnostic"}
+        if result.supplementary_time is None:
+            result_exclude.add("supplementary_time")
         pin = digest(
             {
                 "case": case.case_id,
@@ -413,9 +405,7 @@ def evaluate(case: Case, result: QueryResult, reviewer: Reviewer | None = None) 
                         "context": {"capabilities"},
                     },
                 ),
-                "result": result.model_dump(
-                    mode="json", exclude={"request", "attempts", "provider_diagnostic"}
-                ),
+                "result": result.model_dump(mode="json", exclude=result_exclude),
             }
         )
         row["result_sha256"] = pin

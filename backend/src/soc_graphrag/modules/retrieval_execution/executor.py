@@ -81,12 +81,16 @@ def _unrestricted_sources(context: TrustedContext) -> bool:
 
 
 def _check_filter_authority(filters: EventFilter, context: TrustedContext):
+    sources = filters.source_ids + ((filters.source_id,) if filters.source_id else ())
+    requested_scopes = set(filters.scopes)
+    if filters.scope is not None:
+        requested_scopes.add(filters.scope)
     scopes = scopes_allowed(context)
-    if not _unrestricted_sources(context) and not (
-        filters.source_id is not None and source_allowed(context, filters.source_id)
+    if (not sources and not _unrestricted_sources(context)) or any(
+        not source_allowed(context, source) for source in sources
     ):
         raise _Blocked("REQUEST_SOURCE_AUTHORITY_UNENFORCEABLE")
-    if scopes and filters.scope not in scopes:
+    if scopes and (not requested_scopes or not requested_scopes <= scopes):
         raise _Blocked("REQUEST_SCOPE_AUTHORITY_UNENFORCEABLE")
 
 
@@ -115,9 +119,11 @@ def _request(
                 and (not scopes or scope in scopes),
                 "ENTITY_SEED_OUTSIDE_AUTHORITY",
             )
-            if filters.scope not in (None, scope):
+            if filters.scope not in (None, scope) or (
+                filters.scopes and scope not in filters.scopes
+            ):
                 raise _Blocked("ENTITY_SCOPE_INTERSECTION_UNENFORCEABLE")
-            filters = replace(filters, scope=scope)
+            filters = replace(filters, scope=scope, scopes=())
         elif scopes or not _unrestricted_sources(context):
             raise _Blocked("LITERAL_ENTITY_AUTHORITY_UNENFORCEABLE")
         _check_filter_authority(filters, context)
@@ -149,10 +155,13 @@ def _request(
             or not all(seed.get(field) for field in p.seed_scope_fields)
         ):
             raise _Blocked("UNVERIFIED_CORRELATION_SEED")
-        if (
-            scopes
-            and p.seed_filter.scope
-            not in {seed[field] for field in p.seed_scope_fields} & scopes
+        requested = (
+            {p.seed_filter.scope}
+            if p.seed_filter.scope
+            else set(p.seed_filter.scopes)
+        )
+        if requested and requested.isdisjoint(
+            seed[field] for field in p.seed_scope_fields
         ):
             raise _Blocked("CORRELATION_ENDPOINT_AUTHORITY_UNENFORCEABLE")
         return CorrelateEvent(seed["record_id"], p.rule)

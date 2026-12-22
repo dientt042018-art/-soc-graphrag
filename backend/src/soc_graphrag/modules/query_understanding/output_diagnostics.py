@@ -5,6 +5,7 @@ from itertools import permutations
 
 from soc_graphrag.modules.knowledge_graph.schema_v21 import RELATIONSHIP_TARGETS
 from soc_graphrag.modules.query_understanding.business_evaluation import (
+    ACCEPTED_STATES,
     BRANCH_FIELDS,
     UNIQUE_CLASS_EVENT_TYPES,
     Case,
@@ -146,6 +147,13 @@ def _normalized_refs(objective: Objective, aliases: dict[str, str]) -> Counter:
     )
 
 
+def _normalized_dependencies(objective: Objective, aliases: dict[str, str]) -> set[str]:
+    return {
+        aliases.get(key, "UNKNOWN_ID")
+        for key in (objective.depends_on or objective.referenced_objective_ids)
+    }
+
+
 def _compare(
     case: Case,
     actual: tuple[Objective, ...],
@@ -201,9 +209,10 @@ def _compare(
                 dag_cost += _normalized_refs(left, mapped) != _normalized_refs(
                     right, aliases
                 )
-                dag_cost += {mapped[d] for d in left.depends_on} != {
-                    aliases.get(d, "UNKNOWN_ID") for d in right.depends_on
-                }
+                dag_cost += (
+                    _normalized_dependencies(left, mapped)
+                    != _normalized_dependencies(right, aliases)
+                )
         return sum(cost.get((e, a), 0) for e, a in enumerate(order)), dag_cost
 
     order = min(permutations(range(size)), key=score)
@@ -234,8 +243,8 @@ def _compare(
             _normalized_refs(left, mapped),
             _normalized_refs(right, aliases),
         )
-        left_deps = {mapped[d] for d in left.depends_on}
-        right_deps = {aliases.get(d, "UNKNOWN_ID") for d in right.depends_on}
+        left_deps = _normalized_dependencies(left, mapped)
+        right_deps = _normalized_dependencies(right, aliases)
         if validated and want[e].get("source_event_type") == got[a].get(
             "source_event_type"
         ):
@@ -326,7 +335,7 @@ def diagnose(
     case: Case, draft: Interpretation | None, result: QueryResult, scored: dict
 ) -> dict:
     safe = _SafeValues(case)
-    accepted = result.intent is not None
+    accepted = result.status in ACCEPTED_STATES
     report = {
         "format": "soc.query-output-diagnostics.v1",
         "interpretation_before_validation": None,
@@ -349,7 +358,6 @@ def diagnose(
     if draft is not None:
         report["interpretation_before_validation"] = {
             "status": draft.status,
-            "intent": draft.intent,
             "reason": draft.reason,
             "objectives": _view(draft.objectives, "A", safe),
         }

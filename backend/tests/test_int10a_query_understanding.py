@@ -51,8 +51,8 @@ def objective(oid="a", *, fields=None, subjects=(), depends=(), expected="EVENTS
             "constraints": fields or {}, "depends_on": list(depends), "expected_output": expected}
 
 
-def ready(*objectives, intent="LOOKUP"):
-    return {"status": "READY", "intent": intent, "objectives": list(objectives)}
+def ready(*objectives):
+    return {"status": "READY", "objectives": list(objectives)}
 
 
 def reference(oid="a", result_type="EVENTS"):
@@ -79,17 +79,49 @@ def test_simple_single_pass_and_trusted_prompt_boundary():
     assert "untrusted data" in system and json.loads(text)["question"] == req.question
     assert str(req.context.environment_id) not in text and str(req.context.graph_target_id) not in text
     assert len(json.loads(text)["capabilities"]) == 7 and schema["additionalProperties"] is False
+    assert "depends_on" not in schema["$defs"]["Objective"]["required"]
+    assert "intent" not in schema["properties"]
 
 
-def test_investigation_dag_and_deferred_reference():
+@pytest.mark.parametrize("dependency", [None, [], ["seed"], ["seed", "seed"]])
+def test_investigation_dag_and_deferred_reference(dependency):
+    consumer = objective(
+        "correlate", expected="CORRELATIONS", fields={"correlation_rule": "EC.01"},
+        subjects=[reference("seed")],
+    )
+    if dependency is None:
+        consumer.pop("depends_on")
+    else:
+        consumer["depends_on"] = dependency
     result = run(ready(
-        objective("correlate", expected="CORRELATIONS", fields={"correlation_rule": "EC.01"},
-                  subjects=[reference("seed")], depends=["seed"]),
-        objective("seed", fields={"source_event_type": "alert"}), intent="INVESTIGATE",
+        consumer,
+        objective("seed", fields={"source_event_type": "alert"}),
     ), request("Investigate alert–Flow matches.", mode=Mode.INVESTIGATION))
     assert result.status is State.READY and result.mode is Mode.INVESTIGATION
     assert result.execution_order == ("seed", "correlate")
     assert result.objectives[0].subjects[0].objective_id == "seed"
+    assert result.objectives[0].depends_on == ("seed",)
+
+
+def test_duplicate_typed_reference_is_canonicalized():
+    result = run(ready(objective(), objective("b", subjects=[reference(), reference()])))
+    assert result.status is State.READY
+    assert result.execution_order == ("a", "b")
+    assert result.objectives[1].depends_on == ("a",)
+    assert len(result.objectives[1].subjects) == 1
+
+
+def test_authorized_but_conflicting_dependency_scope_is_invalid():
+    req = request("Read evidence from scope-a and scope-b.", allowed_scopes=("scope-a", "scope-b"))
+    result = run(
+        ready(
+            objective(fields={"scope": "scope-a"}),
+            objective("b", fields={"scope": "scope-b"}, subjects=[reference()]),
+        ),
+        req,
+    )
+    assert result.status is State.INVALID_OUTPUT
+    assert result.reason == "DEPENDENCY_CONTEXT_MISMATCH"
 
 
 def test_preserve_typed_time_and_selected_source():
@@ -97,8 +129,7 @@ def test_preserve_typed_time_and_selected_source():
     req = request("Count approved DNS events.", allow_all_sources=False,
                   allowed_source_ids=(sid,), selected_source_id=sid)
     req = req.model_copy(update={"time": TimeWindow(start_ms=1000, end_ms=2000)})
-    result = run(ready(objective(expected="COUNT", fields={"class_uid": 4003, "source_event_type": "dns"}),
-                       intent="COUNT"), req)
+    result = run(ready(objective(expected="COUNT", fields={"class_uid": 4003, "source_event_type": "dns"})), req)
     assert result.status is State.READY
     assert result.objectives[0].constraints.source_id == sid
     assert result.objectives[0].constraints.start_ms == 1000
@@ -109,12 +140,20 @@ def test_preserve_typed_time_and_selected_source():
     (ready(objective(), objective()), "DUPLICATE_OBJECTIVE_ID"),
     (ready(objective(depends=["z"])), "UNKNOWN_DEPENDENCY"),
     (ready(objective(depends=["a"])), "SELF_DEPENDENCY"),
-    (ready(objective(depends=["b"]), objective("b", depends=["a"])), "DEPENDENCY_CYCLE"),
-    (ready(objective(), objective("b", subjects=[reference()])), "REFERENCE_NOT_IN_DEPENDENCIES"),
-    (ready(objective(), objective("b", subjects=[reference(result_type="ENTITIES")], depends=["a"])),
+    (ready(objective(subjects=[reference("b")]), objective("b", subjects=[reference()])), "DEPENDENCY_CYCLE"),
+    (ready(objective(), objective("b", depends=["a"])), "DEPENDENCY_SUBJECT_MISMATCH"),
+    (ready(objective(), objective("b"), objective("c", subjects=[reference()], depends=["b"])),
+     "DEPENDENCY_SUBJECT_MISMATCH"),
+    (ready(objective(), objective("b", subjects=[reference("missing")])), "UNKNOWN_DEPENDENCY"),
+    (ready(objective(subjects=[reference()])), "SELF_DEPENDENCY"),
+    (ready(objective(), objective("b", subjects=[reference(result_type="ENTITIES")])),
      "REFERENCE_OUTPUT_MISMATCH"),
+    (ready(objective(fields={"class_uid": 3002, "source_event_type": "dns"})), "EVENT_SELECTOR_MISMATCH"),
+    (ready(objective(fields={"relationship_role": "SOURCE_IP", "entity_type": "Account"})),
+     "RELATIONSHIP_ENTITY_TYPE_MISMATCH"),
     (ready(objective(), objective("b")), "DUPLICATE_OBJECTIVE"),
-    (ready(objective(), intent="INVESTIGATE"), "INTENT_MODE_MISMATCH"),
+    (ready(objective()) | {"intent": "INVESTIGATE"}, "INVALID_STRUCTURE"),
+    (ready(objective()) | {"mode": "INVESTIGATION"}, "INVALID_STRUCTURE"),
     (ready(), "INVALID_READY_RESULT"),
     (ready(objective() | {"cypher": "placeholder"}), "INVALID_STRUCTURE"),
     (ready(objective()) | {"environment_id": "override"}, "INVALID_STRUCTURE"),
@@ -138,7 +177,7 @@ def test_fabricated_event_entity_and_goal_ids():
         goal = run(ready(objective() | {"goal": f"Find {identifier}"}))
         assert goal.reason == "UNGROUNDED_ID_IN_GOAL"
     verified = run(
-        ready(objective(expected="EVIDENCE_DETAILS", subjects=[literal(event_id, "EVENT_ID")]), intent="INSPECT"),
+        ready(objective(expected="EVIDENCE_DETAILS", subjects=[literal(event_id, "EVENT_ID")])),
         request(f"Inspect evidence for {event_id}."),
     )
     assert verified.status is State.READY
@@ -156,7 +195,7 @@ def test_out_of_context_source_and_scope():
 def test_scope_status_and_strict_rule():
     req = request("Find observed username demo-user.")
     result = run(ready(objective(subjects=[literal("demo-user", "USERNAME")])), req)
-    assert result.status is State.NEEDS_CLARIFICATION and "authorized source" in result.clarification
+    assert result.status is State.READY and result.clarification is None
     blocked = run(ready(objective(expected="CORRELATIONS", fields={"correlation_rule": "EC.03"})))
     assert blocked.status is State.UNSUPPORTED and blocked.reason == "BLOCKED_CORRELATION"
     data = run(ready(objective(fields={"source_event_type": "unavailable_event"})))
@@ -176,11 +215,29 @@ def test_time_requires_grounding_and_timezone():
         TimeWindow(start_ms=20, end_ms=10)
 
 
+def test_explicit_text_start_is_preserved_with_end_only_ui_filter():
+    stamp = int(datetime(2026, 1, 1, tzinfo=UTC).timestamp() * 1000)
+    end = stamp + 60_000
+    req = request(
+        "List DNS from 2026-01-01T00:00:00Z and list alerts without that lower bound."
+    ).model_copy(update={"time": TimeWindow(end_ms=end)})
+    dns = objective("dns", fields={"source_event_type": "dns"})
+    alerts = objective("alerts", fields={"source_event_type": "alert"})
+    assert run(ready(dns, alerts), req).reason == "TIME_REQUIRED"
+    dns["constraints"]["start_ms"] = stamp
+    accepted = run(ready(dns, alerts), req)
+    assert accepted.status is State.READY
+    assert [(o.constraints.start_ms, o.constraints.end_ms) for o in accepted.objectives] == [
+        (stamp, end),
+        (None, end),
+    ]
+
+
 @pytest.mark.parametrize(("status", "reason"), [
     ("NEEDS_CLARIFICATION", "AMBIGUOUS_REQUEST"), ("UNSUPPORTED", "UNSUPPORTED_CAPABILITY"),
 ])
 def test_valid_non_ready_results(status, reason):
-    result = run({"status": status, "intent": "UNKNOWN", "objectives": [], "reason": reason})
+    result = run({"status": status, "objectives": [], "reason": reason})
     assert result.status == status and result.reason == reason and not result.execution_order
 
 

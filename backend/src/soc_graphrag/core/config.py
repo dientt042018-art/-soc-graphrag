@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     neo4j_uri: str = "bolt://127.0.0.1:7687"
     neo4j_username: str = "neo4j"
     neo4j_password: SecretStr = SecretStr("")
+    graphrag_replay_plan: Path | None = None
+    graphrag_replay_dataset: Path | None = None
+    graphrag_allow_cloud: bool = False
     kafka_bootstrap_servers: KafkaIdentifier = "127.0.0.1:9092"
     kafka_raw_topic: KafkaIdentifier = "soc.raw.logs.v1"
     kafka_producer_client_id: KafkaIdentifier = "soc-graphrag-producer"

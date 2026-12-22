@@ -1,0 +1,404 @@
+{
+  "milestone": "INT.10A",
+  "date": "2026-12-18",
+  "outcome": "TECHNICAL_PASS_LIVE_NOT_RUN",
+  "python": "3.12.16",
+  "contract": "soc.query-understanding.v1",
+  "sdk": {
+    "name": "google-genai",
+    "version": "3.11.1",
+    "api": "Interactions v1",
+    "default_model": "gemini-3.5-flash-lite",
+    "store": false,
+    "tools": false,
+    "automatic_continuation": false,
+    "transport_attempts": 1,
+    "dependency_resolution": {
+      "existing_version_changes": {},
+      "added_packages": {
+        "cffi": "2.1.1",
+        "charset-normalizer": "3.5.3",
+        "cryptography": "51.0.1",
+        "distro": "1.9.0",
+        "google-auth": "2.63.7",
+        "google-genai": "3.11.1",
+        "httpcore2": "2.18.1",
+        "httpx2": "2.18.1",
+        "httpx2-jsfetch": "1.0",
+        "pyasn1": "0.6.5",
+        "pyasn1-modules": "0.4.2",
+        "pycparser": "3.12",
+        "requests": "2.34.2",
+        "sniffio": "1.3.1",
+        "tenacity": "9.1.4",
+        "truststore": "0.10.5",
+        "urllib3": "2.8.1",
+        "websockets": "17.4"
+      }
+    }
+  },
+  "checks": {
+    "new_pytest": {
+      "passed": 47,
+      "seconds": 11.72
+    },
+    "int09_python": {
+      "passed": 105,
+      "seconds": 135.77
+    },
+    "int09_node": {
+      "passed": 5
+    },
+    "focused": {
+      "passed": 449,
+      "seconds": 252.22
+    },
+    "full_backend": {
+      "baseline": "INT.09E and FIX.07A exact historical node IDs",
+      "passed": 1743,
+      "failed": 61,
+      "errors": 61,
+      "skipped": 13,
+      "subtests_passed": 803,
+      "seconds": 371.94,
+      "exit_code": 1,
+      "comparison": {
+        "exact": 122,
+        "new": [],
+        "missing": [],
+        "changed": []
+      }
+    },
+    "ruff": "PASS",
+    "git_diff_check": "PASS",
+    "git_diff_cached_check": "PASS",
+    "uv_lock_check": "PASS"
+  },
+  "cli_mock": {
+    "status": "READY",
+    "mode": "QUERY",
+    "objective_count": 1,
+    "execution_order": [
+      "dns"
+    ],
+    "exit_code": 0
+  },
+  "evaluation": {
+    "corpus": "resources/query_understanding/evaluation.json",
+    "synthetic_cases": 50,
+    "groups": 5,
+    "offline_rubric_fixture_compatibility": "50/50",
+    "live": {
+      "status": "NOT_RUN",
+      "reason": "Live was not enabled and GEMINI_API_KEY/SOC_GEMINI_API_KEY was not configured in the process or project .env",
+      "requests": 0,
+      "quality_metrics": null
+    }
+  },
+  "data": {
+    "before": {
+      "database_id": "D3476FF96A48F1AA899E368362DEEEBFAB68D9564D41DF714E5EB9924034ADC1",
+      "target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+      "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+      "runtime_policy_sha256": "e44339243b16d178f3dea9f6ebf74d3183cb6e1d99000870599e263a19f528c4",
+      "module_compatibility": {
+        "soc_graphrag.modules.knowledge_graph.mapping_v21": "d6b848abba4af4fcdaed10fd2882725b2c1795f6fd6062ec2b8b0ef5e213c9a4",
+        "soc_graphrag.modules.knowledge_graph.projection_v21": "05099c6299faff2462d8787c2acd854aad3a447cbe429d900a2c64cfe893a696",
+        "soc_graphrag.modules.knowledge_graph.resolution_v21": "c88e2cef1341841eb90640be9997d2a9f4dfe1c2c5cebfa0645a9d56eb08964c",
+        "soc_graphrag.modules.knowledge_graph.runtime_sync_v21": "69d84ddded2e019d857c25db43bd10acbe5401fd29b16d96fd4c725f481bed62",
+        "soc_graphrag.modules.knowledge_graph.schema_v21": "0a4989d676644d09ac1867c03677ce532c5f20961f42aef847fd7d54f07b237a",
+        "soc_graphrag.modules.knowledge_graph.synchronization.repository": "54b9387a215e899cd01eda1b62b7a9ba3538ef40f76763057c0b35f3b0633f4f",
+        "soc_graphrag.modules.knowledge_graph.synchronization.service": "57da20cd7186cd12440730e87df8affec774a4eeb21c732633adbd8243d1dded",
+        "soc_graphrag.modules.knowledge_graph.synchronization.target": "69ebcb6f575d7216d216445a78da5c0e749532359c2200d49fb2e3ffe0d1b100",
+        "soc_graphrag.modules.normalized_storage.repository": "2eff0076166e6c853a0170577e2144b169ee9b34c44aa7644b1e2d2b7e610806",
+        "soc_graphrag.modules.normalized_storage.runtime_scope": "0de2b2b80c7bbdc66d764274e22febbded3660d743f7ab3f04ca6d16e9c262e3",
+        "soc_graphrag.modules.normalized_storage.scope_handoff": "a2529f3b954819969ea7cad17629ce64ad487b5f7de08b5f2d9c7dcb612fd9e6",
+        "soc_graphrag.modules.raw_ingestion.repository": "f184ecb885a3bee09f36d2f6d87051e4ed7f8c397762e88746501cf6e237874a",
+        "soc_graphrag.modules.source_registry.scope": "cda932099298da4714c8af68d2e8d6c682b7be53c9497d892588379a02eeb442"
+      },
+      "policy_exact": true,
+      "baseline_sha256": "735ef1c5bd7f0b8db2cd0fe31b77cac422cae1fc59a3e4f03698737ee2d6748d",
+      "sqlite": {
+        "logical_sha256": "58208ebf01775d3d2efdc80d025fa7d8208475ce66dd54c15cdbee8da5b86f07",
+        "integrity": [
+          [
+            "ok"
+          ]
+        ],
+        "foreign_key_error_count": 0,
+        "migrations": [
+          [
+            1,
+            "source_registry",
+            "d5be1fd0af7562f794b14c338725670edc0796e196c1cfe9a8c9ddcc45a764d9",
+            "2026-12-05T09:26:08.489Z"
+          ],
+          [
+            2,
+            "raw_persistence",
+            "71c0485b30c311af9eebb694891db7e46372f695ee2c6c8983aadc9a4b8e7739",
+            "2026-12-05T18:38:18.247Z"
+          ],
+          [
+            3,
+            "normalized_persistence",
+            "bc5cc01314276046e4b46e41316e6c0fab02c1e37201455e7143bdb282028f31",
+            "2026-12-17T10:53:08.544Z"
+          ],
+          [
+            4,
+            "normalization_state",
+            "4034603ec6ef98226d901991d9271b43561d63bc2f8ac9b6ef34753cd0676150",
+            "2026-12-17T10:53:08.546Z"
+          ],
+          [
+            5,
+            "graph_synchronization",
+            "e0362d63659e4a2b5c7a29007c67e99c2490061aa930b6e9384809eeecd3a7f2",
+            "2026-12-17T10:53:08.547Z"
+          ],
+          [
+            6,
+            "graph_sync_recovery",
+            "16f1173238fc1b8a2ae1a765471ed4d31a6989cb227e7249a06a47b985986f02",
+            "2026-12-17T10:53:08.556Z"
+          ],
+          [
+            7,
+            "normalized_optional_time",
+            "425018e92ddf973ae7792c28333c43deb5eb7cd15fe25c2adbf1f6482f0c7509",
+            "2026-12-17T10:53:08.559Z"
+          ],
+          [
+            8,
+            "ingestion_time_context",
+            "4b5efeddcd04d39df3d3b8b9ee89eb66b0439dd2e19259c59e5a20370399dd7a",
+            "2026-12-17T10:53:08.560Z"
+          ],
+          [
+            9,
+            "raw_payload_capacity",
+            "8fdd75b649db1cb99ccda508c93c5e75bba40ba6b556e7cc299f66aedf729152",
+            "2026-12-17T10:53:08.564Z"
+          ],
+          [
+            10,
+            "validation_simplification",
+            "48e35a07a31ca1e5c324b38434cb23fde74877bb418a869a1abeae0aa05a6e2b",
+            "2026-12-17T10:53:08.567Z"
+          ]
+        ],
+        "counts": {
+          "environments": 1,
+          "ingestion_clients": 1,
+          "data_sources": 20,
+          "source_bindings": 20,
+          "raw_records": 266,
+          "raw_delivery_receipts": 267,
+          "raw_quarantine": 0,
+          "raw_processing_state": 266,
+          "normalized_events": 266,
+          "normalized_event_raw_refs": 266,
+          "graph_sync_jobs": 3,
+          "graph_sync_job_items": 266,
+          "graph_projection_state": 266
+        },
+        "validation": {
+          "VALID": 256,
+          "VALID_WITH_WARNINGS": 10
+        }
+      },
+      "ack": {
+        "target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+        "confirmed": 266,
+        "present": 266,
+        "pending": 0,
+        "findings": []
+      },
+      "graph": {
+        "nodes": 333,
+        "relationships": 437,
+        "event_count": 266,
+        "entity_count": 66,
+        "markers": 1,
+        "nodes_sha256": "8e943fd31645db033df735158c7cf7f8490c5dd3de1abbef93bacdf3c2a138f5",
+        "relationships_sha256": "1b0eb367e4419a4a1d4ecfebd504fdcb48cccd22a36aba5bcf78bd04e3e432de",
+        "event_fingerprints_sha256": "6605ab409885827e26568e32a09282326c9129f0a6b28cc9b07948b1ceb2ffa5",
+        "event_ids_and_fingerprints_match_baseline": true,
+        "entity_ids_match_baseline": true,
+        "relationship_ids_match_baseline": true
+      }
+    },
+    "after": {
+      "database_id": "D3476FF96A48F1AA899E368362DEEEBFAB68D9564D41DF714E5EB9924034ADC1",
+      "target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+      "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+      "runtime_policy_sha256": "e44339243b16d178f3dea9f6ebf74d3183cb6e1d99000870599e263a19f528c4",
+      "module_compatibility": {
+        "soc_graphrag.modules.knowledge_graph.mapping_v21": "d6b848abba4af4fcdaed10fd2882725b2c1795f6fd6062ec2b8b0ef5e213c9a4",
+        "soc_graphrag.modules.knowledge_graph.projection_v21": "05099c6299faff2462d8787c2acd854aad3a447cbe429d900a2c64cfe893a696",
+        "soc_graphrag.modules.knowledge_graph.resolution_v21": "c88e2cef1341841eb90640be9997d2a9f4dfe1c2c5cebfa0645a9d56eb08964c",
+        "soc_graphrag.modules.knowledge_graph.runtime_sync_v21": "69d84ddded2e019d857c25db43bd10acbe5401fd29b16d96fd4c725f481bed62",
+        "soc_graphrag.modules.knowledge_graph.schema_v21": "0a4989d676644d09ac1867c03677ce532c5f20961f42aef847fd7d54f07b237a",
+        "soc_graphrag.modules.knowledge_graph.synchronization.repository": "54b9387a215e899cd01eda1b62b7a9ba3538ef40f76763057c0b35f3b0633f4f",
+        "soc_graphrag.modules.knowledge_graph.synchronization.service": "57da20cd7186cd12440730e87df8affec774a4eeb21c732633adbd8243d1dded",
+        "soc_graphrag.modules.knowledge_graph.synchronization.target": "69ebcb6f575d7216d216445a78da5c0e749532359c2200d49fb2e3ffe0d1b100",
+        "soc_graphrag.modules.normalized_storage.repository": "2eff0076166e6c853a0170577e2144b169ee9b34c44aa7644b1e2d2b7e610806",
+        "soc_graphrag.modules.normalized_storage.runtime_scope": "0de2b2b80c7bbdc66d764274e22febbded3660d743f7ab3f04ca6d16e9c262e3",
+        "soc_graphrag.modules.normalized_storage.scope_handoff": "a2529f3b954819969ea7cad17629ce64ad487b5f7de08b5f2d9c7dcb612fd9e6",
+        "soc_graphrag.modules.raw_ingestion.repository": "f184ecb885a3bee09f36d2f6d87051e4ed7f8c397762e88746501cf6e237874a",
+        "soc_graphrag.modules.source_registry.scope": "cda932099298da4714c8af68d2e8d6c682b7be53c9497d892588379a02eeb442"
+      },
+      "policy_exact": true,
+      "baseline_sha256": "735ef1c5bd7f0b8db2cd0fe31b77cac422cae1fc59a3e4f03698737ee2d6748d",
+      "sqlite": {
+        "logical_sha256": "58208ebf01775d3d2efdc80d025fa7d8208475ce66dd54c15cdbee8da5b86f07",
+        "integrity": [
+          [
+            "ok"
+          ]
+        ],
+        "foreign_key_error_count": 0,
+        "migrations": [
+          [
+            1,
+            "source_registry",
+            "d5be1fd0af7562f794b14c338725670edc0796e196c1cfe9a8c9ddcc45a764d9",
+            "2026-12-05T09:26:08.489Z"
+          ],
+          [
+            2,
+            "raw_persistence",
+            "71c0485b30c311af9eebb694891db7e46372f695ee2c6c8983aadc9a4b8e7739",
+            "2026-12-05T18:38:18.247Z"
+          ],
+          [
+            3,
+            "normalized_persistence",
+            "bc5cc01314276046e4b46e41316e6c0fab02c1e37201455e7143bdb282028f31",
+            "2026-12-17T10:53:08.544Z"
+          ],
+          [
+            4,
+            "normalization_state",
+            "4034603ec6ef98226d901991d9271b43561d63bc2f8ac9b6ef34753cd0676150",
+            "2026-12-17T10:53:08.546Z"
+          ],
+          [
+            5,
+            "graph_synchronization",
+            "e0362d63659e4a2b5c7a29007c67e99c2490061aa930b6e9384809eeecd3a7f2",
+            "2026-12-17T10:53:08.547Z"
+          ],
+          [
+            6,
+            "graph_sync_recovery",
+            "16f1173238fc1b8a2ae1a765471ed4d31a6989cb227e7249a06a47b985986f02",
+            "2026-12-17T10:53:08.556Z"
+          ],
+          [
+            7,
+            "normalized_optional_time",
+            "425018e92ddf973ae7792c28333c43deb5eb7cd15fe25c2adbf1f6482f0c7509",
+            "2026-12-17T10:53:08.559Z"
+          ],
+          [
+            8,
+            "ingestion_time_context",
+            "4b5efeddcd04d39df3d3b8b9ee89eb66b0439dd2e19259c59e5a20370399dd7a",
+            "2026-12-17T10:53:08.560Z"
+          ],
+          [
+            9,
+            "raw_payload_capacity",
+            "8fdd75b649db1cb99ccda508c93c5e75bba40ba6b556e7cc299f66aedf729152",
+            "2026-12-17T10:53:08.564Z"
+          ],
+          [
+            10,
+            "validation_simplification",
+            "48e35a07a31ca1e5c324b38434cb23fde74877bb418a869a1abeae0aa05a6e2b",
+            "2026-12-17T10:53:08.567Z"
+          ]
+        ],
+        "counts": {
+          "environments": 1,
+          "ingestion_clients": 1,
+          "data_sources": 20,
+          "source_bindings": 20,
+          "raw_records": 266,
+          "raw_delivery_receipts": 267,
+          "raw_quarantine": 0,
+          "raw_processing_state": 266,
+          "normalized_events": 266,
+          "normalized_event_raw_refs": 266,
+          "graph_sync_jobs": 3,
+          "graph_sync_job_items": 266,
+          "graph_projection_state": 266
+        },
+        "validation": {
+          "VALID": 256,
+          "VALID_WITH_WARNINGS": 10
+        }
+      },
+      "ack": {
+        "target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+        "confirmed": 266,
+        "present": 266,
+        "pending": 0,
+        "findings": []
+      },
+      "graph": {
+        "nodes": 333,
+        "relationships": 437,
+        "event_count": 266,
+        "entity_count": 66,
+        "markers": 1,
+        "nodes_sha256": "8e943fd31645db033df735158c7cf7f8490c5dd3de1abbef93bacdf3c2a138f5",
+        "relationships_sha256": "1b0eb367e4419a4a1d4ecfebd504fdcb48cccd22a36aba5bcf78bd04e3e432de",
+        "event_fingerprints_sha256": "6605ab409885827e26568e32a09282326c9129f0a6b28cc9b07948b1ceb2ffa5",
+        "event_ids_and_fingerprints_match_baseline": true,
+        "entity_ids_match_baseline": true,
+        "relationship_ids_match_baseline": true
+      }
+    },
+    "durable_state_preserved": true
+  },
+  "limitations": [
+    "No production SDK request in the verification run",
+    "Time understanding requires a typed window or explicit timezone-qualified ISO time for P0",
+    "Natural-language intent fidelity requires live rubric assessment",
+    "No evidence retrieval or later INT.10 stage implemented",
+    "Initial SDK mock tests uncovered Interactions-specific exceptions and passed after adapter mapping"
+  ],
+  "files": {
+    "added": [
+      "backend/src/soc_graphrag/core/llm_config.py",
+      "backend/src/soc_graphrag/infrastructure/llm.py",
+      "backend/src/soc_graphrag/modules/query_understanding/__init__.py",
+      "backend/src/soc_graphrag/modules/query_understanding/models.py",
+      "backend/src/soc_graphrag/modules/query_understanding/prompts.py",
+      "backend/src/soc_graphrag/modules/query_understanding/validator.py",
+      "backend/src/soc_graphrag/modules/query_understanding/service.py",
+      "backend/tests/test_int10a_query_understanding.py",
+      "scripts/verify-int10a-query-understanding.py",
+      "resources/query_understanding/evaluation.json",
+      "docs/int10a_query_understanding.md",
+      "docs/int10a_query_understanding_report.md",
+      "docs/int10a_query_understanding_verification.json"
+    ],
+    "modified": [
+      ".env.example",
+      "backend/pyproject.toml",
+      "backend/uv.lock"
+    ]
+  },
+  "commands": {
+    "mock": "backend/.venv/Scripts/python.exe -B scripts/verify-int10a-query-understanding.py",
+    "int10a_tests": "backend/.venv/Scripts/python.exe -B -m pytest -q -ra --tb=short -p no:cacheprovider backend/tests/test_int10a_query_understanding.py",
+    "full": "$env:SOC_TEST_DS02_DEVELOPMENT='D:/SOC-Datasets/russellmitchell_development'\n$env:SOC_TEST_GRAPH_SCHEMA_NEO4J='0'\n$env:PYTHONUTF8='1'\nbackend/.venv/Scripts/python.exe -B -m pytest -q -ra --tb=no -p no:cacheprovider backend/tests",
+    "focused": "FIX.08A focused files plus test_int09e_graph_explorer.py",
+    "node": "node --test frontend/tests/graph-explorer.test.mjs",
+    "lock": "uv lock --project backend --check --offline"
+  }
+}

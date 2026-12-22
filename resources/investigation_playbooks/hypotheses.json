@@ -1,0 +1,13 @@
+{
+  "version": "1.0.0",
+  "playbooks": [
+    {"id": "PB.01", "document": "network_web.md", "subject_type": "IP", "survey": ["alert", "http_request", "flow", "dns"]},
+    {"id": "PB.02", "document": "account_authentication.md", "subject_type": "USERNAME", "survey": ["user_auth", "ssh_login_accepted", "user_acct", "user_start"]}
+  ],
+  "hypotheses": [
+    {"id":"H01","playbook":"PB.01","title":"Possible scanning tool use","keywords":["scan","scanning","nmap","dò quét"],"requirements":["alert","alert_flow"],"signature_ids":["2024364"],"limitations":["Signature and correlated flow do not establish a port scan or unauthorized activity."]},
+    {"id":"H02","playbook":"PB.01","title":"Possible web path probing","keywords":["web probing","path probing","thăm dò web","thăm dò đường dẫn"],"requirements":["http_request"],"minimum":10,"window_seconds":300,"limitations":["Missing pages, crawlers and normal navigation can also produce 404 responses."]},
+    {"id":"H03","playbook":"PB.02","title":"Possible password guessing","keywords":["password guessing","brute force","dò mật khẩu"],"requirements":["user_auth"],"minimum":5,"window_seconds":300,"limitations":["Repeated failures can reflect mistyped credentials or stale automation."]},
+    {"id":"H04","playbook":"PB.02","title":"Possible success after password guessing","keywords":["failure then success","failed then successful","thất bại rồi thành công","thất bại–thành công"],"requirements":["user_auth","ssh_login_accepted"],"window_seconds":300,"limitations":["Linked failures and success do not establish account compromise."]}
+  ]
+}

@@ -138,12 +138,12 @@ def test_u34_explains_decorative_dependency_separately(cases):
         draft["objectives"][1]["depends_on"] = [draft["objectives"][0]["objective_id"]]
 
     scored, info = replay(cases["U34"], mutate)
-    assert scored["criteria"]["C04"] == scored["criteria"]["C05"] == "PASS"
-    assert scored["criteria"]["C06"] == scored["criteria"]["C07"] == "FAIL"
-    assert info["comparison"]["objectives"][1]["extra_dependencies"] == ["A1"]
-    assert info["comparison"]["criterion_failures"]["C07"] == [
-        {"comparison_index": 1, "causes": ["DEPENDENCY_MISMATCH"]},
-    ]
+    assert scored["outcome"] == "FAIL"
+    assert scored["reason"] == "DEPENDENCY_SUBJECT_MISMATCH"
+    assert info["comparison_unavailable"] == "VALIDATOR_REJECTED"
+    preview = info["draft_comparison_unscored"]
+    assert preview["objectives"][1]["extra_dependencies"] == ["A1"]
+    assert preview["criterion_failures"] == {}
 
 
 def test_reports_missing_branch_and_constraint_detail(cases):
@@ -190,7 +190,7 @@ def test_diagnostic_capture_preserves_score_and_resolves_renamed_references(case
     def mutate(draft):
         seed, correlation = draft["objectives"]
         seed["objective_id"] = "custom-id"
-        correlation["depends_on"] = ["custom-id"]
+        correlation.pop("depends_on")
         correlation["subjects"][0]["objective_id"] = "custom-id"
         draft["objectives"].reverse()
 
@@ -198,6 +198,7 @@ def test_diagnostic_capture_preserves_score_and_resolves_renamed_references(case
     assert all(row["criteria"][c] == "PASS" for c in ("C04", "C05", "C06", "C07"))
     assert info["comparison"]["criterion_failures"] == {}
     assert info["comparison"]["objectives"][1]["missing_references"] == []
+    assert info["comparison"]["objectives"][1]["missing_dependencies"] == []
     assert "custom-id" not in json.dumps(info)
 
 

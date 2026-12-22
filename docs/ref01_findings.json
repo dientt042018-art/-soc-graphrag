@@ -1,0 +1,526 @@
+{
+  "milestone": "REF.01",
+  "mode": "AUDIT_ONLY",
+  "head": "a3aaab1",
+  "worktree": "EXISTING_CHANGES_INCLUDED",
+  "status": "REVIEW_COMPLETE",
+  "verification": {
+    "runtime": {
+      "sqlite": "DEVELOPMENT_READ_ONLY",
+      "neo4j": "DEVELOPMENT_READ_ONLY",
+      "provider": "MOCK",
+      "gemini_calls": 0,
+      "active_sources": 20,
+      "distinct_scope_tokens": 24,
+      "sqlite_file_sha256_unchanged": true,
+      "neo4j_verify_target_result_unchanged": true
+    },
+    "focused_pytest": {
+      "status": "PASS",
+      "passed": 542,
+      "elapsed_seconds": 201.49,
+      "patterns": [
+        "test_int09*.py",
+        "test_int10*.py",
+        "test_int11g_graphrag_workspace.py"
+      ],
+      "command": "$refTests = @(rg --files backend/tests -g 'test_int09*.py' -g 'test_int10*.py' -g 'test_int11g_graphrag_workspace.py'); backend/.venv/Scripts/python.exe -B -m pytest -q -p no:cacheprovider @refTests"
+    },
+    "evidence_method": "Workspace API request and result adapters + GraphRAGService with controlled provider. Scoped Alert and HTTP ID sets compared against direct INT.09 reads. No HTTP or browser rerun.",
+    "gemini_live": "NOT_RUN",
+    "full_business_benchmark": "NOT_RUN",
+    "full_backend_suite": "NOT_RUN",
+    "browser": "NOT_RUN"
+  },
+  "traces": [
+    {
+      "id": "alerts",
+      "question": "Tìm các cảnh báo.",
+      "mode": "QUERY",
+      "mock_objective": {
+        "output": "EVENTS",
+        "source_event_type": "alert"
+      },
+      "default": {
+        "interpretation": "READY",
+        "blocked_at": "PLANNER",
+        "code": "SCOPE_SET_NOT_EXPRESSIBLE_BY_OPERATION"
+      },
+      "explicit": {
+        "scope_type": "sensor",
+        "scope_label": "intranet_server",
+        "operation": "FindEvents",
+        "status": "COMPLETE",
+        "event_count": 6,
+        "exact_id_parity": true
+      },
+      "reference": {
+        "environment_projected_alerts": 9,
+        "by_sensor": {
+          "intranet_server": 6,
+          "cloud_share": 3,
+          "mail": 0,
+          "inet-firewall": 0
+        }
+      }
+    },
+    {
+      "id": "count",
+      "question": "Có bao nhiêu cảnh báo?",
+      "mode": "QUERY",
+      "mock_objective": {
+        "output": "COUNT",
+        "source_event_type": "alert"
+      },
+      "default": {
+        "interpretation": "READY",
+        "blocked_at": "PLANNER",
+        "code": "SCOPE_SET_NOT_EXPRESSIBLE_BY_OPERATION"
+      },
+      "explicit": {
+        "scope_type": "sensor",
+        "scope_label": "intranet_server",
+        "operation": "AggregateEvents",
+        "status": "COMPLETE",
+        "exact_count": 6
+      },
+      "additional": {
+        "scope_label": "inet-firewall",
+        "exact_count": 0
+      }
+    },
+    {
+      "id": "web",
+      "question": "Liệt kê hoạt động truy cập web của IP 172.19.131.174.",
+      "mode": "QUERY",
+      "mock_objective": {
+        "output": "EVENTS",
+        "source_event_type": "http_request",
+        "literal_type": "IP"
+      },
+      "default": {
+        "interpretation": "NEEDS_CLARIFICATION",
+        "blocked_at": "DOMAIN_VALIDATION",
+        "code": "SCOPE_REQUIRED"
+      },
+      "explicit": {
+        "scope_type": "host",
+        "scope_label": "intranet_server",
+        "operation": "FindEvents",
+        "status": "COMPLETE",
+        "event_count": 72,
+        "exact_id_parity": true,
+        "table_rows": 20
+      },
+      "single_apache_source": {
+        "status": "COMPLETE",
+        "event_count": 72
+      },
+      "two_sources_same_scope": {
+        "status": "BLOCKED",
+        "code": "SOURCE_SET_NOT_EXPRESSIBLE_BY_OPERATION"
+      }
+    },
+    {
+      "id": "login_hosts",
+      "question": "Tài khoản ait đã đăng nhập vào những máy nào?",
+      "mode": "QUERY",
+      "mock_objectives": [
+        "ssh_login_accepted EVENTS",
+        "OBSERVATIONS bound to login EVENTS"
+      ],
+      "default": {
+        "interpretation": "NEEDS_CLARIFICATION",
+        "blocked_at": "DOMAIN_VALIDATION",
+        "code": "SCOPE_REQUIRED"
+      },
+      "explicit": {
+        "scope_type": "host",
+        "scope_label": "morris_mail",
+        "operations": [
+          "FindEvents",
+          "GetEvent (ObservationSelection)"
+        ],
+        "status": "COMPLETE",
+        "event_count": 7,
+        "observed_host": "morris-mail",
+        "observed_on": 7,
+        "source_ip_observations": 7
+      },
+      "reference": {
+        "unique_events_across_listed_host_scopes": 23,
+        "by_host": {
+          "davey_mail": 9,
+          "inet-dns": 7,
+          "morris_mail": 7
+        }
+      }
+    },
+    {
+      "id": "scan",
+      "question": "Điều tra dấu hiệu dò quét của IP 172.19.131.174.",
+      "mode": "INVESTIGATION",
+      "mock_objective": {
+        "output": "EVENTS",
+        "source_event_type": "alert",
+        "literal_type": "IP"
+      },
+      "default": {
+        "interpretation": "NEEDS_CLARIFICATION",
+        "blocked_at": "DOMAIN_VALIDATION",
+        "code": "SCOPE_REQUIRED"
+      },
+      "explicit": {
+        "scope_type": "sensor",
+        "scope_label": "intranet_server",
+        "status": "COMPLETE",
+        "playbook": "PB.01",
+        "hypothesis": "H01",
+        "assessment": "SUPPORTED",
+        "supporting_references": 6
+      },
+      "additional": {
+        "scope_label": "inet-firewall",
+        "assessment": "NOT_OBSERVED",
+        "scoped_mock_ambiguous_recovered": true,
+        "default_mock_scope_required_recovered": false
+      }
+    },
+    {
+      "id": "account_investigation",
+      "question": "Điều tra hoạt động của tài khoản ait.",
+      "mode": "INVESTIGATION",
+      "mock_objective": {
+        "output": "EVENTS",
+        "source_event_type": "ssh_login_accepted",
+        "literal_type": "USERNAME"
+      },
+      "default": {
+        "interpretation": "NEEDS_CLARIFICATION",
+        "blocked_at": "DOMAIN_VALIDATION",
+        "code": "SCOPE_REQUIRED"
+      },
+      "explicit": {
+        "scope_type": "host",
+        "scope_label": "morris_mail",
+        "status": "COMPLETE",
+        "playbook": "PB.02",
+        "completed_find_events_steps": 4,
+        "event_count": 7,
+        "assessments": []
+      },
+      "additional": {
+        "scoped_mock_ambiguous_recovered": false
+      }
+    }
+  ],
+  "probes": {
+    "temporal": {
+      "interpretation": "READY",
+      "retrieval": "COMPLETE",
+      "query_iso_start": "2022-01-20T18:00:00Z",
+      "ui_end_ms": 1642723200000,
+      "objective_start_ms": null,
+      "planner_start_ms": null
+    },
+    "count_prose": {
+      "provider": "MOCK",
+      "generation": "GENERATED",
+      "prose_count": 999,
+      "verified_count": 6
+    },
+    "event_type_substitution": {
+      "provider": "MOCK",
+      "requested": "alert",
+      "returned_objective": "dns",
+      "interpretation": "READY",
+      "retrieval": "COMPLETE",
+      "retrieved_dns_events": 5
+    },
+    "inspector": {
+      "same_ssh_event": true,
+      "scoped_observation_roles": [
+        "OBSERVED_ON",
+        "SOURCE_IP"
+      ],
+      "full_detail_relationship_roles": [
+        "HAS_ACCOUNT",
+        "OBSERVED_ON",
+        "SOURCE_IP"
+      ],
+      "full_detail_edges_outside_selected_host_scope": 1,
+      "verification_level": "BACKEND_OPERATION_AND_UI_CALL_PATH_INSPECTION"
+    },
+    "identity_partition": {
+      "explicit_host": "COMPLETE",
+      "explicit_host_entities": 1,
+      "incompatible_host_account_label": "BLOCKED_ENTITY_TYPE_AND_IDENTITY_SCOPE_NOT_COMPATIBLE"
+    }
+  },
+  "findings": [
+    {
+      "id": "REF01-01",
+      "group": "REQUIRED",
+      "priority": "P1",
+      "classification": "OVER_RESTRICTIVE",
+      "cause": "DESIGN",
+      "component": "INT.09B / INT.10B–C / INT.11G",
+      "problem": "EventFilter chỉ nhận một source và một scope. Planner sẽ chặn tập hợp hợp lệ trước I/O.",
+      "impact": "2 nguồn được chọn trên cùng scope trả SOURCE_SET_NOT_EXPRESSIBLE_BY_OPERATION. Tìm và đếm cảnh báo mặc định đều READY rồi BLOCKED. Reader kiểm được 9 cảnh báo trong Development.",
+      "proposal": "Mở rộng contract FindEvents và AggregateEvents để giao tập source và hợp tập scope ngay trong predicate truy xuất. Dùng COUNT trên tập Event ID đã xác minh, không cộng các phân vùng có thể giao nhau. Ghi rõ phạm vi của event thiếu scope.",
+      "code_references": [
+        "backend/src/soc_graphrag/modules/evidence_access/graph.py:32,42,230",
+        "backend/src/soc_graphrag/modules/retrieval_planning/planner.py:75,83",
+        "backend/src/soc_graphrag/modules/retrieval_execution/executor.py:82",
+        "backend/src/soc_graphrag/api/graphrag.py:148"
+      ]
+    },
+    {
+      "id": "REF01-02",
+      "group": "REQUIRED",
+      "priority": "P1",
+      "classification": "OVER_RESTRICTIVE",
+      "cause": "DESIGN",
+      "component": "INT.09B / INT.10A–B",
+      "problem": "Tìm Event theo giá trị quan sát cần một lựa chọn đơn dù đã có danh sách source/scope được cấp quyền.",
+      "impact": "Web, máy đăng nhập và hai điều tra mặc định trả SCOPE_REQUIRED trước Planner. Web trong host scope đúng đạt đủ 72 Event ID. Tìm username trên các scope trả 23 Event của 3 host.",
+      "proposal": "Cho phép lookup trên tập scope/source xác minh đã được thực thi tại tầng đọc. Giữ provenance theo từng Event và trình bày rõ đây là giá trị quan sát. Tiếp tục hỏi lại khi thật sự chưa có phạm vi có thể thực thi hoặc khi cần xác định một danh tính cụ thể.",
+      "code_references": [
+        "backend/src/soc_graphrag/modules/query_understanding/prompts.py:35,122",
+        "backend/src/soc_graphrag/modules/query_understanding/validator.py:203,223",
+        "backend/src/soc_graphrag/modules/knowledge_graph/runtime_retrieval_v21.py:45",
+        "backend/src/soc_graphrag/modules/graphrag/context.py:92"
+      ]
+    },
+    {
+      "id": "REF01-03",
+      "group": "REQUIRED",
+      "priority": "P1",
+      "classification": "INSUFFICIENT",
+      "cause": "IMPLEMENTATION",
+      "component": "INT.10A / INT.10B",
+      "problem": "Một bound lấy từ UI làm nhánh kiểm tra thời gian diễn đạt trong câu bị bỏ qua nếu LLM quên bound còn lại.",
+      "impact": "Mock câu có mốc bắt đầu ISO và UI chỉ cấp end_ms. Validator trả READY, FindEvents COMPLETE với start_ms=None, end_ms=1642723200000.",
+      "proposal": "Kiểm tra riêng từng ràng buộc thời gian và objective nhận ràng buộc. Hợp các bound tương thích, làm rõ khi mâu thuẫn hoặc thiếu căn cứ. Giữ nguyên nguyên tắc không áp Event time lên Entity discovery.",
+      "code_references": [
+        "backend/src/soc_graphrag/modules/query_understanding/validator.py:117,132,388,400",
+        "backend/src/soc_graphrag/modules/retrieval_planning/planner.py:98"
+      ]
+    },
+    {
+      "id": "REF01-04",
+      "group": "REQUIRED",
+      "priority": "P1",
+      "classification": "INSUFFICIENT",
+      "cause": "IMPLEMENTATION",
+      "component": "INT.10E / INT.11G",
+      "problem": "Validator kiểm schema và mã citation nhưng không đối chiếu số liệu trong prose với aggregate backend.",
+      "impact": "Mock trả câu có 999 cảnh báo và citation hợp lệ. API chấp nhận GENERATED trong khi Coverage có số đếm chính xác là 6.",
+      "proposal": "Dùng dữ liệu định kiểu từ backend để render count/grouped count/exists và trạng thái giả thuyết. Giữ tự do diễn đạt cho phần giải thích trong phạm vi bằng chứng, không viết bộ kiểm tra ngữ nghĩa tổng quát.",
+      "code_references": [
+        "backend/src/soc_graphrag/modules/response_generation/prompts.py:49",
+        "backend/src/soc_graphrag/modules/response_generation/validator.py:92",
+        "backend/src/soc_graphrag/modules/response_generation/service.py:238",
+        "frontend/src/features/graphrag/components/ResponsePanel.tsx:49,72"
+      ]
+    },
+    {
+      "id": "REF01-05",
+      "group": "REQUIRED",
+      "priority": "P1",
+      "classification": "INSUFFICIENT",
+      "cause": "INTEGRATION",
+      "component": "INT.11G / INT.09D–E",
+      "problem": "Evidence pin xác minh đúng Event nhưng Inspector mở full detail qua Explorer theo environment/target, không kèm phạm vi của lượt GraphRAG.",
+      "impact": "Trên cùng SSH Event ở morris_mail, full GetEvent trả 3 cạnh. HAS_ACCOUNT dẫn đến account-observation scope ngoài host scope đã chọn. OBSERVATIONS scoped trả OBSERVED_ON và SOURCE_IP. Đây là sai khác phạm vi của lượt GraphRAG trong phiên local. Chưa kiểm thử truy cập mạng hay chuyển quyền giữa tài khoản.",
+      "proposal": "Tái sử dụng scoped observations hoặc một đường đọc Inspector ràng buộc backend với source/scope/projection đã duyệt. Giữ full detail trong Graph Explorer dưới policy hiện hành. Không dùng pin nội dung thay cho authority.",
+      "code_references": [
+        "frontend/src/features/graphrag/components/EvidenceWorkspace.tsx:36,40,87",
+        "frontend/src/shared/components/evidence/EvidenceInspector.tsx:14,28,54",
+        "backend/src/soc_graphrag/api/graph_explorer.py:224",
+        "backend/src/soc_graphrag/modules/knowledge_graph/retrieval_v21.py:181",
+        "backend/src/soc_graphrag/modules/retrieval_execution/executor.py:159"
+      ]
+    },
+    {
+      "id": "REF01-06",
+      "group": "REQUIRED",
+      "priority": "P1",
+      "classification": "OVER_RESTRICTIVE",
+      "cause": "DESIGN",
+      "component": "INT.10B–C",
+      "problem": "FindEntities từ chối toàn bộ allowlist nếu chỉ một token thuộc loại scope không tương thích.",
+      "impact": "Query Entity IP trên host scope tương thích thực thi được. host-account-label trả ENTITY_TYPE_AND_IDENTITY_SCOPE_NOT_COMPATIBLE. Điều kiện any chặn tập mặc định trộn hai loại trước khi tìm.",
+      "proposal": "Với tập mặc định, giao allowlist với loại scope phù hợp với Entity. Nếu scope được chọn tường minh không tương thích hoặc giao rỗng, trả trạng thái có giải thích. Giữ riêng canonical Entity ID và điều kiện full-source khi FindEntities chưa lọc source.",
+      "code_references": [
+        "backend/src/soc_graphrag/modules/retrieval_planning/planner.py:142",
+        "backend/src/soc_graphrag/modules/knowledge_graph/schema_v21.py:48",
+        "backend/src/soc_graphrag/modules/knowledge_graph/retrieval_v21.py:149"
+      ]
+    },
+    {
+      "id": "REF01-07",
+      "group": "REQUIRED",
+      "priority": "P2",
+      "classification": "INSUFFICIENT",
+      "cause": "DESIGN",
+      "component": "INT.10C–E / INT.11G",
+      "problem": "Kết quả liệt kê máy đăng nhập và web có dữ liệu nhưng cách trình bày chưa đủ để trả yêu cầu trực tiếp.",
+      "impact": "Trong morris_mail, GetEvent chọn lọc cho 7 OBSERVED_ON đúng scope; mock prose không kết luận tên máy. HTTP có 72 Event đúng ID nhưng bảng chỉ có 20 dòng, không có trang kế.",
+      "proposal": "Tái sử dụng OBSERVED_ON theo scope để render danh sách máy quan sát được, giữ Event/citation và host scope. Cho duyệt các dòng HTTP đã xác minh bằng phân trang hoặc xem thêm tại backend/UI với cùng phép làm sạch và coverage. Không thêm dữ liệu vào prompt Cloud.",
+      "code_references": [
+        "backend/src/soc_graphrag/modules/evidence_access/graph.py:66",
+        "backend/src/soc_graphrag/modules/response_generation/http_activity.py:25,40,78",
+        "backend/src/soc_graphrag/modules/response_generation/service.py:115",
+        "frontend/src/features/graphrag/components/ResponsePanel.tsx:59"
+      ]
+    },
+    {
+      "id": "REF01-08",
+      "group": "ADJUST",
+      "priority": "P2",
+      "classification": "INSUFFICIENT",
+      "cause": "LLM_INTERPRETATION",
+      "component": "INT.10A / INT.10D",
+      "problem": "Cấu trúc hợp lệ chưa chứng minh đúng ngữ nghĩa câu hỏi. Khôi phục clarification cho điều tra chỉ bao phủ một số mẫu IP.",
+      "impact": "Mock đổi alert thành dns trong cùng câu tìm cảnh báo. Query READY, retrieval COMPLETE với 5 DNS. Inject AMBIGUOUS_REQUEST trong scope xác minh: câu dò quét dạng chuẩn được phục hồi, tài khoản ait vẫn CLARIFICATION.",
+      "proposal": "Dùng corpus offline có bản diễn đạt khác nhau và đo riêng lỗi hiểu. Đối chiếu yêu cầu nghiệp vụ cụ thể qua capability và kiểu objective, giữ cơ chế làm rõ khi thiếu căn cứ. Dùng metadata Playbook khi có thể xác minh seed, không nhân thêm regex theo từng câu.",
+      "code_references": [
+        "backend/src/soc_graphrag/modules/query_understanding/validator.py:179,206,324",
+        "backend/src/soc_graphrag/modules/query_understanding/investigation_seed.py:22,42,75",
+        "backend/src/soc_graphrag/modules/evidence_reasoning/selector.py:14,41"
+      ]
+    },
+    {
+      "id": "REF01-09",
+      "group": "ADJUST",
+      "priority": "P2",
+      "classification": "INSUFFICIENT",
+      "cause": "INTEGRATION",
+      "component": "INT.10D / INT.11G",
+      "problem": "COMPLETE phản ánh kết thúc retrieval nhưng chưa nói rõ coverage điều tra và giới hạn hiển thị.",
+      "impact": "PB.02 ở morris_mail trả 7 Event, 4 bước COMPLETE, không có assessment được kích hoạt. PB.01 trả H01 NOT_OBSERVED ở inet-firewall và SUPPORTED ở intranet_server.",
+      "proposal": "Hiển thị riêng coverage tìm kiếm, hypothesis chưa kích hoạt và giới hạn phạm vi. Gắn chẩn đoán thất bại vào đúng objective; không hiển thị scope hẹp như kết luận toàn môi trường.",
+      "code_references": [
+        "backend/src/soc_graphrag/modules/evidence_reasoning/orchestrator.py:102,120,156,251",
+        "backend/src/soc_graphrag/modules/evidence_reasoning/selector.py:57",
+        "frontend/src/features/graphrag/components/ResponsePanel.tsx:28,72"
+      ]
+    },
+    {
+      "id": "REF01-10",
+      "group": "ADJUST",
+      "priority": "P3",
+      "classification": "REDUNDANT",
+      "cause": "IMPLEMENTATION",
+      "component": "INT.10D",
+      "problem": "Ở nhánh Query hoặc không chọn được Playbook, cùng QueryResult được lập kế hoạch trước và trong _retrieve.",
+      "impact": "Code gọi planner.plan(query) tại run rồi _retrieve lại gọi planner.plan(query) với cùng budget. Chưa đo chênh lệch thời gian.",
+      "proposal": "Chuyển plan đã tính trong nhánh này cho executor. Giữ verify_plan tại ranh giới INT.10C và replan khi objective được dẫn xuất hoặc budget đổi.",
+      "code_references": [
+        "backend/src/soc_graphrag/modules/evidence_reasoning/orchestrator.py:59,97,108",
+        "backend/src/soc_graphrag/modules/retrieval_execution/executor.py:445,468"
+      ]
+    },
+    {
+      "id": "REF01-11",
+      "group": "DEFER",
+      "priority": "P3",
+      "classification": "PREMATURE",
+      "cause": "DESIGN",
+      "component": "INT.10A–C",
+      "problem": "Mở rộng đầy đủ mô hình dependency nhiều cha hoặc tạo cơ chế ghép tùy ý chưa có nhu cầu từ sáu truy vấn.",
+      "impact": "Validator đọc đồ thị dependency tổng quát, planner và RetrievalStep chủ ý chỉ tiêu thụ một typed reference. Chuỗi login → OBSERVATIONS chạy được với binding hiện có.",
+      "proposal": "Document đúng giới hạn capability. Giữ dependency DAG hiện tại cho các objective độc lập và theo chuỗi. Hoãn hỗ trợ join nhiều cha đến khi có ca nghiệp vụ đã chứng minh.",
+      "code_references": [
+        "backend/src/soc_graphrag/modules/query_understanding/validator.py:345,365",
+        "backend/src/soc_graphrag/modules/retrieval_planning/planner.py:116",
+        "backend/src/soc_graphrag/modules/retrieval_planning/models.py:166"
+      ]
+    },
+    {
+      "id": "REF01-12",
+      "group": "DEFER",
+      "priority": "KEEP",
+      "classification": "NECESSARY",
+      "cause": "DESIGN",
+      "component": "INT.09A–E / INT.10C / INT.11G",
+      "problem": "Pin target, ACK, fingerprint, hash và raw ordinal bảo vệ traceability. Kiểm tra lại ở mỗi trust boundary có mục tiêu riêng.",
+      "impact": "Runtime kiểm tra owner binding, pending intent và projection. Cùng dữ liệu thực qua các lượt xác minh chỉ đọc, không thay đổi SHA-256 SQLite và kết quả audit target.",
+      "proposal": "Giữ pin, read-only và kiểm tra nguồn/evidence trước và sau mỗi read. Khi tối ưu, đo chi phí readback ACK hoặc catalog riêng và giữ nhất quán snapshot. Không bỏ checks để chạy nhanh.",
+      "code_references": [
+        "backend/src/soc_graphrag/modules/knowledge_graph/runtime_retrieval_v21.py:49,83",
+        "backend/src/soc_graphrag/modules/evidence_access/storage.py:118,174",
+        "backend/src/soc_graphrag/modules/evidence_access/inspector.py:46,68",
+        "backend/src/soc_graphrag/modules/retrieval_execution/bundle_validation.py:101,427"
+      ]
+    },
+    {
+      "id": "REF01-13",
+      "group": "DEFER",
+      "priority": "KEEP",
+      "classification": "NECESSARY",
+      "cause": "DATA_LIMIT",
+      "component": "INT.09C / INT.10B–D",
+      "problem": "Identity scope, evidence tương quan và phân biệt NOT_OBSERVED với INSUFFICIENT_EVIDENCE bảo vệ ý nghĩa nghiệp vụ.",
+      "impact": "Scoped observation không biến nhãn ait thành một tài khoản xuyên host. H01 phụ thuộc scope và evidence. EC.03/04/05 cần authority/endpoint đang thiếu, không suy luận từ trùng giá trị.",
+      "proposal": "Giữ schema v2.1, Scoped Identity Matching và điều kiện EC đã nghiệm thu. Giữ cảnh báo budget, và các chốt kiểm tra evidence. Hoãn các rule chưa có dữ liệu xác minh.",
+      "code_references": [
+        "backend/src/soc_graphrag/modules/retrieval_planning/planner.py:164",
+        "backend/src/soc_graphrag/modules/retrieval_execution/executor.py:139",
+        "backend/src/soc_graphrag/modules/evidence_reasoning/evaluator.py:150,214,238"
+      ]
+    },
+    {
+      "id": "REF01-14",
+      "group": "DEFER",
+      "priority": "KEEP",
+      "classification": "NECESSARY",
+      "cause": "DESIGN",
+      "component": "INT.10E–F / INT.11G",
+      "problem": "Cloud consent, giảm dữ liệu gửi provider, strict JSON, citation pin và trạng thái fallback bảo vệ ranh giới riêng.",
+      "impact": "Mock chạy pipeline không gọi Gemini. Code tách generation và retrieval, giới hạn hai lượt. Lỗi INVALID_STRUCTURE, UNSAFE_OUTPUT lịch sử không đủ chi tiết để kết luận nguyên nhân của mọi lượt.",
+      "proposal": "Giữ các kiểm tra và mã lỗi an toàn, dùng diagnostic theo giai đoạn để phân biệt provider, schema và domain. Không cấp thêm retry hoặc nới bộ lọc dựa vào kiểm thử mock.",
+      "code_references": [
+        "backend/src/soc_graphrag/api/graphrag.py:54,327",
+        "backend/src/soc_graphrag/modules/graphrag/service.py:29,56,79",
+        "backend/src/soc_graphrag/modules/response_generation/context_builder.py:75,201",
+        "backend/src/soc_graphrag/modules/response_generation/validator.py:92",
+        "backend/src/soc_graphrag/infrastructure/llm.py:71,108"
+      ]
+    },
+    {
+      "id": "REF01-15",
+      "group": "ADJUST",
+      "priority": "P3",
+      "classification": "INSUFFICIENT",
+      "cause": "DESIGN",
+      "component": "INT.09B / INT.10C",
+      "problem": "Offset pagination và writer lock theo từng read chỉ bảo đảm thứ tự khi graph ổn định trong lượt truy xuất.",
+      "impact": "Code reader ghi rõ giả định graph ổn định và ORDER BY thời gian rồi record_id. Executor bắt trùng giữa trang, nhưng đẩy offset có thể bỏ qua row nếu graph thay đổi giữa hai read. Chưa phát sinh drift trong REF.01.",
+      "proposal": "Giữ trong baseline read-only. Với đọc đồng thời update, kiểm chứng query-level revision/snapshot pin hoặc dừng có diagnostic nếu revision đổi. Không thêm hàng đợi hay kho dữ liệu.",
+      "code_references": [
+        "backend/src/soc_graphrag/modules/evidence_access/graph.py:58",
+        "backend/src/soc_graphrag/modules/knowledge_graph/retrieval_v21.py:29,109,146",
+        "backend/src/soc_graphrag/modules/knowledge_graph/runtime_retrieval_v21.py:49",
+        "backend/src/soc_graphrag/modules/retrieval_execution/executor.py:348"
+      ]
+    },
+    {
+      "id": "REF01-16",
+      "group": "ADJUST",
+      "priority": "P3",
+      "classification": "INSUFFICIENT",
+      "cause": "INTEGRATION",
+      "component": "INT.10F / INT.11G",
+      "problem": "Phần Workspace không đưa provider_diagnostic và lỗi context startup về cùng cấu trúc chẩn đoán theo giai đoạn.",
+      "impact": "INT.10A QueryResult có provider_diagnostic, Workspace chỉ trả provider_error. open_runtime catch cả ValueError qua yield, đã tái hiện trong harness khi WorkspaceQuery thiếu mode được gom thành RUNTIME_UNAVAILABLE_OR_INCOMPATIBLE.",
+      "proposal": "Thu hẹp phạm vi catch bootstrap và ánh xạ mô hình diagnostic hiện hữu dùng trường an toàn, không trả raw provider body. Giữ phân biệt lỗi SDK, schema, local context và lỗi chạy harness.",
+      "code_references": [
+        "backend/src/soc_graphrag/modules/graphrag/runtime.py:55,105",
+        "backend/src/soc_graphrag/modules/query_understanding/service.py:98",
+        "backend/src/soc_graphrag/api/graphrag.py:89,300"
+      ]
+    }
+  ]
+}

@@ -7,6 +7,7 @@ from pydantic import ValidationError
 from soc_graphrag.modules.evidence_access.graph import EventFilter
 from soc_graphrag.modules.knowledge_graph.schema_v21 import (
     OBSERVED_SCOPE_KINDS,
+    RELATIONSHIP_TARGETS,
     SchemaV21Error,
     _replay_token,
 )
@@ -80,31 +81,30 @@ def _scopes(objective: Objective, context: TrustedContext) -> tuple[str, ...]:
     return scopes
 
 
-def _filters(
-    objective: Objective, context: TrustedContext, literals, *, entity_binding=False
-) -> EventFilter:
+def _filters(objective: Objective, context: TrustedContext, literals) -> EventFilter:
     c = objective.constraints
-    source = c.source_id
-    if source is None and not context.allow_all_sources:
-        allowed = tuple(dict.fromkeys(context.allowed_source_ids))
-        if len(allowed) != 1:
-            raise _Blocked("SOURCE_SET_NOT_EXPRESSIBLE_BY_OPERATION")
-        source = allowed[0]
+    sources = (
+        (str(c.source_id),)
+        if c.source_id
+        else tuple(dict.fromkeys(map(str, context.allowed_source_ids)))
+        if not context.allow_all_sources
+        else ()
+    )
     scopes = _scopes(objective, context)
-    if len(scopes) > 1 and not entity_binding:
-        raise _Blocked("SCOPE_SET_NOT_EXPRESSIBLE_BY_OPERATION")
     if any(len(literals[k]) > 1 for k in ("IP", "USERNAME")):
         raise _Blocked("MULTIPLE_OBSERVED_VALUES_UNSUPPORTED")
     return EventFilter(
         class_uid=c.class_uid,
         source_event_type=c.source_event_type,
         status_id=c.status_id,
-        source_id=str(source) if source else None,
+        source_id=sources[0] if len(sources) == 1 else None,
         scope=scopes[0] if len(scopes) == 1 else None,
         start_ms=c.start_ms,
         end_ms=c.end_ms,
         observed_ip=next(iter(literals["IP"]), None),
         observed_account=next(iter(literals["USERNAME"]), None),
+        source_ids=sources if len(sources) > 1 else (),
+        scopes=scopes if len(scopes) > 1 else (),
     )
 
 
@@ -119,9 +119,9 @@ def _binding(objective: Objective) -> InputBinding | None:
         for subject in objective.subjects
         if isinstance(subject, ObjectiveSubject)
     ]
-    if not refs and not objective.depends_on:
+    if not refs:
         return None
-    if len(refs) != 1 or objective.depends_on != (refs[0].objective_id,):
+    if len(refs) != 1:
         raise _Blocked("DEPENDENCY_REQUIRES_SINGLE_TYPED_REFERENCE")
     ref = refs[0]
     if ref.result_type == "EVENTS":
@@ -148,11 +148,12 @@ def _entity_parameters(
         raise _Blocked("ENTITY_DISCOVERY_REQUIRES_UNSCOPED_SOURCE_ACCESS")
     kind = ENTITY_VALUE_TYPES[entity_type]
     _permits_literals(literals, kind)
-    scopes = _scopes(objective, context)
+    allowed_scopes = _scopes(objective, context)
     identity_kinds = OBSERVED_SCOPE_KINDS[entity_type]
-    if not identity_kinds or any(
-        _scope_kind(scope, context) not in identity_kinds for scope in scopes
-    ):
+    scopes = tuple(
+        scope for scope in allowed_scopes if _scope_kind(scope, context) in identity_kinds
+    )
+    if not identity_kinds or (allowed_scopes and not scopes):
         raise _Blocked("ENTITY_TYPE_AND_IDENTITY_SCOPE_NOT_COMPATIBLE")
     return FindEntitiesParameters(
         entity_type=entity_type,
@@ -202,7 +203,12 @@ def _parameters(objective, context, budget, binding, parent):
     if out is Output.ENTITIES:
         return _entity_parameters(objective, context, literals, binding)
     if c.entity_type is not None:
-        raise _Blocked("EVENT_ENTITY_TYPE_FILTER_UNSUPPORTED")
+        # Only accept a redundant qualifier when the plan already proves it.
+        if isinstance(getattr(parent, "parameters", None), FindEntitiesParameters):
+            if c.entity_type != parent.parameters.entity_type:
+                raise _Blocked("ENTITY_SEED_TYPE_MISMATCH")
+        elif RELATIONSHIP_TARGETS.get(c.relationship_role) != {c.entity_type}:
+            raise _Blocked("EVENT_ENTITY_TYPE_FILTER_UNSUPPORTED")
 
     event_id = next(iter(literals.get("EVENT_ID", ())), None)
     entity_id = next(iter(literals.get("ENTITY_ID", ())), None)
@@ -214,7 +220,7 @@ def _parameters(objective, context, budget, binding, parent):
     if event_id and entity_id:
         raise _Blocked("MIXED_EVENT_AND_ENTITY_IDS")
 
-    filters = _filters(objective, context, literals, entity_binding=on_entity)
+    filters = _filters(objective, context, literals)
     if out is Output.CORRELATIONS:
         _permits_literals(literals, "IP", "USERNAME", "EVENT_ID")
         return _correlation_parameters(objective, context, binding, parent, filters)
@@ -278,8 +284,7 @@ class RetrievalPlanner:
                 query.model_dump(warnings=False), strict=True
             )
             if (
-                query.intent is None
-                or query.provider_error
+                query.provider_error
                 or query.provider_diagnostic is not None
                 or query.clarification is not None
                 or query.mode != query.request.context.mode
@@ -289,11 +294,12 @@ class RetrievalPlanner:
                 )
             draft = Interpretation(
                 status="READY",
-                intent=query.intent,
                 objectives=query.objectives,
                 reason=query.reason,
             )
-            effective, order = validate(draft, query.request)
+            effective, order = validate(
+                draft, query.request, supplementary_time=query.supplementary_time
+            )
         except ObjectiveError as exc:
             return PlanResult(status=PlanStatus.INVALID_PLAN, reason=str(exc.code))
         except ValidationError:

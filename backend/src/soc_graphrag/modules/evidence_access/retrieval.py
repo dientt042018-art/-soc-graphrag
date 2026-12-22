@@ -123,6 +123,12 @@ _REQUESTS = (FindEvents, FindEntities, GetEvent, ExpandEntity, CorrelateEvent, A
 
 def request_fields(req: Request) -> dict:
     fields = asdict(req)
+    if isinstance(req, (FindEvents, ExpandEntity, AggregateEvents)):
+        filters = fields["filters"]
+        for key in ("source_ids", "scopes"):
+            values = filters.pop(key)
+            if values:
+                filters[key] = list(values)
     if isinstance(req, GetEvent) and req.observations is None:
         fields.pop("observations")
     return fields
@@ -279,10 +285,8 @@ class EvidenceRetrievalService:
         data, provenance = _data(), {}
         status, reason, meta = RetrievalStatus.FOUND, "MATCHING_EVIDENCE", {"complete": True}
         try:
-            if isinstance(req, (FindEvents, ExpandEntity, AggregateEvents)):
-                self.graph._filter_params(req.filters)
             if isinstance(req, FindEvents):
-                page = self.graph.events(**asdict(req.filters), limit=req.limit, offset=req.offset)
+                page = self.graph.find_events(req.filters, limit=req.limit, offset=req.offset)
             elif isinstance(req, FindEntities):
                 page = self.graph.entities(**asdict(req))
             elif isinstance(req, ExpandEntity):

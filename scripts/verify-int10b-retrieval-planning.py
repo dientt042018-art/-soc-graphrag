@@ -21,7 +21,7 @@ from soc_graphrag.modules.retrieval_planning import (
 )
 
 FIXTURE = PROJECT_ROOT / "resources/query_understanding/soc_business_evaluation_v2.json"
-REVIEWS = PROJECT_ROOT / "docs/int10a_fix02_oracle_reviews.json"
+REVIEWS = PROJECT_ROOT / "docs/int10a_fixd_oracle_reviews.json"
 # Business coverage assessment, never an input to the planner or the oracle.
 BUSINESS_LIMITS = {"U36": "AUDIT_TARGET_SUBTYPE_IS_NOT_A_TYPED_CORRELATION_CONSTRAINT"}
 

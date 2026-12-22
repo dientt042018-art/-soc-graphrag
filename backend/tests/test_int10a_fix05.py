@@ -75,14 +75,13 @@ def test_equivalence_is_symmetric(cases):
 
 def test_u07_replays_the_observed_seed_shape_but_requires_semantic_review(cases):
     def mutate(draft):
-        draft["intent"] = "CORRELATE"
         draft["objectives"][0]["constraints"].update(
             class_uid=2004, source_event_type=None
         )
         draft["objectives"].reverse()
 
     scored, info = replay(cases["U07"], mutate)
-    assert all(scored["criteria"][key] == "PASS" for key in ("C03", *MATCH_CRITERIA))
+    assert all(scored["criteria"][key] == "PASS" for key in MATCH_CRITERIA)
     assert scored["outcome"] == "PENDING_REVIEW"
     assert info["comparison"]["objectives"][0]["actual"] == "A2"
     assert info["comparison"]["objectives"][1]["missing_references"] == []
@@ -169,14 +168,14 @@ def test_equivalent_event_selector_never_excuses_a_false_dependency(cases):
         seed["depends_on"] = [counterpart["objective_id"]]
 
     scored, info = replay(cases["U19"], mutate)
-    assert scored["reason"] == "DEPENDENCY_CYCLE"
+    assert scored["reason"] == "DEPENDENCY_SUBJECT_MISMATCH"
     assert info["comparison_unavailable"] == "VALIDATOR_REJECTED"
 
 
 def test_prompt_prescribes_exact_subtypes_and_independent_filters(cases):
-    assert "Use source_event_type for a specific event type" in SYSTEM
-    assert "Assign subjects and filters to each objective separately" in SYSTEM
-    assert "without sharing those subjects or event filters" in SYSTEM
+    assert "Choose exact source_event_type for a specific subtype" in SYSTEM
+    assert "Independent branches do not inherit each other's literals or filters" in SYSTEM
+    assert "Do not copy it to independent objectives" in SYSTEM
     technical = PROJECT_ROOT / "resources/query_understanding/evaluation.json"
     questions = [c.request.question for c in cases.values()]
     questions.extend(c["question"] for c in json.loads(technical.read_bytes())["cases"])

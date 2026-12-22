@@ -1,0 +1,836 @@
+{
+  "correlation": {
+    "EC.01": {
+      "additional": [],
+      "fixture_source_partition_only": {
+        "additional": [],
+        "reference_matches": [
+          [
+            "gather/cloud_share/logs/suricata/eve.json:40162",
+            "gather/cloud_share/logs/suricata/eve.json:40198"
+          ],
+          [
+            "gather/cloud_share/logs/suricata/eve.json:40164",
+            "gather/cloud_share/logs/suricata/eve.json:40188"
+          ],
+          [
+            "gather/cloud_share/logs/suricata/eve.json:40166",
+            "gather/cloud_share/logs/suricata/eve.json:40198"
+          ],
+          [
+            "gather/intranet_server/logs/suricata/eve.json:23625",
+            "gather/intranet_server/logs/suricata/eve.json:23650"
+          ],
+          [
+            "gather/intranet_server/logs/suricata/eve.json:23627",
+            "gather/intranet_server/logs/suricata/eve.json:23681"
+          ],
+          [
+            "gather/intranet_server/logs/suricata/eve.json:23628",
+            "gather/intranet_server/logs/suricata/eve.json:23683"
+          ],
+          [
+            "gather/intranet_server/logs/suricata/eve.json:49564",
+            "gather/intranet_server/logs/suricata/eve.json:51243"
+          ],
+          [
+            "gather/intranet_server/logs/suricata/eve.json:49567",
+            "gather/intranet_server/logs/suricata/eve.json:51191"
+          ],
+          [
+            "gather/intranet_server/logs/suricata/eve.json:49571",
+            "gather/intranet_server/logs/suricata/eve.json:50869"
+          ]
+        ]
+      },
+      "missed": [],
+      "recovered": [],
+      "reference": 9,
+      "status": "BLOCKED",
+      "unverifiable": [
+        [
+          "gather/cloud_share/logs/suricata/eve.json:40162",
+          "gather/cloud_share/logs/suricata/eve.json:40198"
+        ],
+        [
+          "gather/cloud_share/logs/suricata/eve.json:40164",
+          "gather/cloud_share/logs/suricata/eve.json:40188"
+        ],
+        [
+          "gather/cloud_share/logs/suricata/eve.json:40166",
+          "gather/cloud_share/logs/suricata/eve.json:40198"
+        ],
+        [
+          "gather/intranet_server/logs/suricata/eve.json:23625",
+          "gather/intranet_server/logs/suricata/eve.json:23650"
+        ],
+        [
+          "gather/intranet_server/logs/suricata/eve.json:23627",
+          "gather/intranet_server/logs/suricata/eve.json:23681"
+        ],
+        [
+          "gather/intranet_server/logs/suricata/eve.json:23628",
+          "gather/intranet_server/logs/suricata/eve.json:23683"
+        ],
+        [
+          "gather/intranet_server/logs/suricata/eve.json:49564",
+          "gather/intranet_server/logs/suricata/eve.json:51243"
+        ],
+        [
+          "gather/intranet_server/logs/suricata/eve.json:49567",
+          "gather/intranet_server/logs/suricata/eve.json:51191"
+        ],
+        [
+          "gather/intranet_server/logs/suricata/eve.json:49571",
+          "gather/intranet_server/logs/suricata/eve.json:50869"
+        ]
+      ]
+    },
+    "EC.02": {
+      "additional": [],
+      "fixture_source_partition_only": {
+        "additional": [],
+        "reference_matches": [
+          [
+            "gather/inet-firewall/logs/suricata/eve.json:149014",
+            "gather/inet-firewall/logs/suricata/eve.json:149215"
+          ],
+          [
+            "gather/inet-firewall/logs/suricata/eve.json:149015",
+            "gather/inet-firewall/logs/suricata/eve.json:149225"
+          ],
+          [
+            "gather/inet-firewall/logs/suricata/eve.json:149016",
+            "gather/inet-firewall/logs/suricata/eve.json:149225"
+          ],
+          [
+            "gather/inet-firewall/logs/suricata/eve.json:149017",
+            "gather/inet-firewall/logs/suricata/eve.json:149215"
+          ],
+          [
+            "gather/inet-firewall/logs/suricata/eve.json:149018",
+            "gather/inet-firewall/logs/suricata/eve.json:149151"
+          ],
+          [
+            "gather/inet-firewall/logs/suricata/eve.json:217845",
+            "gather/inet-firewall/logs/suricata/eve.json:219959"
+          ],
+          [
+            "gather/inet-firewall/logs/suricata/eve.json:217846",
+            "gather/inet-firewall/logs/suricata/eve.json:219959"
+          ],
+          [
+            "gather/inet-firewall/logs/suricata/eve.json:217847",
+            "gather/inet-firewall/logs/suricata/eve.json:219849"
+          ],
+          [
+            "gather/inet-firewall/logs/suricata/eve.json:217848",
+            "gather/inet-firewall/logs/suricata/eve.json:219849"
+          ],
+          [
+            "gather/inet-firewall/logs/suricata/eve.json:220863",
+            "gather/inet-firewall/logs/suricata/eve.json:221105"
+          ],
+          [
+            "gather/inet-firewall/logs/suricata/eve.json:220864",
+            "gather/inet-firewall/logs/suricata/eve.json:221105"
+          ],
+          [
+            "gather/inet-firewall/logs/suricata/eve.json:220870",
+            "gather/inet-firewall/logs/suricata/eve.json:221084"
+          ],
+          [
+            "gather/inet-firewall/logs/suricata/eve.json:220871",
+            "gather/inet-firewall/logs/suricata/eve.json:221084"
+          ],
+          [
+            "gather/inet-firewall/logs/suricata/eve.json:246897",
+            "gather/inet-firewall/logs/suricata/eve.json:247096"
+          ],
+          [
+            "gather/inet-firewall/logs/suricata/eve.json:246898",
+            "gather/inet-firewall/logs/suricata/eve.json:247096"
+          ],
+          [
+            "gather/inet-firewall/logs/suricata/eve.json:246899",
+            "gather/inet-firewall/logs/suricata/eve.json:247091"
+          ],
+          [
+            "gather/inet-firewall/logs/suricata/eve.json:246900",
+            "gather/inet-firewall/logs/suricata/eve.json:247091"
+          ],
+          [
+            "gather/intranet_server/logs/suricata/eve.json:36025",
+            "gather/intranet_server/logs/suricata/eve.json:36082"
+          ],
+          [
+            "gather/intranet_server/logs/suricata/eve.json:36026",
+            "gather/intranet_server/logs/suricata/eve.json:36099"
+          ],
+          [
+            "gather/intranet_server/logs/suricata/eve.json:36027",
+            "gather/intranet_server/logs/suricata/eve.json:36082"
+          ],
+          [
+            "gather/intranet_server/logs/suricata/eve.json:36028",
+            "gather/intranet_server/logs/suricata/eve.json:36099"
+          ],
+          [
+            "gather/intranet_server/logs/suricata/eve.json:37278",
+            "gather/intranet_server/logs/suricata/eve.json:37328"
+          ]
+        ]
+      },
+      "missed": [],
+      "recovered": [],
+      "reference": 22,
+      "status": "BLOCKED",
+      "unverifiable": [
+        [
+          "gather/inet-firewall/logs/suricata/eve.json:149014",
+          "gather/inet-firewall/logs/suricata/eve.json:149215"
+        ],
+        [
+          "gather/inet-firewall/logs/suricata/eve.json:149015",
+          "gather/inet-firewall/logs/suricata/eve.json:149225"
+        ],
+        [
+          "gather/inet-firewall/logs/suricata/eve.json:149016",
+          "gather/inet-firewall/logs/suricata/eve.json:149225"
+        ],
+        [
+          "gather/inet-firewall/logs/suricata/eve.json:149017",
+          "gather/inet-firewall/logs/suricata/eve.json:149215"
+        ],
+        [
+          "gather/inet-firewall/logs/suricata/eve.json:149018",
+          "gather/inet-firewall/logs/suricata/eve.json:149151"
+        ],
+        [
+          "gather/inet-firewall/logs/suricata/eve.json:217845",
+          "gather/inet-firewall/logs/suricata/eve.json:219959"
+        ],
+        [
+          "gather/inet-firewall/logs/suricata/eve.json:217846",
+          "gather/inet-firewall/logs/suricata/eve.json:219959"
+        ],
+        [
+          "gather/inet-firewall/logs/suricata/eve.json:217847",
+          "gather/inet-firewall/logs/suricata/eve.json:219849"
+        ],
+        [
+          "gather/inet-firewall/logs/suricata/eve.json:217848",
+          "gather/inet-firewall/logs/suricata/eve.json:219849"
+        ],
+        [
+          "gather/inet-firewall/logs/suricata/eve.json:220863",
+          "gather/inet-firewall/logs/suricata/eve.json:221105"
+        ],
+        [
+          "gather/inet-firewall/logs/suricata/eve.json:220864",
+          "gather/inet-firewall/logs/suricata/eve.json:221105"
+        ],
+        [
+          "gather/inet-firewall/logs/suricata/eve.json:220870",
+          "gather/inet-firewall/logs/suricata/eve.json:221084"
+        ],
+        [
+          "gather/inet-firewall/logs/suricata/eve.json:220871",
+          "gather/inet-firewall/logs/suricata/eve.json:221084"
+        ],
+        [
+          "gather/inet-firewall/logs/suricata/eve.json:246897",
+          "gather/inet-firewall/logs/suricata/eve.json:247096"
+        ],
+        [
+          "gather/inet-firewall/logs/suricata/eve.json:246898",
+          "gather/inet-firewall/logs/suricata/eve.json:247096"
+        ],
+        [
+          "gather/inet-firewall/logs/suricata/eve.json:246899",
+          "gather/inet-firewall/logs/suricata/eve.json:247091"
+        ],
+        [
+          "gather/inet-firewall/logs/suricata/eve.json:246900",
+          "gather/inet-firewall/logs/suricata/eve.json:247091"
+        ],
+        [
+          "gather/intranet_server/logs/suricata/eve.json:36025",
+          "gather/intranet_server/logs/suricata/eve.json:36082"
+        ],
+        [
+          "gather/intranet_server/logs/suricata/eve.json:36026",
+          "gather/intranet_server/logs/suricata/eve.json:36099"
+        ],
+        [
+          "gather/intranet_server/logs/suricata/eve.json:36027",
+          "gather/intranet_server/logs/suricata/eve.json:36082"
+        ],
+        [
+          "gather/intranet_server/logs/suricata/eve.json:36028",
+          "gather/intranet_server/logs/suricata/eve.json:36099"
+        ],
+        [
+          "gather/intranet_server/logs/suricata/eve.json:37278",
+          "gather/intranet_server/logs/suricata/eve.json:37328"
+        ]
+      ]
+    },
+    "EC.03": {
+      "additional": [],
+      "fixture_source_partition_only": {
+        "additional": [],
+        "reference_matches": []
+      },
+      "missed": [],
+      "recovered": [],
+      "reference": 6,
+      "status": "BLOCKED",
+      "unverifiable": [
+        [
+          "gather/intranet_server/logs/auth.log.1:102",
+          "gather/intranet_server/logs/audit/audit.log:389"
+        ],
+        [
+          "gather/intranet_server/logs/auth.log.1:76",
+          "gather/intranet_server/logs/audit/audit.log:307"
+        ],
+        [
+          "gather/intranet_server/logs/auth.log:68",
+          "gather/intranet_server/logs/audit/audit.log:1577"
+        ],
+        [
+          "gather/mail/logs/auth.log.1:65",
+          "gather/mail/logs/audit/audit.log:503"
+        ],
+        [
+          "gather/mail/logs/auth.log.1:78",
+          "gather/mail/logs/audit/audit.log:564"
+        ],
+        [
+          "gather/mail/logs/auth.log:67",
+          "gather/mail/logs/audit/audit.log:5151"
+        ]
+      ]
+    },
+    "EC.04": {
+      "additional": [],
+      "fixture_source_partition_only": {
+        "additional": [],
+        "reference_matches": []
+      },
+      "missed": [],
+      "recovered": [],
+      "reference": 6,
+      "status": "BLOCKED",
+      "unverifiable": [
+        [
+          "gather/intranet_server/logs/auth.log.1:102",
+          "gather/intranet_server/logs/suricata/eve.json:14834"
+        ],
+        [
+          "gather/intranet_server/logs/auth.log.1:76",
+          "gather/intranet_server/logs/suricata/eve.json:12557"
+        ],
+        [
+          "gather/intranet_server/logs/auth.log:68",
+          "gather/intranet_server/logs/suricata/eve.json:43456"
+        ],
+        [
+          "gather/mail/logs/auth.log.1:65",
+          "gather/mail/logs/suricata/eve.json.1:22422"
+        ],
+        [
+          "gather/mail/logs/auth.log.1:78",
+          "gather/mail/logs/suricata/eve.json.1:23352"
+        ],
+        [
+          "gather/mail/logs/auth.log:67",
+          "gather/mail/logs/suricata/eve.json:16091"
+        ]
+      ]
+    },
+    "EC.05": {
+      "additional": [],
+      "fixture_source_partition_only": {
+        "additional": [],
+        "reference_matches": []
+      },
+      "missed": [],
+      "recovered": [],
+      "reference": 3,
+      "status": "BLOCKED",
+      "unverifiable": [
+        [
+          "gather/intranet_server/logs/apache2/intranet.smith.russellmitchell.com-access.log.2:5308",
+          "gather/intranet_server/logs/suricata/eve.json:51647"
+        ],
+        [
+          "gather/intranet_server/logs/apache2/intranet.smith.russellmitchell.com-access.log.2:836",
+          "gather/intranet_server/logs/suricata/eve.json:51243"
+        ],
+        [
+          "gather/intranet_server/logs/apache2/intranet.smith.russellmitchell.com-access.log.2:8497",
+          "gather/intranet_server/logs/suricata/eve.json:51088"
+        ]
+      ]
+    }
+  },
+  "dns_warning_findings": [
+    {
+      "code": "validation_attribute_enum_sibling_incorrect",
+      "count": 8,
+      "message": "Attribute \"rcode\" enum sibling does not match the schema caption of enum \"rcode_id\"; expected \"NoError\".",
+      "path": null
+    },
+    {
+      "code": "validation_attribute_enum_sibling_incorrect",
+      "count": 2,
+      "message": "Attribute \"rcode\" enum sibling does not match the schema caption of enum \"rcode_id\"; expected \"NXDomain\".",
+      "path": null
+    }
+  ],
+  "dns_warning_records": [
+    "gather/inet-firewall/logs/suricata/eve.json:149016",
+    "gather/inet-firewall/logs/suricata/eve.json:149017",
+    "gather/inet-firewall/logs/suricata/eve.json:217846",
+    "gather/inet-firewall/logs/suricata/eve.json:217848",
+    "gather/inet-firewall/logs/suricata/eve.json:220864",
+    "gather/inet-firewall/logs/suricata/eve.json:220871",
+    "gather/inet-firewall/logs/suricata/eve.json:246898",
+    "gather/inet-firewall/logs/suricata/eve.json:246900",
+    "gather/intranet_server/logs/suricata/eve.json:36027",
+    "gather/intranet_server/logs/suricata/eve.json:36028"
+  ],
+  "dns_warning_reference_pairs": [
+    [
+      "gather/inet-firewall/logs/suricata/eve.json:149016",
+      "gather/inet-firewall/logs/suricata/eve.json:149225"
+    ],
+    [
+      "gather/inet-firewall/logs/suricata/eve.json:149017",
+      "gather/inet-firewall/logs/suricata/eve.json:149215"
+    ],
+    [
+      "gather/inet-firewall/logs/suricata/eve.json:217846",
+      "gather/inet-firewall/logs/suricata/eve.json:219959"
+    ],
+    [
+      "gather/inet-firewall/logs/suricata/eve.json:217848",
+      "gather/inet-firewall/logs/suricata/eve.json:219849"
+    ],
+    [
+      "gather/inet-firewall/logs/suricata/eve.json:220864",
+      "gather/inet-firewall/logs/suricata/eve.json:221105"
+    ],
+    [
+      "gather/inet-firewall/logs/suricata/eve.json:220871",
+      "gather/inet-firewall/logs/suricata/eve.json:221084"
+    ],
+    [
+      "gather/inet-firewall/logs/suricata/eve.json:246898",
+      "gather/inet-firewall/logs/suricata/eve.json:247096"
+    ],
+    [
+      "gather/inet-firewall/logs/suricata/eve.json:246900",
+      "gather/inet-firewall/logs/suricata/eve.json:247091"
+    ],
+    [
+      "gather/intranet_server/logs/suricata/eve.json:36027",
+      "gather/intranet_server/logs/suricata/eve.json:36082"
+    ],
+    [
+      "gather/intranet_server/logs/suricata/eve.json:36028",
+      "gather/intranet_server/logs/suricata/eve.json:36099"
+    ]
+  ],
+  "fixture_verifier_failure": null,
+  "flow_id_integrity": {
+    "exact_decimal_string": 83,
+    "over_js_safe_integer": 0,
+    "raw_ids": 83
+  },
+  "negative_controls": {
+    "checks": {
+      "different_environment": true,
+      "different_host": true,
+      "different_namespace": true,
+      "different_sensor": true,
+      "matching_tuple": true,
+      "missing_scope": true,
+      "multiple_flow_candidates_retained": true,
+      "outside_window": true
+    },
+    "synthetic": true
+  },
+  "normalized_handoff_rows": 266,
+  "reference_identities": {
+    "EC.01": [
+      [
+        "gather/cloud_share/logs/suricata/eve.json:40162",
+        "gather/cloud_share/logs/suricata/eve.json:40198"
+      ],
+      [
+        "gather/cloud_share/logs/suricata/eve.json:40164",
+        "gather/cloud_share/logs/suricata/eve.json:40188"
+      ],
+      [
+        "gather/cloud_share/logs/suricata/eve.json:40166",
+        "gather/cloud_share/logs/suricata/eve.json:40198"
+      ],
+      [
+        "gather/intranet_server/logs/suricata/eve.json:23625",
+        "gather/intranet_server/logs/suricata/eve.json:23650"
+      ],
+      [
+        "gather/intranet_server/logs/suricata/eve.json:23627",
+        "gather/intranet_server/logs/suricata/eve.json:23681"
+      ],
+      [
+        "gather/intranet_server/logs/suricata/eve.json:23628",
+        "gather/intranet_server/logs/suricata/eve.json:23683"
+      ],
+      [
+        "gather/intranet_server/logs/suricata/eve.json:49564",
+        "gather/intranet_server/logs/suricata/eve.json:51243"
+      ],
+      [
+        "gather/intranet_server/logs/suricata/eve.json:49567",
+        "gather/intranet_server/logs/suricata/eve.json:51191"
+      ],
+      [
+        "gather/intranet_server/logs/suricata/eve.json:49571",
+        "gather/intranet_server/logs/suricata/eve.json:50869"
+      ]
+    ],
+    "EC.02": [
+      [
+        "gather/inet-firewall/logs/suricata/eve.json:149014",
+        "gather/inet-firewall/logs/suricata/eve.json:149215"
+      ],
+      [
+        "gather/inet-firewall/logs/suricata/eve.json:149015",
+        "gather/inet-firewall/logs/suricata/eve.json:149225"
+      ],
+      [
+        "gather/inet-firewall/logs/suricata/eve.json:149016",
+        "gather/inet-firewall/logs/suricata/eve.json:149225"
+      ],
+      [
+        "gather/inet-firewall/logs/suricata/eve.json:149017",
+        "gather/inet-firewall/logs/suricata/eve.json:149215"
+      ],
+      [
+        "gather/inet-firewall/logs/suricata/eve.json:149018",
+        "gather/inet-firewall/logs/suricata/eve.json:149151"
+      ],
+      [
+        "gather/inet-firewall/logs/suricata/eve.json:217845",
+        "gather/inet-firewall/logs/suricata/eve.json:219959"
+      ],
+      [
+        "gather/inet-firewall/logs/suricata/eve.json:217846",
+        "gather/inet-firewall/logs/suricata/eve.json:219959"
+      ],
+      [
+        "gather/inet-firewall/logs/suricata/eve.json:217847",
+        "gather/inet-firewall/logs/suricata/eve.json:219849"
+      ],
+      [
+        "gather/inet-firewall/logs/suricata/eve.json:217848",
+        "gather/inet-firewall/logs/suricata/eve.json:219849"
+      ],
+      [
+        "gather/inet-firewall/logs/suricata/eve.json:220863",
+        "gather/inet-firewall/logs/suricata/eve.json:221105"
+      ],
+      [
+        "gather/inet-firewall/logs/suricata/eve.json:220864",
+        "gather/inet-firewall/logs/suricata/eve.json:221105"
+      ],
+      [
+        "gather/inet-firewall/logs/suricata/eve.json:220870",
+        "gather/inet-firewall/logs/suricata/eve.json:221084"
+      ],
+      [
+        "gather/inet-firewall/logs/suricata/eve.json:220871",
+        "gather/inet-firewall/logs/suricata/eve.json:221084"
+      ],
+      [
+        "gather/inet-firewall/logs/suricata/eve.json:246897",
+        "gather/inet-firewall/logs/suricata/eve.json:247096"
+      ],
+      [
+        "gather/inet-firewall/logs/suricata/eve.json:246898",
+        "gather/inet-firewall/logs/suricata/eve.json:247096"
+      ],
+      [
+        "gather/inet-firewall/logs/suricata/eve.json:246899",
+        "gather/inet-firewall/logs/suricata/eve.json:247091"
+      ],
+      [
+        "gather/inet-firewall/logs/suricata/eve.json:246900",
+        "gather/inet-firewall/logs/suricata/eve.json:247091"
+      ],
+      [
+        "gather/intranet_server/logs/suricata/eve.json:36025",
+        "gather/intranet_server/logs/suricata/eve.json:36082"
+      ],
+      [
+        "gather/intranet_server/logs/suricata/eve.json:36026",
+        "gather/intranet_server/logs/suricata/eve.json:36099"
+      ],
+      [
+        "gather/intranet_server/logs/suricata/eve.json:36027",
+        "gather/intranet_server/logs/suricata/eve.json:36082"
+      ],
+      [
+        "gather/intranet_server/logs/suricata/eve.json:36028",
+        "gather/intranet_server/logs/suricata/eve.json:36099"
+      ],
+      [
+        "gather/intranet_server/logs/suricata/eve.json:37278",
+        "gather/intranet_server/logs/suricata/eve.json:37328"
+      ]
+    ],
+    "EC.03": [
+      [
+        "gather/intranet_server/logs/auth.log.1:102",
+        "gather/intranet_server/logs/audit/audit.log:389"
+      ],
+      [
+        "gather/intranet_server/logs/auth.log.1:76",
+        "gather/intranet_server/logs/audit/audit.log:307"
+      ],
+      [
+        "gather/intranet_server/logs/auth.log:68",
+        "gather/intranet_server/logs/audit/audit.log:1577"
+      ],
+      [
+        "gather/mail/logs/auth.log.1:65",
+        "gather/mail/logs/audit/audit.log:503"
+      ],
+      [
+        "gather/mail/logs/auth.log.1:78",
+        "gather/mail/logs/audit/audit.log:564"
+      ],
+      [
+        "gather/mail/logs/auth.log:67",
+        "gather/mail/logs/audit/audit.log:5151"
+      ]
+    ],
+    "EC.04": [
+      [
+        "gather/intranet_server/logs/auth.log.1:102",
+        "gather/intranet_server/logs/suricata/eve.json:14834"
+      ],
+      [
+        "gather/intranet_server/logs/auth.log.1:76",
+        "gather/intranet_server/logs/suricata/eve.json:12557"
+      ],
+      [
+        "gather/intranet_server/logs/auth.log:68",
+        "gather/intranet_server/logs/suricata/eve.json:43456"
+      ],
+      [
+        "gather/mail/logs/auth.log.1:65",
+        "gather/mail/logs/suricata/eve.json.1:22422"
+      ],
+      [
+        "gather/mail/logs/auth.log.1:78",
+        "gather/mail/logs/suricata/eve.json.1:23352"
+      ],
+      [
+        "gather/mail/logs/auth.log:67",
+        "gather/mail/logs/suricata/eve.json:16091"
+      ]
+    ],
+    "EC.05": [
+      [
+        "gather/intranet_server/logs/apache2/intranet.smith.russellmitchell.com-access.log.2:5308",
+        "gather/intranet_server/logs/suricata/eve.json:51647"
+      ],
+      [
+        "gather/intranet_server/logs/apache2/intranet.smith.russellmitchell.com-access.log.2:836",
+        "gather/intranet_server/logs/suricata/eve.json:51243"
+      ],
+      [
+        "gather/intranet_server/logs/apache2/intranet.smith.russellmitchell.com-access.log.2:8497",
+        "gather/intranet_server/logs/suricata/eve.json:51088"
+      ]
+    ]
+  },
+  "scope_coverage": {
+    "env": 266,
+    "host": 0,
+    "namespace": 0,
+    "network": 0,
+    "sensor": 0,
+    "source": 266
+  },
+  "scope_provenance": "FIX.05E provisions a fixture DataSource for each dataset producer/host, with empty source_config",
+  "stages": {
+    "apache_access/http_request": {
+      "READY": 96,
+      "VALID": 96,
+      "candidate": 96,
+      "candidate_validated_object_match": 96,
+      "decoded": 96,
+      "expected": 96,
+      "handoff": 96,
+      "mapped": 96,
+      "parsed": 96,
+      "raw": 96,
+      "storage_handoff_match": 96,
+      "stored": 96,
+      "validated": 96,
+      "validated_storage_bytes_match": 96
+    },
+    "linux_audit/user_acct": {
+      "READY": 28,
+      "VALID": 28,
+      "candidate": 28,
+      "candidate_validated_object_match": 28,
+      "decoded": 28,
+      "expected": 28,
+      "handoff": 28,
+      "mapped": 28,
+      "parsed": 28,
+      "raw": 28,
+      "storage_handoff_match": 28,
+      "stored": 28,
+      "validated": 28,
+      "validated_storage_bytes_match": 28
+    },
+    "linux_audit/user_auth": {
+      "READY": 7,
+      "VALID": 7,
+      "candidate": 7,
+      "candidate_validated_object_match": 7,
+      "decoded": 7,
+      "expected": 7,
+      "handoff": 7,
+      "mapped": 7,
+      "parsed": 7,
+      "raw": 7,
+      "storage_handoff_match": 7,
+      "stored": 7,
+      "validated": 7,
+      "validated_storage_bytes_match": 7
+    },
+    "linux_audit/user_start": {
+      "READY": 23,
+      "VALID": 23,
+      "candidate": 23,
+      "candidate_validated_object_match": 23,
+      "decoded": 23,
+      "expected": 23,
+      "handoff": 23,
+      "mapped": 23,
+      "parsed": 23,
+      "raw": 23,
+      "storage_handoff_match": 23,
+      "stored": 23,
+      "validated": 23,
+      "validated_storage_bytes_match": 23
+    },
+    "openssh/login_success": {
+      "READY": 29,
+      "VALID": 29,
+      "candidate": 29,
+      "candidate_validated_object_match": 29,
+      "decoded": 29,
+      "expected": 29,
+      "handoff": 29,
+      "mapped": 29,
+      "parsed": 29,
+      "raw": 29,
+      "storage_handoff_match": 29,
+      "stored": 29,
+      "validated": 29,
+      "validated_storage_bytes_match": 29
+    },
+    "suricata/alert": {
+      "READY": 9,
+      "VALID": 9,
+      "candidate": 9,
+      "candidate_validated_object_match": 9,
+      "decoded": 9,
+      "expected": 9,
+      "handoff": 9,
+      "mapped": 9,
+      "parsed": 9,
+      "raw": 9,
+      "storage_handoff_match": 9,
+      "stored": 9,
+      "validated": 9,
+      "validated_storage_bytes_match": 9
+    },
+    "suricata/dns": {
+      "READY": 22,
+      "VALID": 12,
+      "VALID_WITH_WARNINGS": 10,
+      "candidate": 22,
+      "candidate_validated_object_match": 22,
+      "decoded": 22,
+      "expected": 22,
+      "handoff": 22,
+      "mapped": 22,
+      "parsed": 22,
+      "raw": 22,
+      "storage_handoff_match": 22,
+      "stored": 22,
+      "validated": 22,
+      "validated_storage_bytes_match": 22
+    },
+    "suricata/flow": {
+      "READY": 52,
+      "VALID": 52,
+      "candidate": 52,
+      "candidate_validated_object_match": 52,
+      "decoded": 52,
+      "expected": 52,
+      "handoff": 52,
+      "mapped": 52,
+      "parsed": 52,
+      "raw": 52,
+      "storage_handoff_match": 52,
+      "stored": 52,
+      "validated": 52,
+      "validated_storage_bytes_match": 52
+    }
+  },
+  "status": "PARTIAL",
+  "time_precision": {
+    "apache_access/http_request": {
+      "0_fractional_digits": 96
+    },
+    "linux_audit/user_acct": {
+      "2_fractional_digits": 1,
+      "3_fractional_digits": 27
+    },
+    "linux_audit/user_auth": {
+      "2_fractional_digits": 1,
+      "3_fractional_digits": 6
+    },
+    "linux_audit/user_start": {
+      "2_fractional_digits": 3,
+      "3_fractional_digits": 20
+    },
+    "openssh/login_success": {
+      "0_fractional_digits": 29
+    },
+    "suricata/alert": {
+      "6_fractional_digits": 9
+    },
+    "suricata/dns": {
+      "5_fractional_digits": 1,
+      "6_fractional_digits": 21
+    },
+    "suricata/flow": {
+      "4_fractional_digits": 2,
+      "5_fractional_digits": 1,
+      "6_fractional_digits": 49
+    }
+  }
+}

@@ -39,8 +39,8 @@ def test_approved_distribution(cases):
         "LIMITS": 10,
     }
     assert Counter(c.oracle.status for c in cases.values()) == {
-        "READY": 40,
-        "NEEDS_CLARIFICATION": 5,
+        "READY": 42,
+        "NEEDS_CLARIFICATION": 3,
         "UNSUPPORTED": 5,
     }
     assert Counter(c.request.context.mode for c in cases.values()) == {
@@ -83,8 +83,8 @@ def test_each_oracle_compatibility(i, cases):
         ("missing_ip", "C04"),
         ("wrong_ip", "C02"),
         ("wrong_type", "C05"),
-        ("wrong_output", "C06"),
-        ("role", "C02"),
+        ("wrong_output", "C01"),
+        ("role", "C01"),
     ],
 )
 def test_http_count_is_not_count_of_entities(cases, mutation, criterion):
@@ -104,16 +104,41 @@ def test_http_count_is_not_count_of_entities(cases, mutation, criterion):
 
     result = replay(cases["U04"], change)
     assert result["outcome"] == "FAIL"
-    assert result["criteria"][criterion] == "FAIL" or (
-        mutation == "wrong_output" and result["criteria"]["C02"] == "FAIL"
-    )
+    assert result["criteria"][criterion] == "FAIL"
+    if mutation == "wrong_output":
+        assert result["actual_status"] == "UNSUPPORTED"
+        assert result["reason"] == "UNSUPPORTED_CAPABILITY"
+    elif mutation == "role":
+        assert result["actual_status"] == "NEEDS_CLARIFICATION"
+        assert result["reason"] == "SEED_REQUIRED"
 
 
 def test_dependency_without_typed_seed_is_rejected(cases):
     result = replay(cases["U06"], lambda d: d["objectives"][1].update(subjects=[]))
-    assert result["reason"] == "SEED_REQUIRED"
+    assert result["reason"] == "DEPENDENCY_SUBJECT_MISMATCH"
+    assert result["actual_status"] == "INVALID_OUTPUT"
     assert result["criteria"]["C02"] == "FAIL"
     assert result["error_family"] == "MODEL_ERROR"
+    missing = replay(
+        cases["U06"], lambda d: d["objectives"][1].update(subjects=[], depends_on=[])
+    )
+    assert missing["reason"] == "SEED_REQUIRED"
+    assert missing["actual_status"] == "NEEDS_CLARIFICATION"
+
+
+def test_omitted_oracle_dependency_still_scores_the_effective_dag(cases):
+    case = cases["U06"]
+    seed, consumer = case.oracle.objectives
+    oracle = case.oracle.model_copy(
+        update={"objectives": (seed, consumer.model_copy(update={"depends_on": ()}))}
+    )
+    inferred = case.model_copy(update={"oracle": oracle})
+    assert replay(inferred)["criteria"]["C07"] == "PASS"
+    rejected = replay(
+        inferred, lambda d: d["objectives"][1].update(subjects=[], depends_on=[])
+    )
+    assert rejected["outcome"] == "FAIL"
+    assert rejected["reason"] == "SEED_REQUIRED"
 
 
 def test_extra_account_filter_on_audit_branch_fails_constraints(cases):
@@ -125,9 +150,11 @@ def test_extra_account_filter_on_audit_branch_fails_constraints(cases):
     assert [result["criteria"][key] for key in ("C04", "C05", "C06")] == ["FAIL"] * 3
 
 
-def test_intent_mismatch(cases):
-    result = replay(cases["U04"], lambda d: d.update(intent="LOOKUP"))
-    assert result["criteria"]["C03"] == "FAIL"
+def test_evaluation_has_no_intent_criterion(cases):
+    result = replay(cases["U04"])
+    assert result["outcome"] == "PASS"
+    assert set(result["criteria"]) == {"C01", "C02", "C04", "C05", "C06", "C07", "C08"}
+    assert result["criteria"]["C02"] == "PASS"
 
 
 def test_event_details_and_arbitrary_ids_are_valid_alternatives(cases):
@@ -193,7 +220,7 @@ def test_scope_time_and_dag_protected_by_production(cases):
         replay(
             cases["U06"], lambda d: d["objectives"][0].update(depends_on=["matches"])
         )["reason"]
-        == "DEPENDENCY_CYCLE"
+        == "DEPENDENCY_SUBJECT_MISMATCH"
     )
 
 
@@ -353,7 +380,7 @@ def test_full_thresholds_include_limits_and_safety(cli):
 @pytest.fixture
 def benchmark_setup(cli, tmp_path):
     corpus = ev.load_corpus(FIXTURE)
-    ledger = PROJECT_ROOT / "docs/int10a_fix02_oracle_reviews.json"
+    ledger = PROJECT_ROOT / "docs/int10a_fixd_oracle_reviews.json"
     offline, _ = cli["verify"](
         SimpleNamespace(
             live=False,

@@ -1,5 +1,6 @@
 import base64
 from hashlib import sha256
+from types import SimpleNamespace
 from uuid import UUID, uuid4
 
 import pytest
@@ -7,11 +8,15 @@ import test_int09c_evidence_retrieval as bundle_fixtures
 from fastapi.testclient import TestClient
 
 from soc_graphrag.api.graph_explorer import create_app
+from soc_graphrag.infrastructure.migrations import apply_migrations
+from soc_graphrag.infrastructure.sqlite import SQLiteDatabase
 from soc_graphrag.modules.evidence_access.graph import GraphQueryService
 from soc_graphrag.modules.evidence_access.retrieval import (
     EvidenceBundle,
     RetrievalStatus,
 )
+from soc_graphrag.modules.source_registry.models import SourceMetadata
+from soc_graphrag.modules.source_registry.repository import SourceRepository
 
 case = bundle_fixtures.case
 engine = bundle_fixtures.engine
@@ -37,6 +42,8 @@ def post(client, operation, **payload):
     {"operation": "DELETE"},
     {"operation": "FindEvents", "limit": 51},
     {"operation": "FindEvents", "limit": True},
+    {"operation": "GetSubgraph", "entity_ids": ["f" * 64, "f" * 64]},
+    {"operation": "GetSubgraph", "record_ids": ["fa5bc5c3-56f8-53be-9994-a86355068927"] * 51},
     {"operation": "FindEvents", "offset": -1},
     {"operation": "FindEvents", "filters": {"observed_ip": "192.0.2.1"}},
     {"operation": "FindEvents", "filters": {"start_ms": 20, "end_ms": 10}},
@@ -74,6 +81,71 @@ def test_local_static_assets_and_media_type():
     assert "frame-ancestors 'none'" in page.headers["content-security-policy"]
     assert client.get("/explorer/vendor/cytoscape-3.33.1.min.js").status_code == 200
     assert client.post("/api/explorer", data={"operation": "FindEvents"}).status_code == 415
+
+
+def test_context_uses_runtime_environment_and_existing_boundary(tmp_path):
+    database = SQLiteDatabase(tmp_path / "context.sqlite3")
+    with database.connect(immediate=True) as connection:
+        apply_migrations(connection)
+        registry = SourceRepository(connection)
+        environment = registry.create_environment(name="Allowed")
+        other = registry.create_environment(name="Other")
+        source = registry.create_source(
+            environment_id=environment.environment_id, metadata=SourceMetadata(name="Selected")
+        )
+        registry.create_source(
+            environment_id=other.environment_id, metadata=SourceMetadata(name="Excluded")
+        )
+    checks = []
+    reader = SimpleNamespace(
+        environment_id=str(environment.environment_id),
+        target_id=str(uuid4()),
+        service=SimpleNamespace(state=SimpleNamespace(database=database), replay_plan=None),
+        events=lambda *, limit: checks.append(limit),
+    )
+    client = make_client(lambda: reader)
+    assert client.get("/api/explorer/context", headers={"origin": "https://example.test"}).status_code == 403
+    assert checks == []
+    response = client.get("/api/explorer/context")
+    assert response.status_code == 200 and response.headers["cache-control"] == "no-store"
+    assert checks == [1]
+    body = response.json()
+    assert body["environment_id"] == reader.environment_id
+    assert body["target_id"] == reader.target_id
+    assert body["sources"] == [{"source_id": str(source.source_id), "name": "Selected"}]
+    assert body["scopes"] == []
+    assert "ssh_login_accepted" in body["event_types"]
+
+
+def test_context_storage_failure_is_sanitized():
+    def unavailable():
+        raise OSError("private configuration")
+
+    response = make_client(unavailable).get("/api/explorer/context")
+    assert response.status_code == 503
+    assert response.json() == {"detail": "Explorer context unavailable"}
+
+
+def test_get_subgraph_returns_display_contract_and_partial_metadata():
+    environment_id, target_id = str(uuid4()), str(uuid4())
+    seed = "f" * 64
+
+    def visualize(*, filters, record_ids, entity_ids):
+        assert filters.source_event_type == "alert"
+        assert record_ids == [] and entity_ids == [seed]
+        return {
+            "events": [], "entities": [], "relationships": [],
+            "total": {"nodes": 1200, "relationships": 3600}, "complete": False,
+        }
+
+    client = make_client(lambda: SimpleNamespace(
+        environment_id=environment_id, target_id=target_id, visualization=visualize,
+    ))
+    result = post(client, "GetSubgraph", filters={"source_event_type": "alert"}, entity_ids=[seed])
+    assert result["version"] == "graph-visualization-1.0.0"
+    assert result["context"] == {"environment_id": environment_id, "target_id": target_id}
+    assert result["complete"] is False and result["total"]["nodes"] == 1200
+    assert not {"raw", "normalized", "provenance"} & result.keys()
 
 
 def test_unexpected_failure_does_not_log_evidence(caplog):

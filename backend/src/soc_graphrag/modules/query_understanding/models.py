@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_vali
 
 from soc_graphrag.infrastructure.llm import ProviderDiagnostic
 
-CONTRACT = "soc.query-understanding.v1"
+CONTRACT = "soc.query-understanding.v2"
 MAX_OBJECTIVES = 8
 ObjectiveID = Annotated[str, StringConstraints(pattern=r"^[A-Za-z][A-Za-z0-9_-]{0,31}$")]
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=256)]
@@ -44,16 +44,6 @@ class State(StrEnum):
     INVALID_OUTPUT = "INVALID_OUTPUT"
 
 
-class Intent(StrEnum):
-    LOOKUP = "LOOKUP"
-    COUNT = "COUNT"
-    EXISTS = "EXISTS"
-    CORRELATE = "CORRELATE"
-    INSPECT = "INSPECT"
-    INVESTIGATE = "INVESTIGATE"
-    UNKNOWN = "UNKNOWN"
-
-
 class Output(StrEnum):
     EVENTS = "EVENTS"
     ENTITIES = "ENTITIES"
@@ -70,6 +60,7 @@ class Reason(StrEnum):
     SCOPE_REQUIRED = "SCOPE_REQUIRED"
     TIME_REQUIRED = "TIME_REQUIRED"
     SEED_REQUIRED = "SEED_REQUIRED"
+    INVESTIGATION_MODE_REQUIRED = "INVESTIGATION_MODE_REQUIRED"
     UNSUPPORTED_DATA = "UNSUPPORTED_DATA"
     UNSUPPORTED_CAPABILITY = "UNSUPPORTED_CAPABILITY"
     BLOCKED_CORRELATION = "BLOCKED_CORRELATION"
@@ -157,13 +148,22 @@ class Objective(Model):
     goal: Text
     subjects: tuple[LiteralSubject | ObjectiveSubject, ...] = Field(max_length=8)
     constraints: Constraints
-    depends_on: tuple[ObjectiveID, ...] = Field(max_length=MAX_OBJECTIVES - 1)
+    depends_on: tuple[ObjectiveID, ...] = Field(default=(), max_length=MAX_OBJECTIVES - 1)
     expected_output: Output
+
+    @property
+    def referenced_objective_ids(self) -> tuple[str, ...]:
+        return tuple(
+            dict.fromkeys(
+                subject.objective_id
+                for subject in self.subjects
+                if isinstance(subject, ObjectiveSubject)
+            )
+        )
 
 
 class Interpretation(Model):
     status: Literal["READY", "NEEDS_CLARIFICATION", "UNSUPPORTED"]
-    intent: Intent
     objectives: tuple[Objective, ...] = Field(max_length=MAX_OBJECTIVES)
     reason: Reason | None = None
 
@@ -176,13 +176,14 @@ class Attempt(Model):
 
 
 class QueryResult(Model):
-    contract_version: Literal["soc.query-understanding.v1"] = CONTRACT
+    contract_version: Literal["soc.query-understanding.v2"] = CONTRACT
     request: QueryRequest
     mode: Mode
     status: State | None = None
-    intent: Intent | None = None
     objectives: tuple[Objective, ...] = ()
     execution_order: tuple[str, ...] = ()
+    # Backend anchor bounds. An empty window still marks a supplementary result.
+    supplementary_time: TimeWindow | None = None
     clarification: str | None = None
     reason: str | None = None
     provider_error: str | None = None

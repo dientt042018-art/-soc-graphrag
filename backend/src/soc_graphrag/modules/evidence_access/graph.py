@@ -6,9 +6,11 @@ reader retains its ownership/lock/ACK/fingerprint checks for every operation.
 
 from collections import Counter
 from dataclasses import dataclass
+from json import dumps
 from uuid import UUID
 
 from soc_graphrag.modules.knowledge_graph import mapping_v21 as mapping
+from soc_graphrag.modules.knowledge_graph import projection_v21 as projection
 from soc_graphrag.modules.knowledge_graph import retrieval_v21 as base
 from soc_graphrag.modules.knowledge_graph import schema_v21 as s
 from soc_graphrag.modules.knowledge_graph.runtime_retrieval_v21 import (
@@ -17,6 +19,8 @@ from soc_graphrag.modules.knowledge_graph.runtime_retrieval_v21 import (
 
 # Exact aggregation is deliberately bounded per request, not per graph.
 MAX_AGGREGATE_EVENTS = 1000
+SUBGRAPH_NODE_LIMIT = 1000
+SUBGRAPH_EDGE_LIMIT = 3000
 GROUP_FIELDS = frozenset({"class_uid", "source_event_type", "source_id", "status_id", "scope_status"})
 
 
@@ -35,6 +39,9 @@ class EventFilter:
     status_id: int | None = None
     observed_ip: str | None = None
     observed_account: str | None = None
+    # Separate dimensions are intersected; values within a dimension are alternatives.
+    source_ids: tuple[str, ...] = ()
+    scopes: tuple[str, ...] = ()
 
 
 # The same inclusive predicates as EvidenceReader.events; all values are bound.
@@ -42,7 +49,10 @@ _FILTER = (
     " AND ($class_uid IS NULL OR e.class_uid=$class_uid)"
     " AND ($source_event_type IS NULL OR e.source_event_type=$source_event_type)"
     " AND ($source_id IS NULL OR e.source_id=$source_id)"
+    " AND (size($source_ids)=0 OR e.source_id IN $source_ids)"
     " AND ($scope IS NULL OR $scope IN [e.sensor_scope,e.host_scope,e.account_observation_scope])"
+    " AND (size($scopes)=0 OR any(scope IN $scopes WHERE"
+    " scope IN [e.sensor_scope,e.host_scope,e.account_observation_scope]))"
     " AND ($start_ms IS NULL OR e.record_time_ms >= $start_ms)"
     " AND ($end_ms IS NULL OR e.record_time_ms <= $end_ms)"
     " AND ($status_id IS NULL OR e.status_id=$status_id)"
@@ -167,6 +177,11 @@ class GraphQueryService(RuntimeEvidenceReader):
             s.canonical_uuid(f.source_id, 4)
         if f.scope is not None:
             self._check_scope(f.scope)
+        s.require(len(f.source_ids) <= 128 and len(f.scopes) <= 128, "filter set too large")
+        for source_id in f.source_ids:
+            s.canonical_uuid(source_id, 4)
+        for scope in f.scopes:
+            self._check_scope(scope)
         for value in (f.start_ms, f.end_ms):
             if value is not None:
                 s.integer(value, -(2**63))
@@ -176,10 +191,10 @@ class GraphQueryService(RuntimeEvidenceReader):
         for value in (f.observed_ip, f.observed_account):
             if value is not None:
                 s.text(value)
-                self._check_observed_filter(f.scope, f.source_id)
         return {"class_uid": f.class_uid, "source_event_type": f.source_event_type,
                 "source_id": f.source_id, "scope": f.scope, "start_ms": f.start_ms,
                 "end_ms": f.end_ms, "status_id": f.status_id,
+                "source_ids": list(f.source_ids), "scopes": list(f.scopes),
                 "ip": f.observed_ip, "account": f.observed_account}
 
     def _selection(self, filters, entity_id, role):
@@ -200,6 +215,20 @@ class GraphQueryService(RuntimeEvidenceReader):
                           " RETURN labels(n) AS labels,properties(n) AS props LIMIT 2", id=entity_id)
         s.require(len(rows) <= 1, "duplicate entity")
         return self._entity(rows[0]) if rows else None
+
+    def find_events(self, filters: EventFilter, *, limit: int, offset: int):
+        """Search observed values in the trusted caller's Event selection."""
+        self._page_args(limit, offset)
+        query, params = self._selection(filters, None, None)
+
+        def read(tx):
+            rows = self._rows(
+                tx, query + base.EVENT_RETURN + base.EVENT_ORDER + " SKIP $skip LIMIT $take",
+                **params, skip=offset, take=limit + 1,
+            )
+            return base._page([self._event(row) for row in rows], limit, offset)
+
+        return self._read(read)
 
     def expand_entity(self, entity_id: str, *, role=None, filters: EventFilter | None = None,
                       limit=50, offset=0):
@@ -254,5 +283,103 @@ class GraphQueryService(RuntimeEvidenceReader):
                           sorted(counts.items(), key=lambda pair: (pair[0] is None, pair[0]))]
             return {"count": len(checked), "group_by": group_by, "groups": groups,
                     "seed": seed, "complete": True, "coverage": "MATCHING_PROJECTED_EVENTS"}
+
+        return self._read(read)
+
+    def visualization(self, *, filters, record_ids=(), entity_ids=()):
+        """Bounded display projection from one locked Neo4j transaction."""
+        for record_id in record_ids:
+            s.canonical_uuid(record_id, 5)
+        for entity_id in entity_ids:
+            s.digest(entity_id)
+        selection, params = self._selection(filters, None, None)
+        selection += (
+            " AND (size($ids)=0 OR e.record_id IN $ids)"
+            " AND (size($seeds)=0 OR EXISTS { MATCH (e)-->(seed:Entity)"
+            " WHERE seed.entity_id IN $seeds AND seed.environment_id=$env })"
+        )
+        params.update(ids=list(record_ids), seeds=list(entity_ids))
+
+        def read(tx):
+            seeds = self._rows(
+                tx, "MATCH (n:Entity) WHERE " + self.entity_scope +
+                " AND n.entity_id IN $seeds RETURN labels(n) AS labels, properties(n) AS props",
+                **params,
+            ) if entity_ids else []
+            entities = {row["props"]["entity_id"]: self._entity(row) for row in seeds}
+            s.require(len(entities) == len(entity_ids), "entity seed is outside runtime scope")
+            counts = self._rows(
+                tx, selection + " OPTIONAL MATCH (e)-[r]-(n) "
+                " RETURN count(DISTINCT e) AS events, count(r) AS edges, count(DISTINCT n) AS entities, "
+                " size([id IN collect(DISTINCT CASE WHEN n.entity_id IN $seeds THEN n.entity_id END) | id]) AS seeds",
+                **params,
+            )[0]
+            events = self._rows(
+                tx, selection + base.EVENT_RETURN + base.EVENT_ORDER + " LIMIT $take",
+                **params, take=SUBGRAPH_NODE_LIMIT,
+            )
+            ids = [row["props"]["record_id"] for row in events]
+            ack = {}
+            links = []
+            if ids:
+                ack = {row[0]: tuple(row)[1:] for row in self._ack_connection.execute(
+                    "SELECT event_id,fingerprint,policy_sha256,compatibility FROM graph_projection_state "
+                    "WHERE target_id=? AND event_id IN (SELECT value FROM json_each(?))",
+                    (self.target_id, dumps(ids)),
+                )}
+                links = self._rows(
+                    tx,
+                    "UNWIND range(0,size($records)-1) AS i "
+                    "MATCH (a:Event {record_id:$records[i]})-[r]-(b) "
+                    "RETURN i, type(r) AS type, startNode(r)=a AS outgoing, labels(b) AS labels, "
+                    "properties(b) AS entity, properties(r) AS props ORDER BY i, r.rel_id LIMIT $take",
+                    records=ids, take=SUBGRAPH_EDGE_LIMIT + 1,
+                )
+            by_event = {}
+            for link in links:
+                by_event.setdefault(link["i"], []).append(link)
+            cutoff = links[-1]["i"] if len(links) > SUBGRAPH_EDGE_LIMIT else len(events)
+            out_events, edges = [], []
+            for i, event in enumerate(events[:cutoff]):
+                event["labels"] = sorted(event["labels"])
+                props = event["props"]
+                record_id = props["record_id"]
+                s.validate_event(event["labels"], props)
+                fingerprint = s.digest(props["projection_fingerprint"])
+                s.require(ack.get(record_id) == (
+                    fingerprint, self.service.artifacts.reference.sha256, self.service.artifacts.compatibility,
+                ), "Event has no matching runtime ACK")
+                neighborhood, occurrences = {}, {}
+                for link in by_event.get(i, ()):
+                    s.require(link["outgoing"] is True, "unexpected incoming Event edge")
+                    entity = self._entity({"labels": link["labels"], "props": link["entity"]})
+                    eid, rid = entity["props"]["entity_id"], link["props"]["rel_id"]
+                    s.validate_relationship(link["type"], props, entity["props"], link["props"])
+                    s.require(rid not in occurrences and neighborhood.get(eid, entity) == entity,
+                              "duplicate edge or entity conflict")
+                    neighborhood[eid] = entity
+                    occurrences[rid] = {"record_id": record_id, "entity_id": eid,
+                                        "type": link["type"], "props": link["props"]}
+                # Same canonical runtime fingerprint contract as _read_record.
+                record_props = {key: value for key, value in props.items() if key != "projection_fingerprint"}
+                s.require(fingerprint == projection._hash({
+                    "event": record_props, "labels": event["labels"],
+                    "entities": [neighborhood[key] for key in sorted(neighborhood)],
+                    "relationships": [occurrences[key] for key in sorted(occurrences)],
+                }), "record fingerprint mismatch")
+                s.require(props["scope_status"] != "MISSING_SCOPE" or not occurrences, "unscoped Event has edges")
+                if len(out_events) + 1 + len(entities.keys() | neighborhood.keys()) > SUBGRAPH_NODE_LIMIT:
+                    break
+                entities.update(neighborhood)
+                edges.extend(occurrences.values())
+                out_events.append({"labels": event["labels"], "props": {
+                    key: value for key, value in props.items()
+                    if key not in {"observations_json", "raw_reference_pins", "record_time"}
+                }})
+            total = {"nodes": counts["events"] + counts["entities"] + len(seeds) - counts["seeds"],
+                     "relationships": counts["edges"]}
+            complete = len(out_events) + len(entities) == total["nodes"] and len(edges) == total["relationships"]
+            return {"events": out_events, "entities": list(entities.values()), "relationships": edges,
+                    "total": total, "complete": complete}
 
         return self._read(read)

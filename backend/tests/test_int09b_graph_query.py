@@ -57,10 +57,12 @@ def graph(setup, engine, monkeypatch):
                 rows = [n for n in rows if n['props']['record_id'] in eligible]
             def matches(n):
                 v = n['props']
+                scopes = {v.get(k) for k in s.REPLAY_FIELDS}
                 return (all(params.get(k) is None or v.get(k) == params[k] for k in
                             ('class_uid', 'source_event_type', 'source_id', 'status_id'))
-                        and (params.get('scope') is None or params['scope'] in
-                             [v.get(k) for k in ('sensor_scope', 'host_scope', 'account_observation_scope')])
+                        and (not params.get('source_ids') or v['source_id'] in params['source_ids'])
+                        and (params.get('scope') is None or params['scope'] in scopes)
+                        and (not params.get('scopes') or not scopes.isdisjoint(params['scopes']))
                         and (params.get('start_ms') is None or v.get('record_time_ms', -2**63) >= params['start_ms'])
                         and (params.get('end_ms') is None or v.get('record_time_ms', 2**63-1) <= params['end_ms'])
                         and (params.get('ip') is None or params['ip'] in v.get('observed_ips', []))
@@ -130,8 +132,9 @@ def test_budget_no_partial_count(graph):
     {'group_by': 'class_uid) DELETE e'}, {'role': 'HAS_ACCOUNT'}, {'entity_id': 'bad'},
     {'max_events': 0}, {'max_events': 1001}, {'max_events': True},
     {'filters': EventFilter(class_uid=True)}, {'filters': EventFilter(source_event_type='unsupported')},
-    {'filters': EventFilter(start_ms=10, end_ms=9)}, {'filters': EventFilter(observed_account='jhall')},
+    {'filters': EventFilter(start_ms=10, end_ms=9)},
     {'filters': EventFilter(scope='unknown')}, {'filters': EventFilter(source_id='not-a-uuid')},
+    {'filters': EventFilter(scopes=('unknown',))}, {'filters': EventFilter(source_ids=('not-a-uuid',))},
 ])
 def test_bad_query_rejected_before_read(graph, kwargs):
     q, _, _, _, _, _, seen = graph

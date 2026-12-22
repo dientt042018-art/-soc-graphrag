@@ -178,6 +178,12 @@ class SourceRepository:
              _timestamp(_now()), str(_ID.validate_python(source_id))),
         ))
 
+    def rename_source(self, source_id: Identifier, name: str) -> DataSource:
+        return _source(self._one(
+            "UPDATE data_sources SET name = ?, updated_at = ? WHERE source_id = ? RETURNING *",
+            (_TEXT.validate_python(name), _timestamp(_now()), str(_ID.validate_python(source_id))),
+        ))
+
     def disable_source(self, source_id: Identifier) -> DataSource:
         self._disable("data_sources", "source_id", source_id)
         return self.get_source(source_id)
@@ -195,6 +201,12 @@ class SourceRepository:
 
     def get_binding(self, binding_id: Identifier) -> SourceBinding:
         return SourceBinding.model_validate(self._get("source_bindings", "binding_id", binding_id))
+
+    def list_source_bindings(self, source_id: Identifier) -> list[SourceBinding]:
+        return [SourceBinding.model_validate(row) for row in self._query(
+            "SELECT * FROM source_bindings WHERE source_id = ? ORDER BY binding_id",
+            (str(_ID.validate_python(source_id)),),
+        )]
 
     def disable_binding(self, binding_id: Identifier) -> SourceBinding:
         self._disable("source_bindings", "binding_id", binding_id)

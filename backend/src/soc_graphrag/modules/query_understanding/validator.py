@@ -9,8 +9,6 @@ from soc_graphrag.modules.knowledge_graph.schema_v21 import (
     SOURCE_TYPES,
 )
 from soc_graphrag.modules.query_understanding.models import (
-    Capability,
-    Intent,
     Interpretation,
     LiteralSubject,
     Mode,
@@ -20,6 +18,7 @@ from soc_graphrag.modules.query_understanding.models import (
     QueryRequest,
     Reason,
     State,
+    TimeWindow,
 )
 
 EVENT_TYPES = {event_type: class_uid for class_uid, event_type in SOURCE_TYPES.values()}
@@ -35,13 +34,23 @@ ENTITY_VALUE_TYPES = {
 EVENT_SELECTION_OUTPUTS = frozenset(
     {Output.EVENTS, Output.COUNT, Output.GROUPED_COUNTS, Output.EXISTS}
 )
-OBSERVED_VALUES = frozenset(ENTITY_VALUE_TYPES.values())
 CLARIFICATIONS = {
     Reason.AMBIGUOUS_REQUEST: "Specify the events, entities or evidence you want to examine.",
-    Reason.SCOPE_REQUIRED: "Specify an authorized source or verified scope for the observed value.",
+    Reason.SCOPE_REQUIRED: "Specify the authorized source or verified scope required by this operation.",
     Reason.TIME_REQUIRED: "Specify the time bounds and timezone, or omit the time filter.",
     Reason.SEED_REQUIRED: "Specify a known event ID or the events to find first.",
+    Reason.INVESTIGATION_MODE_REQUIRED: (
+        "Chọn chế độ Investigation để chạy Playbook, hoặc nêu bằng chứng cụ thể cần truy xuất trong Query."
+    ),
 }
+
+
+def clarification_for(reason: str | None, mode: Mode) -> str | None:
+    if reason == Reason.AMBIGUOUS_REQUEST and mode is Mode.INVESTIGATION:
+        return "Specify the subject or the investigative goal that is unclear."
+    return CLARIFICATIONS.get(reason)
+
+
 _ISO_TIME = re.compile(
     r"\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})\b"
 )
@@ -122,7 +131,10 @@ def _request_times(question: str) -> set[int]:
 
 
 def _apply_context(
-    objective: Objective, request: QueryRequest, specified: set[int]
+    objective: Objective,
+    request: QueryRequest,
+    specified: set[int],
+    supplementary_time: TimeWindow | None,
 ) -> Objective:
     c, ctx = objective.constraints, request.context
     if c.source_id is not None and (
@@ -147,6 +159,11 @@ def _apply_context(
         "source_id": c.source_id or ctx.selected_source_id,
         "scope": c.scope or ctx.selected_scope,
     }
+    if supplementary_time is not None and (c.start_ms, c.end_ms) != (
+        supplementary_time.start_ms,
+        supplementary_time.end_ms,
+    ):
+        raise ObjectiveError("TIME_OUTSIDE_REQUEST", repairable=False)
     if objective.expected_output is Output.ENTITIES:
         # FindEntities has no time parameter. Leave explicit bounds visible for domain rejection.
         return objective.model_copy(
@@ -155,7 +172,9 @@ def _apply_context(
     for field in ("start_ms", "end_ms"):
         stated = getattr(c, field)
         selected = getattr(request.time, field, None)
-        if selected is not None and stated not in (None, selected):
+        if selected is not None and stated != selected and (
+            stated is not None or supplementary_time is not None
+        ):
             raise ObjectiveError("TIME_OUTSIDE_REQUEST", repairable=False)
         if selected is None and stated is not None and stated not in specified:
             raise ObjectiveError(
@@ -192,33 +211,26 @@ def _domain(
                 and upstream.source_id
                 and c.source_id != upstream.source_id
             ):
-                raise ObjectiveError(
-                    Reason.SCOPE_REQUIRED, State.NEEDS_CLARIFICATION, repairable=False
-                )
-    if c.source_event_type is not None and (
-        c.source_event_type not in EVENT_TYPES
-        or c.class_uid not in (None, EVENT_TYPES[c.source_event_type])
-    ):
-        raise ObjectiveError(
-            Reason.UNSUPPORTED_DATA, State.UNSUPPORTED, repairable=False
-        )
-    if c.relationship_role is not None and (
-        c.relationship_role not in RELATIONSHIP_TARGETS
-        or (
-            c.entity_type is not None
-            and c.entity_type not in RELATIONSHIP_TARGETS[c.relationship_role]
-        )
-    ):
-        raise ObjectiveError(
-            Reason.UNSUPPORTED_CAPABILITY, State.UNSUPPORTED, repairable=False
-        )
-    if out is Output.ENTITIES:
-        _entity_discovery(objective, request, values, refs)
-    else:
-        if values & OBSERVED_VALUES and not (c.source_id or c.scope):
+                raise ObjectiveError("DEPENDENCY_CONTEXT_MISMATCH", repairable=False)
+    if c.source_event_type is not None:
+        class_uid = EVENT_TYPES.get(c.source_event_type)
+        if class_uid is None:
             raise ObjectiveError(
-                Reason.SCOPE_REQUIRED, State.NEEDS_CLARIFICATION, repairable=False
+                Reason.UNSUPPORTED_DATA, State.UNSUPPORTED, repairable=False
             )
+        if c.class_uid not in (None, class_uid):
+            raise ObjectiveError("EVENT_SELECTOR_MISMATCH")
+    if c.relationship_role is not None:
+        targets = RELATIONSHIP_TARGETS.get(c.relationship_role)
+        if targets is None:
+            raise ObjectiveError(
+                Reason.UNSUPPORTED_CAPABILITY, State.UNSUPPORTED, repairable=False
+            )
+        if c.entity_type is not None and c.entity_type not in targets:
+            raise ObjectiveError("RELATIONSHIP_ENTITY_TYPE_MISMATCH")
+    if out is Output.ENTITIES:
+        _entity_discovery(objective, values, refs)
+    else:
         if entity_seed and out not in EVENT_SELECTION_OUTPUTS:
             raise ObjectiveError(
                 Reason.UNSUPPORTED_CAPABILITY, State.UNSUPPORTED, repairable=False
@@ -257,50 +269,20 @@ def _domain(
             raise ObjectiveError(
                 Reason.SEED_REQUIRED, State.NEEDS_CLARIFICATION, repairable=False
             )
-    if out in (Output.EVENTS, Output.EXISTS):
-        required = Capability.EXPAND_ENTITY if entity_seed else Capability.FIND_EVENTS
-    else:
-        required = {
-            Output.ENTITIES: Capability.FIND_ENTITIES,
-            Output.COUNT: Capability.AGGREGATE,
-            Output.GROUPED_COUNTS: Capability.AGGREGATE,
-            Output.OBSERVATIONS: Capability.GET_EVENT,
-            Output.CORRELATIONS: Capability.CORRELATE,
-            Output.EVIDENCE_DETAILS: Capability.INSPECT,
-        }[out]
-    if required not in request.context.capabilities:
-        raise ObjectiveError(
-            Reason.UNSUPPORTED_CAPABILITY, State.UNSUPPORTED, repairable=False
-        )
-    if out in EVENT_SELECTION_OUTPUTS and (values & {"HOSTNAME", "DOMAIN", "URL"}):
-        # The EventFilter contract exposes observed IP and account only.
-        raise ObjectiveError(
-            Reason.UNSUPPORTED_CAPABILITY, State.UNSUPPORTED, repairable=False
-        )
 
 
-def _entity_discovery(
-    objective: Objective, request: QueryRequest, values: set[str], refs: set[str]
-) -> None:
+def _entity_discovery(objective: Objective, values: set[str], refs: set[str]) -> None:
     c = objective.constraints
-    # Existing FindEntities can enforce an identity scope, but has no source filter.
-    # With allowed_scopes and no selected scope, execution must use one exact scoped
-    # lookup per authorized token. The immutable request carries that allowlist.
-    if (
-        not request.context.allow_all_sources
-        or any(
-            value is not None
-            for value in (
-                c.source_id,
-                c.class_uid,
-                c.source_event_type,
-                c.start_ms,
-                c.end_ms,
-                c.status_id,
-                c.relationship_role,
-            )
+    if refs or any(
+        value is not None
+        for value in (
+            c.class_uid,
+            c.source_event_type,
+            c.start_ms,
+            c.end_ms,
+            c.status_id,
+            c.relationship_role,
         )
-        or refs
     ):
         raise ObjectiveError(
             Reason.UNSUPPORTED_CAPABILITY, State.UNSUPPORTED, repairable=False
@@ -314,49 +296,60 @@ def _entity_discovery(
 
 
 def validate(
-    draft: Interpretation, request: QueryRequest
+    draft: Interpretation,
+    request: QueryRequest,
+    *,
+    supplementary_time: TimeWindow | None = None,
 ) -> tuple[tuple[Objective, ...], tuple[str, ...]]:
+    if supplementary_time is not None and request.context.mode is not Mode.INVESTIGATION:
+        raise ObjectiveError("INVESTIGATION_MODE_REQUIRED", repairable=False)
     if draft.status != State.READY:
         valid = (
             CLARIFICATIONS
             if draft.status == State.NEEDS_CLARIFICATION
             else set(Reason) - CLARIFICATIONS.keys()
         )
-        if draft.objectives or draft.reason not in valid:
+        if draft.objectives or draft.reason not in valid or (
+            draft.reason == Reason.INVESTIGATION_MODE_REQUIRED
+            and request.context.mode is not Mode.QUERY
+        ):
             raise ObjectiveError("INVALID_NON_READY_RESULT")
         return (), ()
-    if (
-        not draft.objectives
-        or draft.reason is not None
-        or draft.intent == Intent.UNKNOWN
-    ):
+    if not draft.objectives or draft.reason is not None:
         raise ObjectiveError("INVALID_READY_RESULT")
-    if draft.intent is Intent.INVESTIGATE and request.context.mode is Mode.QUERY:
-        raise ObjectiveError("INTENT_MODE_MISMATCH")
 
     by_id = {item.objective_id: item for item in draft.objectives}
     if len(by_id) != len(draft.objectives):
         raise ObjectiveError("DUPLICATE_OBJECTIVE_ID")
+    normalized = []
     for item in draft.objectives:
-        deps = set(item.depends_on)
+        refs = item.referenced_objective_ids
+        declared = set(item.depends_on)
+        deps = declared.union(refs)
         if item.objective_id in deps:
             raise ObjectiveError("SELF_DEPENDENCY")
         if not deps <= by_id.keys():
             raise ObjectiveError("UNKNOWN_DEPENDENCY")
-        if len(deps) != len(item.depends_on):
-            raise ObjectiveError("DUPLICATE_DEPENDENCY")
+        if declared and declared != set(refs):
+            raise ObjectiveError("DEPENDENCY_SUBJECT_MISMATCH")
         for subject in item.subjects:
             if isinstance(subject, ObjectiveSubject):
-                if subject.objective_id not in deps:
-                    raise ObjectiveError("REFERENCE_NOT_IN_DEPENDENCIES")
                 if by_id[subject.objective_id].expected_output != subject.result_type:
                     raise ObjectiveError("REFERENCE_OUTPUT_MISMATCH")
             else:
                 _literal(subject, request.question)
+        normalized.append(
+            item.model_copy(
+                update={
+                    "depends_on": refs,
+                    "subjects": tuple(dict.fromkeys(item.subjects)),
+                }
+            )
+        )
     try:
         order = tuple(
             TopologicalSorter(
-                {item.objective_id: item.depends_on for item in draft.objectives}
+                {item.objective_id: item.depends_on for item in normalized}
             ).static_order()
         )
     except CycleError:
@@ -364,7 +357,8 @@ def validate(
 
     specified = _request_times(request.question)
     objectives = tuple(
-        _apply_context(item, request, specified) for item in draft.objectives
+        _apply_context(item, request, specified, supplementary_time)
+        for item in normalized
     )
     effective = {item.objective_id: item for item in objectives}
     for item in objectives:
@@ -383,23 +377,14 @@ def validate(
         for bound in (item.constraints.start_ms, item.constraints.end_ms)
         if bound is not None
     }
-    if request.time is None and (
-        _RELATIVE_TIME.search(request.question) or not specified <= effective_times
-    ):
-        raise ObjectiveError(
-            Reason.TIME_REQUIRED, State.NEEDS_CLARIFICATION, repairable=False
-        )
-    if (
-        specified
-        and request.time is None
-        and any(
-            item.expected_output in EVENT_SELECTION_OUTPUTS
-            and any(
-                isinstance(s, ObjectiveSubject) and s.result_type == "ENTITIES"
-                for s in item.subjects
+    if supplementary_time is None and (
+        not specified <= effective_times
+        or (
+            _RELATIVE_TIME.search(request.question)
+            and (
+                request.time is None
+                or (request.time.start_ms is None and request.time.end_ms is None)
             )
-            and not specified <= {item.constraints.start_ms, item.constraints.end_ms}
-            for item in objectives
         )
     ):
         raise ObjectiveError(

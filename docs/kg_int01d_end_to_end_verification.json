@@ -1,0 +1,942 @@
+{
+  "milestone": "KG.INT.01D",
+  "date": "2026-12-17",
+  "timezone": "Asia/Saigon",
+  "overall": "PASS",
+  "prior_blocker": {
+    "status": "RESOLVED_BY_FIX07A",
+    "topic_identity": {
+      "status": "FAIL",
+      "client": "confluent-kafka 2.16.2",
+      "native": "librdkafka 2.16.0",
+      "cli_topic_id": "uIYZDY5oT7Gu-98CN3fDFQ",
+      "cli_uuid_hex": "b886190d8e684fb1aefbdf023777c315",
+      "runtime_topic_id": "/////45oT7EAAAAAN3fDFQ",
+      "sdk_uuid_hex": "ffffffff8e684fb1000000003777c315",
+      "verification_exit_code": 1,
+      "traceback": "Traceback (most recent call last):\r\n  File \"<stdin>\", line 16, in <module>\r\nAssertionError: soc.raw.logs.v1 identity mismatch: KafkaAdmin=/////45oT7EAAAAAN3fDFQ; SDK bits=ffffffff8e684fb1000000003777c315; Kafka CLI bits=b886190d8e684fb1aefbdf023777c315"
+    },
+    "evidence": "docs/fix07a_kafka_topic_identity_compatibility_verification.json"
+  },
+  "input_package": {
+    "archive": "KG_INT01D_Complete_Files.zip",
+    "sha256": "c71b17dc05fc82a0032071a02caff364c5bec45c32acde0f67f7fe69892c4fe0",
+    "initial_matching_files": {
+      "scripts/verify-kg-runtime.py": "f6183c8037350515e8a9b92ad1d0b8255adc7e461aac9ae84b32f37b731e94de",
+      "backend/tests/test_kg_int01d.py": "f72e6f1e4d3a60f85479c28bca7ac0d11324264f83009dfc1e395b329c471f0d",
+      "docs/kg_int01d_end_to_end_verification.md": "fd1450984d5cc3b1604bba0b48e44aaacd3af7a9ae8a9aaa97429bbcd37dbcab"
+    },
+    "changes": {
+      "scripts/verify-kg-runtime.py": "Ruff I001 import ordering only",
+      "backend/tests/test_kg_int01d.py": "Ruff I001 import ordering only"
+    }
+  },
+  "source_pins": {
+    "fix06f_query_audit_sha256": "dc614d2dc90a3a52d26f847cb4d54e4fee5bec002e0f08b38674aed74999c6f2",
+    "kg_verifier_sha256": "6af9e548f55821da045a95a1a5134491fe353b228c625a63d9614ed2cdbb2df5",
+    "kafka_admin_sha256": "43dd2cb367b72eb8de55ecfcfb0e3c3bfd4f798187236349fd048e99ad2f0d72",
+    "kafka_metadata_sha256": "056b6131e6c16ebbfc2968f1c43ce3af4f6c4d61b37fccd51323425313ba935c",
+    "registry_config_sha256": "1a4346a2ef6bc6d3afde95cb9672da32a3c6c5e0b65245171fbf65345fa8387a",
+    "scope_plan_file_sha256": "c79ed05a064bf5980ce74a51775beb9c523033a523970eccf5d1a1f479cd6f34",
+    "runtime_policy_sha256": "e44339243b16d178f3dea9f6ebf74d3183cb6e1d99000870599e263a19f528c4",
+    "compatibility": {
+      "graph_mappings": {
+        "2004": "d553d6732613833606e44f115a4b4809ebfb2b7c09de2ec024ed8f6394fbbd6e",
+        "3002": "0a7fa455a9cee8d97f1914e8f9cb54c5b8b682ff45148429104331f7f0b1a990",
+        "4001": "378e15431a0e326322ff3555fbeaa821cf9cbf05acc3025b5c2daf31b2eb3421",
+        "4002": "306c841c8eea261f66c379bee786a43a47bdbe4668a8a323c6ec0b4cd5643ca6",
+        "4003": "d055e57e1cbc501f475e83e3e01073fe3beb66e5b93dbc877fed85c9e4ea09fd"
+      },
+      "graph_schema": "2.1",
+      "identity": "entity-v2.1",
+      "modules": {
+        "soc_graphrag.modules.knowledge_graph.mapping_v21": "d6b848abba4af4fcdaed10fd2882725b2c1795f6fd6062ec2b8b0ef5e213c9a4",
+        "soc_graphrag.modules.knowledge_graph.projection_v21": "05099c6299faff2462d8787c2acd854aad3a447cbe429d900a2c64cfe893a696",
+        "soc_graphrag.modules.knowledge_graph.resolution_v21": "c88e2cef1341841eb90640be9997d2a9f4dfe1c2c5cebfa0645a9d56eb08964c",
+        "soc_graphrag.modules.knowledge_graph.runtime_sync_v21": "69d84ddded2e019d857c25db43bd10acbe5401fd29b16d96fd4c725f481bed62",
+        "soc_graphrag.modules.knowledge_graph.schema_v21": "0a4989d676644d09ac1867c03677ce532c5f20961f42aef847fd7d54f07b237a",
+        "soc_graphrag.modules.knowledge_graph.synchronization.repository": "54b9387a215e899cd01eda1b62b7a9ba3538ef40f76763057c0b35f3b0633f4f",
+        "soc_graphrag.modules.knowledge_graph.synchronization.service": "57da20cd7186cd12440730e87df8affec774a4eeb21c732633adbd8243d1dded",
+        "soc_graphrag.modules.knowledge_graph.synchronization.target": "69ebcb6f575d7216d216445a78da5c0e749532359c2200d49fb2e3ffe0d1b100",
+        "soc_graphrag.modules.normalized_storage.repository": "2eff0076166e6c853a0170577e2144b169ee9b34c44aa7644b1e2d2b7e610806",
+        "soc_graphrag.modules.normalized_storage.runtime_scope": "0de2b2b80c7bbdc66d764274e22febbded3660d743f7ab3f04ca6d16e9c262e3",
+        "soc_graphrag.modules.normalized_storage.scope_handoff": "a2529f3b954819969ea7cad17629ce64ad487b5f7de08b5f2d9c7dcb612fd9e6",
+        "soc_graphrag.modules.raw_ingestion.repository": "f184ecb885a3bee09f36d2f6d87051e4ed7f8c397762e88746501cf6e237874a",
+        "soc_graphrag.modules.source_registry.scope": "cda932099298da4714c8af68d2e8d6c682b7be53c9497d892588379a02eeb442"
+      },
+      "ocsf": "ab3f913a0c94f802b50cfea83514deed7e5da3c83de877647eb06dd28ead99dd",
+      "policy": "replay-identity-1.0.0",
+      "projection": "runtime-projection-2.1.0",
+      "relationship": "rel-v2.1",
+      "replay_plan": "f25964f690c1a2a86899996b14cf34205b8cf8106ed873fd29a2c5cd633dae7a",
+      "scope": "archive-scope-1.0.0"
+    }
+  },
+  "checks": {
+    "focused": {
+      "status": "REUSED_FIX07A_BASELINE",
+      "passed": 344,
+      "prior_kg_focused": 285,
+      "run_during_resume": false
+    },
+    "full_regression": {
+      "status": "REUSED_FIX07A_BASELINE",
+      "evidence": "docs/fix07a_kafka_topic_identity_compatibility_verification.json",
+      "run_during_resume": false,
+      "pytest_exit_code": 1,
+      "passed": 1591,
+      "failed": 61,
+      "errors": 61,
+      "skipped": 13,
+      "passed_subtests": 803,
+      "known_failure_count": 122,
+      "matching_known_fail_or_error": {
+        "backend/tests/cdm_core/test_audit_classification_warnings.py::AuditClassificationWarningTests::test_conflict_includes_warnings_only_from_matches": "FAILED",
+        "backend/tests/cdm_core/test_audit_classification_warnings.py::AuditClassificationWarningTests::test_invalid_input_keeps_condition_issue_without_any_mapping_warnings": "FAILED",
+        "backend/tests/cdm_core/test_audit_classification_warnings.py::AuditClassificationWarningTests::test_no_match_discards_candidate_warnings": "FAILED",
+        "backend/tests/cdm_core/test_audit_classification_warnings.py::AuditClassificationWarningTests::test_unmatched_warning_does_not_leak_to_selected_mapping": "FAILED",
+        "backend/tests/cdm_core/test_audit_source_context.py::AuditSourceContextTests::test_mapping_input_without_time_context_is_not_populated_by_classifier": "FAILED",
+        "backend/tests/cdm_core/test_classification.py::ClassificationTests::test_index_hit_but_no_matching_condition": "FAILED",
+        "backend/tests/cdm_core/test_classification.py::ClassificationTests::test_invalid_condition_container_is_input_invalid": "FAILED",
+        "backend/tests/test_event_builder_service.py::test_rejects_upstream_classification_without_losing_findings[SOURCE_UNVERIFIED]": "FAILED",
+        "backend/tests/test_graph_sync_recovery.py::test_explicit_failed_retry_only_and_frozen_intent": "ERROR",
+        "backend/tests/test_graph_sync_recovery.py::test_initialization_and_unprepared_claim_recover_only_same_job": "ERROR",
+        "backend/tests/test_graph_sync_recovery.py::test_migration_0006_preserves_confirmed_state_and_legacy_unknown_intent": "ERROR",
+        "backend/tests/test_graph_sync_recovery.py::test_retry_budget_persists_across_restart[False]": "ERROR",
+        "backend/tests/test_graph_sync_recovery.py::test_retry_budget_persists_across_restart[True]": "ERROR",
+        "backend/tests/test_graph_sync_recovery.py::test_sqlite_ack_retry_does_not_write_graph_again": "ERROR",
+        "backend/tests/test_graph_synchronization.py::test_durable_intent_and_acknowledgement_failure[ack-after]": "ERROR",
+        "backend/tests/test_graph_synchronization.py::test_durable_intent_and_acknowledgement_failure[ack-before]": "ERROR",
+        "backend/tests/test_graph_synchronization.py::test_durable_intent_and_acknowledgement_failure[ack-storage-down]": "ERROR",
+        "backend/tests/test_graph_synchronization.py::test_durable_intent_and_acknowledgement_failure[unknown]": "ERROR",
+        "backend/tests/test_graph_synchronization.py::test_durable_intent_and_acknowledgement_failure[wrong-fingerprint]": "ERROR",
+        "backend/tests/test_graph_synchronization.py::test_policy_pinning_and_missing_marker_fail_closed": "ERROR",
+        "backend/tests/test_graph_synchronization.py::test_scope_skip_failure_and_graceful_resume": "ERROR",
+        "backend/tests/test_graph_synchronization.py::test_upgrade_from_0004_and_atomic_membership_constraints": "ERROR",
+        "backend/tests/test_mapping_config_registry.py::test_ambiguous_mappings_never_select_by_order": "FAILED",
+        "backend/tests/test_mapping_config_registry.py::test_classification_and_references_match_builder[ansible-expected_target2-paths2]": "FAILED",
+        "backend/tests/test_mapping_config_registry.py::test_classification_and_references_match_builder[suricata-expected_target0-paths0]": "FAILED",
+        "backend/tests/test_mapping_config_registry.py::test_protocol_lookup_and_guard_from_prepared_mapping": "FAILED",
+        "backend/tests/test_mapping_config_registry.py::test_soc_revisions_pin_bytes_and_share_schema_snapshot": "FAILED",
+        "backend/tests/test_mapping_input_builder.py::test_accepts_only_deliberate_scoped_attribution[ansible-gathered_facts_json]": "FAILED",
+        "backend/tests/test_mapping_input_builder.py::test_accepts_only_deliberate_scoped_attribution[openssh-syslog_text]": "FAILED",
+        "backend/tests/test_mapping_input_builder.py::test_accepts_only_deliberate_scoped_attribution[suricata-eve_json]": "FAILED",
+        "backend/tests/test_mapping_input_builder.py::test_mismatched_attribution_blocks_without_partial_output[binding_id]": "FAILED",
+        "backend/tests/test_mapping_input_builder.py::test_mismatched_attribution_blocks_without_partial_output[config]": "FAILED",
+        "backend/tests/test_mapping_input_builder.py::test_mismatched_attribution_blocks_without_partial_output[environment_id]": "FAILED",
+        "backend/tests/test_mapping_input_builder.py::test_mismatched_attribution_blocks_without_partial_output[event_type]": "FAILED",
+        "backend/tests/test_mapping_input_builder.py::test_mismatched_attribution_blocks_without_partial_output[expired]": "FAILED",
+        "backend/tests/test_mapping_input_builder.py::test_mismatched_attribution_blocks_without_partial_output[payload_sha256]": "FAILED",
+        "backend/tests/test_mapping_input_builder.py::test_mismatched_attribution_blocks_without_partial_output[producer]": "FAILED",
+        "backend/tests/test_mapping_input_builder.py::test_mismatched_attribution_blocks_without_partial_output[raw_record_id]": "FAILED",
+        "backend/tests/test_mapping_input_builder.py::test_mismatched_attribution_blocks_without_partial_output[semantic]": "FAILED",
+        "backend/tests/test_mapping_input_builder.py::test_mismatched_attribution_blocks_without_partial_output[source_id]": "FAILED",
+        "backend/tests/test_mapping_input_builder.py::test_mismatched_attribution_blocks_without_partial_output[starts_later]": "FAILED",
+        "backend/tests/test_mapping_input_builder.py::test_missing_semantic_evidence_cannot_emit_event_type": "FAILED",
+        "backend/tests/test_mapping_input_builder.py::test_upstream_failure_and_unknown_route": "FAILED",
+        "backend/tests/test_mapping_input_integration.py::test_fixture_attribution_allows_classification[ansible-5001]": "FAILED",
+        "backend/tests/test_mapping_input_integration.py::test_fixture_attribution_allows_classification[suricata-4001]": "FAILED",
+        "backend/tests/test_mapping_runtime_integration.py::test_mapping_service_blocks_tampered_build[binding-PRODUCER_EVIDENCE_MISMATCH]": "FAILED",
+        "backend/tests/test_mapping_runtime_integration.py::test_mapping_service_blocks_tampered_build[digest-PRODUCER_EVIDENCE_MISMATCH]": "FAILED",
+        "backend/tests/test_mapping_runtime_integration.py::test_mapping_service_blocks_tampered_build[producer-PRODUCER_EVIDENCE_REQUIRED]": "FAILED",
+        "backend/tests/test_mapping_runtime_integration.py::test_native_invalid_transform_data_and_configuration_errors": "FAILED",
+        "backend/tests/test_mapping_runtime_integration.py::test_nonclassified_never_invokes_runtime[bad-container-INPUT_INVALID]": "FAILED",
+        "backend/tests/test_mapping_runtime_integration.py::test_nonclassified_never_invokes_runtime[no-evidence-SOURCE_UNVERIFIED]": "FAILED",
+        "backend/tests/test_mapping_runtime_integration.py::test_nonclassified_never_invokes_runtime[no-match-NO_MATCH]": "FAILED",
+        "backend/tests/test_mapping_runtime_integration.py::test_producer_requires_archived_binding": "FAILED",
+        "backend/tests/test_mapping_runtime_integration.py::test_recognized_source_keeps_integrity_guards[parser-PRODUCER_EVIDENCE_REQUIRED]": "FAILED",
+        "backend/tests/test_mapping_runtime_integration.py::test_recognized_source_keeps_integrity_guards[semantic-PRODUCER_EVIDENCE_REQUIRED]": "FAILED",
+        "backend/tests/test_normalization_worker.py::test_draft_opt_in_and_recognized_producer": "ERROR",
+        "backend/tests/test_normalization_worker.py::test_graceful_shutdown_finishes_claim_without_claiming_next": "ERROR",
+        "backend/tests/test_normalization_worker.py::test_migration_from_v3_keeps_pending_and_raw_evidence": "FAILED",
+        "backend/tests/test_normalization_worker.py::test_pipeline_ready_and_temporary_persistence_error": "ERROR",
+        "backend/tests/test_normalization_worker.py::test_restart_before_or_after_normalized_commit[False]": "ERROR",
+        "backend/tests/test_normalization_worker.py::test_restart_before_or_after_normalized_commit[True]": "ERROR",
+        "backend/tests/test_normalization_worker.py::test_retry_delay_cap_and_exhaustion": "ERROR",
+        "backend/tests/test_normalization_worker.py::test_snapshot_change_fails_interrupted_identity": "ERROR",
+        "backend/tests/test_normalization_worker.py::test_worker_polls_late_raw_handles_failures_and_locks": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_concurrent_replay_has_one_commit": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_graph_handoff_empty_and_uncommitted_eligibility": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_graph_handoff_fails_closed_on_corrupt_stored_data[UPDATE normalized_event_raw_refs SET ordinal = 2-incomplete]": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_graph_handoff_fails_closed_on_corrupt_stored_data[UPDATE normalized_event_raw_refs SET raw_ref_json = json_remove(raw_ref_json, '$.source_id')-metadata]": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_graph_handoff_fails_closed_on_corrupt_stored_data[UPDATE normalized_events SET payload_sha256 = printf('%064d', 0)-digest]": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_graph_handoff_fails_closed_on_corrupt_stored_data[UPDATE normalized_events SET validation_report_sha256 = printf('%064d', 0)-digest]": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_graph_handoff_filters_environment_source_and_eligibility": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_graph_handoff_paginates_fixed_set_and_preserves_payload_and_provenance": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_graph_handoff_validates_limits[0]": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_graph_handoff_validates_limits[101]": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_graph_handoff_validates_limits[True]": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_identity_replay_and_distinct_units": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_ineligible_is_skipped[HOLD]": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_ineligible_is_skipped[RETRY]": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_preserves_snapshot_representation_and_detects_payload_conflict": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_raw_references_fail_integrity[digest]": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_raw_references_fail_integrity[missing]": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_raw_references_fail_integrity[scope]": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_ready_preserves_validated_bytes_report_and_lineage": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_rejects_inconsistent_validation_digests[payload_sha]": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_rejects_inconsistent_validation_digests[report_input]": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_rejects_inconsistent_validation_digests[report_sha]": "ERROR",
+        "backend/tests/test_normalized_storage.py::test_rolls_back_on_second_reference_write_failure": "ERROR",
+        "backend/tests/test_parser_integration.py::test_ansible_rejects_fragments_and_unrelated_objects[data0]": "FAILED",
+        "backend/tests/test_parser_integration.py::test_ansible_rejects_fragments_and_unrelated_objects[data1]": "FAILED",
+        "backend/tests/test_parser_integration.py::test_ansible_rejects_fragments_and_unrelated_objects[data2]": "FAILED",
+        "backend/tests/test_parser_integration.py::test_flow_config_rejects_missing_or_wrong_types[bad_flow]": "FAILED",
+        "backend/tests/test_parser_integration.py::test_flow_config_rejects_missing_or_wrong_types[missing_field]": "FAILED",
+        "backend/tests/test_parser_integration.py::test_flow_config_rejects_missing_or_wrong_types[wrong_type]": "FAILED",
+        "backend/tests/test_payload_decoder.py::test_decodes_archived_record_from_temporary_sqlite[  fixture \\r\\nTi\\xe1\\xba\\xbfng Vi\\xe1\\xbb\\x87t\\n-text/plain-TEXT-  fixture \\r\\nTi\\u1ebfng Vi\\u1ec7t\\n]": "FAILED",
+        "backend/tests/test_payload_decoder.py::test_decodes_archived_record_from_temporary_sqlite[\\xef\\xbb\\xbf{\"fixture\":[1,2]}\\n-application/json-JSON_OBJECT-value0]": "FAILED",
+        "backend/tests/test_raw_persistence.py::test_rp01_fresh_catalog": "FAILED",
+        "backend/tests/test_raw_persistence.py::test_rp02_upgrade_registry_without_changes": "FAILED",
+        "backend/tests/test_runtime_attribution.py::test_approval_resolves_with_scoped_identity[0-suricata]": "ERROR",
+        "backend/tests/test_runtime_attribution.py::test_approval_resolves_with_scoped_identity[1-ansible]": "ERROR",
+        "backend/tests/test_runtime_attribution.py::test_external_metadata_cannot_grant_approval": "FAILED",
+        "backend/tests/test_runtime_attribution.py::test_missing_invalid_and_outside_approval": "ERROR",
+        "backend/tests/test_runtime_attribution.py::test_openssh_approval_does_not_supply_trusted_time": "FAILED",
+        "backend/tests/test_runtime_attribution.py::test_operator_cli_dry_run_apply_and_scope_validation": "FAILED",
+        "backend/tests/test_runtime_attribution.py::test_parser_mismatch[candidate]": "ERROR",
+        "backend/tests/test_runtime_attribution.py::test_parser_mismatch[config_bytes]": "ERROR",
+        "backend/tests/test_runtime_attribution.py::test_parser_mismatch[implementation]": "ERROR",
+        "backend/tests/test_runtime_attribution.py::test_parser_mismatch[semantic_rule]": "ERROR",
+        "backend/tests/test_runtime_attribution.py::test_pipeline_rejects_conflicting_archived_approval[parser-PRODUCER_APPROVAL_PARSER_MISMATCH]": "ERROR",
+        "backend/tests/test_runtime_attribution.py::test_pipeline_rejects_conflicting_archived_approval[scope-PRODUCER_APPROVAL_SCOPE_MISMATCH]": "ERROR",
+        "backend/tests/test_runtime_attribution.py::test_scope_mismatch[binding_id]": "ERROR",
+        "backend/tests/test_runtime_attribution.py::test_scope_mismatch[client_id]": "ERROR",
+        "backend/tests/test_runtime_attribution.py::test_scope_mismatch[environment_id]": "ERROR",
+        "backend/tests/test_runtime_attribution.py::test_scope_mismatch[source_id]": "ERROR",
+        "backend/tests/test_runtime_attribution.py::test_update_preserves_snapshots_on_storage_retry_and_restart": "FAILED",
+        "backend/tests/test_runtime_attribution.py::test_wrong_raw_identity_or_digest[payload_sha256-1111111111111111111111111111111111111111111111111111111111111111]": "ERROR",
+        "backend/tests/test_runtime_attribution.py::test_wrong_raw_identity_or_digest[raw_payload-other payload]": "ERROR",
+        "backend/tests/test_runtime_attribution.py::test_wrong_raw_identity_or_digest[raw_record_id-None]": "ERROR",
+        "backend/tests/test_source_adapter_integration.py::test_bypass_keeps_raw_receipt_and_pending_state_in_temporary_sqlite": "FAILED",
+        "backend/tests/test_source_adapter_integration.py::test_development_bypasses_adaptation_and_keeps_supported_candidates": "FAILED",
+        "backend/tests/test_source_persistence.py::test_sp01_migration_new_database": "FAILED",
+        "backend/tests/test_text_parser.py::test_input_character_limit": "FAILED",
+        "backend/tests/test_validation_gate.py::test_upstream_failures_hold_before_toolkit[False]": "FAILED"
+      },
+      "new": [],
+      "missing": [],
+      "changed_status": []
+    },
+    "ruff": "PASS",
+    "git_diff_check": "PASS",
+    "plan": {
+      "status": "PASS",
+      "development_dataset": "D:/SOC-Datasets/russellmitchell_development",
+      "original_ssh_time_pack": "D:/soc-log-replay-simulator/resources/datasets/russellmitchell-sample/records.jsonl",
+      "count": 266,
+      "initial": 265,
+      "incremental_record_id": "gather/mail/logs/suricata/eve.json:91",
+      "duplicate_record_id": "gather/cloud_share/logs/audit/audit.log:1",
+      "provenance_sha256": "efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49"
+    },
+    "preflight": {
+      "status": "PASS",
+      "broker": {
+        "cluster_id": "iUyD7dyN3UOAXB2QC3B_QA",
+        "topic_incarnation": "uIYZDY5oT7Gu-98CN3fDFQ",
+        "topic": "soc.raw.logs.v1",
+        "group": "soc-raw-ingestion-v1",
+        "partitions": {
+          "0": {
+            "low": 0,
+            "high": 0,
+            "committed": null
+          },
+          "1": {
+            "low": 0,
+            "high": 0,
+            "committed": null
+          },
+          "2": {
+            "low": 0,
+            "high": 0,
+            "committed": null
+          }
+        }
+      },
+      "cli_topic_incarnation": "uIYZDY5oT7Gu-98CN3fDFQ",
+      "uuid_hex": "b886190d8e684fb1aefbdf023777c315",
+      "inventory_matches_fix07a": true,
+      "sqlite_counts_before": {
+        "environments": 1,
+        "ingestion_clients": 1,
+        "data_sources": 3,
+        "source_bindings": 3,
+        "raw_records": 0,
+        "raw_delivery_receipts": 0,
+        "raw_quarantine": 0,
+        "raw_processing_state": 0,
+        "normalized_events": 0,
+        "normalized_event_raw_refs": 0,
+        "graph_sync_jobs": 0,
+        "graph_sync_job_items": 0,
+        "graph_projection_state": 0
+      },
+      "neo4j_catalog_exact": true
+    }
+  },
+  "provision": {
+    "status": "PASS",
+    "source_dry_run": {
+      "would_create": 34,
+      "unchanged": 2,
+      "conflicts": 0
+    },
+    "created_sources": 17,
+    "created_bindings": 17,
+    "scope_updates": 17,
+    "backups": [
+      "data/metadata/before-ds02-sources-20261217-192420.sqlite3",
+      "data/metadata/before-ds02-scopes-20261217-192420.sqlite3"
+    ]
+  },
+  "services": {
+    "startup": "PASS",
+    "gateway": "uvicorn localhost:8000",
+    "raw_consumer": "verified Kafka identity; bootstrap on empty stream",
+    "normalization_worker": "--allow-draft with actual OCSF Toolkit",
+    "shutdown": {
+      "status": "PASS",
+      "raw_exit": 0,
+      "normalization_exit": 0,
+      "gateway_exit": 3,
+      "gateway_note": "Uvicorn completed application shutdown and re-raised the captured Windows SIGBREAK."
+    }
+  },
+  "phases": {
+    "initial": "PASS",
+    "incremental": "PASS",
+    "controlled_exit_and_resume": "PASS",
+    "duplicate": "PASS",
+    "runtime_evidence_reader_and_fix06f": "PASS",
+    "neo4j_restart_and_readback": "PASS"
+  },
+  "recovery": {
+    "sentinel": {
+      "controlled_exit": 86,
+      "job_id": "332fa6e5-8182-4075-8cae-1bee0ca7bfc8",
+      "event_id": "568fb94f-7582-5e4b-ab47-58bfabf07b81",
+      "desired_fingerprint": "60187021566e66308f99c4a9d2a54e5ff1eac7938db6ef6bd20a772772362e46",
+      "neo4j_commit_readback": "PASS",
+      "sqlite_ack": "NOT_WRITTEN"
+    },
+    "pre_ack_audit": {
+      "target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+      "confirmed": 265,
+      "present": 266,
+      "pending": 1,
+      "findings": []
+    },
+    "resumed_outcome": "UNCHANGED",
+    "resumed_fingerprint": "60187021566e66308f99c4a9d2a54e5ff1eac7938db6ef6bd20a772772362e46",
+    "previous_265_fingerprints_equal": true
+  },
+  "databases": {
+    "target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+    "database_id": "D3476FF96A48F1AA899E368362DEEEBFAB68D9564D41DF714E5EB9924034ADC1",
+    "neo4j_container": {
+      "before": "e5fa695e283e43f2c63074f74195251397058aa4511603cdb1af7af5e38e035d",
+      "after": "e5fa695e283e43f2c63074f74195251397058aa4511603cdb1af7af5e38e035d",
+      "health": "healthy"
+    },
+    "readback_exact_bytes_equal": true,
+    "sqlite_quick_check": "ok",
+    "client_credential_counts": [
+      [
+        "ACTIVE",
+        1
+      ],
+      [
+        "REVOKED",
+        3
+      ]
+    ],
+    "final_inventory_path": "docs/kg_int01d_final_database_inventory.json",
+    "sqlite_counts": {
+      "environments": 1,
+      "ingestion_clients": 1,
+      "data_sources": 20,
+      "source_bindings": 20,
+      "raw_records": 266,
+      "raw_delivery_receipts": 267,
+      "raw_quarantine": 0,
+      "raw_processing_state": 266,
+      "normalized_events": 266,
+      "normalized_event_raw_refs": 266,
+      "graph_sync_jobs": 3,
+      "graph_sync_job_items": 266,
+      "graph_projection_state": 266
+    },
+    "normalization_state": [
+      [
+        "COMPLETED",
+        "READY",
+        "PERSIST",
+        266
+      ]
+    ],
+    "final_neo4j": {
+      "nodes": 333,
+      "events": 266,
+      "entities": 66,
+      "relationships": 437,
+      "markers": 1,
+      "catalog_exact": true
+    }
+  },
+  "jobs": [
+    {
+      "phase": "initial",
+      "job_id": "5543a7b6-f57a-46df-9412-133c9ec2782b",
+      "status": "COMPLETED",
+      "items": 265,
+      "created": 265
+    },
+    {
+      "phase": "incremental",
+      "job_id": "332fa6e5-8182-4075-8cae-1bee0ca7bfc8",
+      "status": "COMPLETED",
+      "items": 1,
+      "unchanged": 1
+    },
+    {
+      "phase": "duplicate",
+      "job_id": "eaadb3d3-8c61-4e48-bc8f-454a8ba83f3e",
+      "status": "COMPLETED",
+      "items": 0
+    }
+  ],
+  "final_offsets": {
+    "0": {
+      "low": 0,
+      "high": 13,
+      "committed": 13
+    },
+    "1": {
+      "low": 0,
+      "high": 101,
+      "committed": 101
+    },
+    "2": {
+      "low": 0,
+      "high": 153,
+      "committed": 153
+    }
+  },
+  "artifacts": {
+    "docs/kg_int01d_duplicate_archive.json": {
+      "counts": {
+        "raw_records": 266,
+        "raw_delivery_receipts": 267,
+        "raw_quarantine": 0,
+        "normalized_events": 266,
+        "normalized_event_raw_refs": 266
+      },
+      "receipt_outcomes": {
+        "ARCHIVED": 266,
+        "DUPLICATE": 1
+      },
+      "validation_statuses": {
+        "VALID": 256,
+        "VALID_WITH_WARNINGS": 10
+      },
+      "broker": {
+        "cluster_id": "iUyD7dyN3UOAXB2QC3B_QA",
+        "topic_incarnation": "uIYZDY5oT7Gu-98CN3fDFQ",
+        "topic": "soc.raw.logs.v1",
+        "group": "soc-raw-ingestion-v1",
+        "partitions": {
+          "0": {
+            "low": 0,
+            "high": 13,
+            "committed": 13
+          },
+          "1": {
+            "low": 0,
+            "high": 101,
+            "committed": 101
+          },
+          "2": {
+            "low": 0,
+            "high": 153,
+            "committed": 153
+          }
+        }
+      },
+      "status": "PASS_ARCHIVE"
+    },
+    "docs/kg_int01d_duplicate_http.jsonl": {
+      "records": 1,
+      "sha256": "240d5f88fba3a749881238f7b096ce41984ee404680863d54c47cb4704b00a69"
+    },
+    "docs/kg_int01d_duplicate_job_status.json": {
+      "job_id": "eaadb3d3-8c61-4e48-bc8f-454a8ba83f3e",
+      "status": "COMPLETED",
+      "counts": {},
+      "outcomes": {},
+      "policy_sha256": "e44339243b16d178f3dea9f6ebf74d3183cb6e1d99000870599e263a19f528c4",
+      "job_item_count": 0,
+      "fingerprint": null
+    },
+    "docs/kg_int01d_final_graph.json": {
+      "status": "PASS_VERIFY",
+      "counts": {
+        "raw_records": 266,
+        "raw_delivery_receipts": 267,
+        "raw_quarantine": 0,
+        "normalized_events": 266,
+        "normalized_event_raw_refs": 266
+      },
+      "receipt_outcomes": {
+        "ARCHIVED": 266,
+        "DUPLICATE": 1
+      },
+      "validation_statuses": {
+        "VALID": 256,
+        "VALID_WITH_WARNINGS": 10
+      },
+      "broker": {
+        "cluster_id": "iUyD7dyN3UOAXB2QC3B_QA",
+        "topic_incarnation": "uIYZDY5oT7Gu-98CN3fDFQ",
+        "topic": "soc.raw.logs.v1",
+        "group": "soc-raw-ingestion-v1",
+        "partitions": {
+          "0": {
+            "low": 0,
+            "high": 13,
+            "committed": 13
+          },
+          "1": {
+            "low": 0,
+            "high": 101,
+            "committed": 101
+          },
+          "2": {
+            "low": 0,
+            "high": 153,
+            "committed": 153
+          }
+        }
+      },
+      "target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+      "database_id": "D3476FF96A48F1AA899E368362DEEEBFAB68D9564D41DF714E5EB9924034ADC1",
+      "graph": {
+        "audit": {
+          "target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "confirmed": 266,
+          "present": 266,
+          "pending": 0,
+          "findings": []
+        },
+        "read_only_state_preserved": true,
+        "nodes": 333,
+        "entities": 66,
+        "relationships": 437,
+        "fallback_occurrences": 24,
+        "isolated_events": 9,
+        "seed_counts": {
+          "EC.01": 9,
+          "EC.03-O": 29,
+          "EC.02": 22
+        },
+        "candidate_counts": {
+          "EC.01": 9,
+          "EC.03-O": 6,
+          "EC.02": 22
+        },
+        "strict_blocked": [
+          "EC.03",
+          "EC.04",
+          "EC.05"
+        ],
+        "baseline_rekeyed": true
+      },
+      "match_counts": {
+        "EC.01": 9,
+        "EC.02": 22,
+        "EC.03-O": 6
+      },
+      "sha256": "735ef1c5bd7f0b8db2cd0fe31b77cac422cae1fc59a3e4f03698737ee2d6748d"
+    },
+    "docs/kg_int01d_full_archive.json": {
+      "counts": {
+        "raw_records": 266,
+        "raw_delivery_receipts": 266,
+        "raw_quarantine": 0,
+        "normalized_events": 266,
+        "normalized_event_raw_refs": 266
+      },
+      "receipt_outcomes": {
+        "ARCHIVED": 266
+      },
+      "validation_statuses": {
+        "VALID": 256,
+        "VALID_WITH_WARNINGS": 10
+      },
+      "broker": {
+        "cluster_id": "iUyD7dyN3UOAXB2QC3B_QA",
+        "topic_incarnation": "uIYZDY5oT7Gu-98CN3fDFQ",
+        "topic": "soc.raw.logs.v1",
+        "group": "soc-raw-ingestion-v1",
+        "partitions": {
+          "0": {
+            "low": 0,
+            "high": 13,
+            "committed": 13
+          },
+          "1": {
+            "low": 0,
+            "high": 100,
+            "committed": 100
+          },
+          "2": {
+            "low": 0,
+            "high": 153,
+            "committed": 153
+          }
+        }
+      },
+      "status": "PASS_ARCHIVE"
+    },
+    "docs/kg_int01d_incremental_graph.json": {
+      "status": "PASS_VERIFY",
+      "counts": {
+        "raw_records": 266,
+        "raw_delivery_receipts": 266,
+        "raw_quarantine": 0,
+        "normalized_events": 266,
+        "normalized_event_raw_refs": 266
+      },
+      "receipt_outcomes": {
+        "ARCHIVED": 266
+      },
+      "validation_statuses": {
+        "VALID": 256,
+        "VALID_WITH_WARNINGS": 10
+      },
+      "broker": {
+        "cluster_id": "iUyD7dyN3UOAXB2QC3B_QA",
+        "topic_incarnation": "uIYZDY5oT7Gu-98CN3fDFQ",
+        "topic": "soc.raw.logs.v1",
+        "group": "soc-raw-ingestion-v1",
+        "partitions": {
+          "0": {
+            "low": 0,
+            "high": 13,
+            "committed": 13
+          },
+          "1": {
+            "low": 0,
+            "high": 100,
+            "committed": 100
+          },
+          "2": {
+            "low": 0,
+            "high": 153,
+            "committed": 153
+          }
+        }
+      },
+      "target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+      "database_id": "D3476FF96A48F1AA899E368362DEEEBFAB68D9564D41DF714E5EB9924034ADC1",
+      "graph": {
+        "audit": {
+          "target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "confirmed": 266,
+          "present": 266,
+          "pending": 0,
+          "findings": []
+        },
+        "read_only_state_preserved": true,
+        "nodes": 333,
+        "entities": 66,
+        "relationships": 437,
+        "fallback_occurrences": 24,
+        "isolated_events": 9,
+        "seed_counts": {
+          "EC.01": 9,
+          "EC.03-O": 29,
+          "EC.02": 22
+        },
+        "candidate_counts": {
+          "EC.01": 9,
+          "EC.03-O": 6,
+          "EC.02": 22
+        },
+        "strict_blocked": [
+          "EC.03",
+          "EC.04",
+          "EC.05"
+        ],
+        "baseline_rekeyed": true
+      },
+      "match_counts": {
+        "EC.01": 9,
+        "EC.02": 22,
+        "EC.03-O": 6
+      },
+      "sha256": "0b515752a283af89195bcad2e9cf268a4af2f438a96ea7e3ca20e412e627fa18"
+    },
+    "docs/kg_int01d_incremental_http.jsonl": {
+      "records": 1,
+      "sha256": "8cfc124f61c857c5a7172e35143a35ffd2d2549ab01281b83486ec6b43a7a418"
+    },
+    "docs/kg_int01d_incremental_pre_ack_job.json": {
+      "job_id": "332fa6e5-8182-4075-8cae-1bee0ca7bfc8",
+      "status": "RUNNING",
+      "counts": {
+        "PROJECTING": 1
+      },
+      "outcomes": {
+        "null": 1
+      },
+      "policy_sha256": "e44339243b16d178f3dea9f6ebf74d3183cb6e1d99000870599e263a19f528c4",
+      "job_item_count": 1,
+      "fingerprint": "60187021566e66308f99c4a9d2a54e5ff1eac7938db6ef6bd20a772772362e46"
+    },
+    "docs/kg_int01d_incremental_resumed_job.json": {
+      "job_id": "332fa6e5-8182-4075-8cae-1bee0ca7bfc8",
+      "status": "COMPLETED",
+      "counts": {
+        "PROJECTED": 1
+      },
+      "outcomes": {
+        "UNCHANGED": 1
+      },
+      "policy_sha256": "e44339243b16d178f3dea9f6ebf74d3183cb6e1d99000870599e263a19f528c4",
+      "job_item_count": 1,
+      "fingerprint": "60187021566e66308f99c4a9d2a54e5ff1eac7938db6ef6bd20a772772362e46"
+    },
+    "docs/kg_int01d_initial_archive.json": {
+      "counts": {
+        "raw_records": 265,
+        "raw_delivery_receipts": 265,
+        "raw_quarantine": 0,
+        "normalized_events": 265,
+        "normalized_event_raw_refs": 265
+      },
+      "receipt_outcomes": {
+        "ARCHIVED": 265
+      },
+      "validation_statuses": {
+        "VALID": 255,
+        "VALID_WITH_WARNINGS": 10
+      },
+      "broker": {
+        "cluster_id": "iUyD7dyN3UOAXB2QC3B_QA",
+        "topic_incarnation": "uIYZDY5oT7Gu-98CN3fDFQ",
+        "topic": "soc.raw.logs.v1",
+        "group": "soc-raw-ingestion-v1",
+        "partitions": {
+          "0": {
+            "low": 0,
+            "high": 13,
+            "committed": 13
+          },
+          "1": {
+            "low": 0,
+            "high": 100,
+            "committed": 100
+          },
+          "2": {
+            "low": 0,
+            "high": 152,
+            "committed": 152
+          }
+        }
+      },
+      "status": "PASS_ARCHIVE"
+    },
+    "docs/kg_int01d_initial_graph.json": {
+      "status": "PASS_VERIFY",
+      "counts": {
+        "raw_records": 265,
+        "raw_delivery_receipts": 265,
+        "raw_quarantine": 0,
+        "normalized_events": 265,
+        "normalized_event_raw_refs": 265
+      },
+      "receipt_outcomes": {
+        "ARCHIVED": 265
+      },
+      "validation_statuses": {
+        "VALID": 255,
+        "VALID_WITH_WARNINGS": 10
+      },
+      "broker": {
+        "cluster_id": "iUyD7dyN3UOAXB2QC3B_QA",
+        "topic_incarnation": "uIYZDY5oT7Gu-98CN3fDFQ",
+        "topic": "soc.raw.logs.v1",
+        "group": "soc-raw-ingestion-v1",
+        "partitions": {
+          "0": {
+            "low": 0,
+            "high": 13,
+            "committed": 13
+          },
+          "1": {
+            "low": 0,
+            "high": 100,
+            "committed": 100
+          },
+          "2": {
+            "low": 0,
+            "high": 152,
+            "committed": 152
+          }
+        }
+      },
+      "target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+      "database_id": "D3476FF96A48F1AA899E368362DEEEBFAB68D9564D41DF714E5EB9924034ADC1",
+      "graph": {
+        "audit": {
+          "target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "confirmed": 265,
+          "present": 265,
+          "pending": 0,
+          "findings": []
+        },
+        "read_only_state_preserved": true,
+        "nodes": 332,
+        "entities": 66,
+        "relationships": 437,
+        "fallback_occurrences": 22,
+        "isolated_events": 8,
+        "seed_counts": {
+          "EC.01": 9,
+          "EC.03-O": 29,
+          "EC.02": 22
+        },
+        "candidate_counts": {
+          "EC.01": 9,
+          "EC.03-O": 6,
+          "EC.02": 22
+        },
+        "strict_blocked": [
+          "EC.03",
+          "EC.04",
+          "EC.05"
+        ],
+        "baseline_rekeyed": false
+      },
+      "match_counts": {
+        "EC.01": 9,
+        "EC.02": 22,
+        "EC.03-O": 6
+      },
+      "sha256": "712b71344d4fbcbac12b551c06acacf5801a1db8165707c199664b994bb4800c"
+    },
+    "docs/kg_int01d_initial_http.jsonl": {
+      "records": 265,
+      "sha256": "b6945f2440adeeac4c27d6f7dc6a1903c33c6d57951fe13783b9734d2b405ee0"
+    },
+    "docs/kg_int01d_initial_job_status.json": {
+      "job_id": "5543a7b6-f57a-46df-9412-133c9ec2782b",
+      "status": "COMPLETED",
+      "counts": {
+        "PROJECTED": 265
+      },
+      "outcomes": {
+        "CREATED": 265
+      },
+      "policy_sha256": "e44339243b16d178f3dea9f6ebf74d3183cb6e1d99000870599e263a19f528c4",
+      "job_item_count": 265,
+      "fingerprint": null
+    },
+    "docs/kg_int01d_pre_ack_target_audit.json": {
+      "target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+      "confirmed": 265,
+      "present": 266,
+      "pending": 1,
+      "findings": []
+    },
+    "docs/kg_int01d_restart_graph.json": {
+      "status": "PASS_VERIFY",
+      "counts": {
+        "raw_records": 266,
+        "raw_delivery_receipts": 267,
+        "raw_quarantine": 0,
+        "normalized_events": 266,
+        "normalized_event_raw_refs": 266
+      },
+      "receipt_outcomes": {
+        "ARCHIVED": 266,
+        "DUPLICATE": 1
+      },
+      "validation_statuses": {
+        "VALID": 256,
+        "VALID_WITH_WARNINGS": 10
+      },
+      "broker": {
+        "cluster_id": "iUyD7dyN3UOAXB2QC3B_QA",
+        "topic_incarnation": "uIYZDY5oT7Gu-98CN3fDFQ",
+        "topic": "soc.raw.logs.v1",
+        "group": "soc-raw-ingestion-v1",
+        "partitions": {
+          "0": {
+            "low": 0,
+            "high": 13,
+            "committed": 13
+          },
+          "1": {
+            "low": 0,
+            "high": 101,
+            "committed": 101
+          },
+          "2": {
+            "low": 0,
+            "high": 153,
+            "committed": 153
+          }
+        }
+      },
+      "target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+      "database_id": "D3476FF96A48F1AA899E368362DEEEBFAB68D9564D41DF714E5EB9924034ADC1",
+      "graph": {
+        "audit": {
+          "target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "confirmed": 266,
+          "present": 266,
+          "pending": 0,
+          "findings": []
+        },
+        "read_only_state_preserved": true,
+        "nodes": 333,
+        "entities": 66,
+        "relationships": 437,
+        "fallback_occurrences": 24,
+        "isolated_events": 9,
+        "seed_counts": {
+          "EC.01": 9,
+          "EC.03-O": 29,
+          "EC.02": 22
+        },
+        "candidate_counts": {
+          "EC.01": 9,
+          "EC.03-O": 6,
+          "EC.02": 22
+        },
+        "strict_blocked": [
+          "EC.03",
+          "EC.04",
+          "EC.05"
+        ],
+        "baseline_rekeyed": true
+      },
+      "match_counts": {
+        "EC.01": 9,
+        "EC.02": 22,
+        "EC.03-O": 6
+      },
+      "sha256": "735ef1c5bd7f0b8db2cd0fe31b77cac422cae1fc59a3e4f03698737ee2d6748d"
+    }
+  },
+  "restrictions": {
+    "production_module_changes_during_resume": false,
+    "offset_reset": false,
+    "new_container": false,
+    "primary_data_retained": true,
+    "commit_created": false
+  }
+}

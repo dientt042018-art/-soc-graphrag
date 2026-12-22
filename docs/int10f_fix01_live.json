@@ -1,0 +1,440 @@
+{
+  "contract_version": "soc.graphrag.v1",
+  "status": "COMPLETE",
+  "context": {
+    "mode": "QUERY",
+    "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+    "graph_target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+    "allow_all_sources": false,
+    "allowed_source_ids": [
+      "40601fef-5b79-48ac-bfbf-3fc74dcc03df"
+    ],
+    "allowed_scopes": [
+      "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:intranet_server"
+    ],
+    "selected_source_id": "40601fef-5b79-48ac-bfbf-3fc74dcc03df",
+    "selected_scope": "ds02:0e94a8d0-f33d-4732-a903-000000000001:efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49:host:intranet_server",
+    "capabilities": [
+      "GetEvent",
+      "FindEvents",
+      "InspectEvidence",
+      "AggregateEvents",
+      "CorrelateEvent",
+      "ExpandEntity",
+      "FindEntities"
+    ]
+  },
+  "response": {
+    "contract_version": "soc.response-generation.v1",
+    "mode": "QUERY",
+    "status": "GENERATED",
+    "retrieval_status": "COMPLETE",
+    "answer": "Các hoạt động truy cập web của IP 172.19.131.174 đã được ghi nhận thông qua nhiều sự kiện yêu cầu HTTP với các mã phản hồi khác nhau như 200 và 404.",
+    "findings": [
+      {
+        "text": "Phát hiện các sự kiện yêu cầu HTTP từ địa chỉ IP với mã phản hồi 200.",
+        "citations": [
+          "E1",
+          "E2",
+          "E3"
+        ],
+        "hypothesis": ""
+      },
+      {
+        "text": "Phát hiện các sự kiện yêu cầu HTTP trả về mã phản hồi 404.",
+        "citations": [
+          "E34",
+          "E35",
+          "E36"
+        ],
+        "hypothesis": ""
+      }
+    ],
+    "citations": [
+      {
+        "code": "E1",
+        "reference": {
+          "kind": "events",
+          "key": "8c490d25-cd98-5046-899e-c361f4eee836",
+          "stage": 1
+        }
+      },
+      {
+        "code": "E2",
+        "reference": {
+          "kind": "events",
+          "key": "fab0e811-61bb-56ff-b3a9-d9b362ea44a9",
+          "stage": 1
+        }
+      },
+      {
+        "code": "E3",
+        "reference": {
+          "kind": "events",
+          "key": "6dfbc843-29eb-5712-966d-cad8be69d2aa",
+          "stage": 1
+        }
+      },
+      {
+        "code": "E4",
+        "reference": {
+          "kind": "events",
+          "key": "8f25d889-aaff-50b9-a614-1ec666b8c365",
+          "stage": 1
+        }
+      },
+      {
+        "code": "E5",
+        "reference": {
+          "kind": "events",
+          "key": "f101185d-84a5-530c-985f-973b351fa26a",
+          "stage": 1
+        }
+      },
+      {
+        "code": "E6",
+        "reference": {
+          "kind": "events",
+          "key": "350384e8-f954-5498-a095-a5e5bc2b004a",
+          "stage": 1
+        }
+      },
+      {
+        "code": "E7",
+        "reference": {
+          "kind": "events",
+          "key": "46c89554-6ee1-5b3c-9c59-428119df949b",
+          "stage": 1
+        }
+      },
+      {
+        "code": "E8",
+        "reference": {
+          "kind": "events",
+          "key": "97dc3c2e-a372-5fa7-9dff-7029015bb3f3",
+          "stage": 1
+        }
+      },
+      {
+        "code": "E9",
+        "reference": {
+          "kind": "events",
+          "key": "14c8419a-632c-57d3-860e-032dd608cdb6",
+          "stage": 1
+        }
+      },
+      {
+        "code": "E10",
+        "reference": {
+          "kind": "events",
+          "key": "3c4f1489-4411-5dca-9fb7-12e23b8795eb",
+          "stage": 1
+        }
+      },
+      {
+        "code": "E11",
+        "reference": {
+          "kind": "events",
+          "key": "4130270c-99c4-5e63-86d8-89ec2404c442",
+          "stage": 1
+        }
+      },
+      {
+        "code": "E12",
+        "reference": {
+          "kind": "events",
+          "key": "9d3dab7d-f508-5aff-9718-31091e94fcd4",
+          "stage": 1
+        }
+      },
+      {
+        "code": "E13",
+        "reference": {
+          "kind": "events",
+          "key": "f8214877-c30f-508c-8a2b-d46c1a05271e",
+          "stage": 1
+        }
+      },
+      {
+        "code": "E14",
+        "reference": {
+          "kind": "events",
+          "key": "681b112a-4ca5-5d0f-a457-202cc356080a",
+          "stage": 1
+        }
+      },
+      {
+        "code": "E15",
+        "reference": {
+          "kind": "events",
+          "key": "dacb8d00-4007-5d4b-8c65-2555e0e5b9fc",
+          "stage": 1
+        }
+      },
+      {
+        "code": "E16",
+        "reference": {
+          "kind": "events",
+          "key": "de2c2ca2-7265-5808-8de2-c8a32f9756af",
+          "stage": 1
+        }
+      },
+      {
+        "code": "E17",
+        "reference": {
+          "kind": "events",
+          "key": "584043d8-9ff7-58c8-9e4e-f12a7b71e0c2",
+          "stage": 1
+        }
+      },
+      {
+        "code": "E18",
+        "reference": {
+          "kind": "events",
+          "key": "7f19f5e3-ae92-5635-bf00-1f13824ff967",
+          "stage": 1
+        }
+      },
+      {
+        "code": "E19",
+        "reference": {
+          "kind": "events",
+          "key": "eead3b80-cfa7-5249-95af-a90307c71bdc",
+          "stage": 1
+        }
+      },
+      {
+        "code": "E20",
+        "reference": {
+          "kind": "events",
+          "key": "1821407b-3c27-5242-9ffa-3330f9a1c477",
+          "stage": 1
+        }
+      },
+      {
+        "code": "E34",
+        "reference": {
+          "kind": "events",
+          "key": "07600ffd-fcb1-59fb-ac3a-cb709a2ae2bb",
+          "stage": 1
+        }
+      },
+      {
+        "code": "E35",
+        "reference": {
+          "kind": "events",
+          "key": "167c440f-800d-515a-a9ff-f0b048053f78",
+          "stage": 1
+        }
+      },
+      {
+        "code": "E36",
+        "reference": {
+          "kind": "events",
+          "key": "2bf1d6b4-4cfb-5a19-8c3b-fd7479eef439",
+          "stage": 1
+        }
+      }
+    ],
+    "assessments": [],
+    "coverage": [
+      {
+        "stage": 1,
+        "objective_id": "obj_1",
+        "output": "EVENTS",
+        "status": "COMPLETE",
+        "exact_count": null,
+        "exists": null,
+        "uncovered_seeds": 0,
+        "groups": []
+      }
+    ],
+    "limitations": [
+      "CLOUD_PROJECTION_OMITS_IDENTIFIERS_AND_FREE_TEXT_EVIDENCE",
+      "NO_SESSION_SNAPSHOT",
+      "CONTEXT_TRUNCATED"
+    ],
+    "next_steps": [
+      "Kiểm tra chi tiết nội dung các yêu cầu HTTP để xác định mục đích truy cập",
+      "Theo dõi thêm các nhật ký mạng liên quan đến IP này"
+    ],
+    "generation": {
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "llm_status": "SUCCESS",
+      "calls": 1,
+      "latency_ms": 2058,
+      "input_tokens": 3610,
+      "output_tokens": 289,
+      "total_tokens": 3899,
+      "error": null,
+      "validation": null
+    },
+    "fallback_reason": null,
+    "http_activities": {
+      "observed_events": 72,
+      "rows": [
+        {
+          "citation": "E1",
+          "time_ms": 1642924464000,
+          "method": "GET",
+          "path": "/wp-includes/css/dist/block-library/style.min.css",
+          "status_code": 200
+        },
+        {
+          "citation": "E2",
+          "time_ms": 1642924464000,
+          "method": "GET",
+          "path": "/",
+          "status_code": 200
+        },
+        {
+          "citation": "E3",
+          "time_ms": 1642924767000,
+          "method": "GET",
+          "path": "/",
+          "status_code": 200
+        },
+        {
+          "citation": "E4",
+          "time_ms": 1642924767000,
+          "method": "GET",
+          "path": "/wp-includes/css/dist/block-library/style.min.css",
+          "status_code": 200
+        },
+        {
+          "citation": "E5",
+          "time_ms": 1642924767000,
+          "method": "GET",
+          "path": "/wp-content/plugins/wpdiscuz/themes/default/style.css",
+          "status_code": 200
+        },
+        {
+          "citation": "E6",
+          "time_ms": 1642924983000,
+          "method": "POST",
+          "path": "/wp-admin/admin-ajax.php",
+          "status_code": 200
+        },
+        {
+          "citation": "E7",
+          "time_ms": 1642924983000,
+          "method": "POST",
+          "path": "/wp-admin/admin-ajax.php",
+          "status_code": 200
+        },
+        {
+          "citation": "E8",
+          "time_ms": 1642924983000,
+          "method": "GET",
+          "path": "/wp-content/plugins/wpdiscuz/assets/img/loading.gif",
+          "status_code": 200
+        },
+        {
+          "citation": "E9",
+          "time_ms": 1642925712000,
+          "method": "GET",
+          "path": "/",
+          "status_code": 200
+        },
+        {
+          "citation": "E10",
+          "time_ms": 1642925712000,
+          "method": "GET",
+          "path": "/wp-includes/css/dist/block-library/style.min.css",
+          "status_code": 200
+        },
+        {
+          "citation": "E11",
+          "time_ms": 1642925712000,
+          "method": "GET",
+          "path": "/wp-content/themes/go/dist/css/design-styles/style-traditional.min.css",
+          "status_code": 200
+        },
+        {
+          "citation": "E12",
+          "time_ms": 1642931203000,
+          "method": "GET",
+          "path": "/",
+          "status_code": 200
+        },
+        {
+          "citation": "E13",
+          "time_ms": 1642931204000,
+          "method": "GET",
+          "path": "/wp-includes/css/dist/block-library/style.min.css",
+          "status_code": 200
+        },
+        {
+          "citation": "E14",
+          "time_ms": 1642931507000,
+          "method": "GET",
+          "path": "/wp-content/plugins/wpdiscuz/assets/third-party/font-awesome-5.13.0/css/fa.min.css",
+          "status_code": 200
+        },
+        {
+          "citation": "E15",
+          "time_ms": 1642931507000,
+          "method": "GET",
+          "path": "/wp-includes/css/dist/block-library/style.min.css",
+          "status_code": 200
+        },
+        {
+          "citation": "E16",
+          "time_ms": 1642931507000,
+          "method": "GET",
+          "path": "/",
+          "status_code": 200
+        },
+        {
+          "citation": "E17",
+          "time_ms": 1642931582000,
+          "method": "GET",
+          "path": "/wp-includes/js/wp-emoji-release.min.js",
+          "status_code": 200
+        },
+        {
+          "citation": "E18",
+          "time_ms": 1642931582000,
+          "method": "GET",
+          "path": "/",
+          "status_code": 200
+        },
+        {
+          "citation": "E19",
+          "time_ms": 1642931582000,
+          "method": "GET",
+          "path": "/wp-includes/css/dist/block-library/style.min.css",
+          "status_code": 200
+        },
+        {
+          "citation": "E20",
+          "time_ms": 1642931660000,
+          "method": "GET",
+          "path": "/wp-includes/css/dist/block-library/style.min.css",
+          "status_code": 200
+        }
+      ]
+    }
+  },
+  "diagnostics": [],
+  "metrics": {
+    "latency_ms": 4986,
+    "llm_calls": 2,
+    "gemini_calls": 2,
+    "retrieval_tool_calls": 2,
+    "input_tokens": 5251,
+    "output_tokens": 557,
+    "total_tokens": 5808,
+    "interpretation_latency_ms": 2453,
+    "response_latency_ms": 2058
+  },
+  "query_status": "READY",
+  "query_provider_error": null,
+  "stages": [
+    {
+      "number": 1,
+      "status": "COMPLETE"
+    }
+  ]
+}

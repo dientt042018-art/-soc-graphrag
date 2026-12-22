@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "synthetic": true,
   "cases": [
     {
@@ -10,7 +10,6 @@
       "context": {},
       "expected": {
         "status": "READY",
-        "intent": "LOOKUP",
         "objectives": [
           {
             "expected_output": "EVENTS",
@@ -31,7 +30,6 @@
       "context": {},
       "expected": {
         "status": "READY",
-        "intent": "LOOKUP",
         "objectives": [
           {
             "expected_output": "EVENTS",
@@ -52,7 +50,6 @@
       "context": {},
       "expected": {
         "status": "READY",
-        "intent": "COUNT",
         "objectives": [
           {
             "expected_output": "COUNT",
@@ -73,7 +70,6 @@
       "context": {},
       "expected": {
         "status": "READY",
-        "intent": "EXISTS",
         "objectives": [
           {
             "expected_output": "EXISTS",
@@ -94,7 +90,6 @@
       "context": {},
       "expected": {
         "status": "READY",
-        "intent": "LOOKUP",
         "objectives": [
           {
             "expected_output": "EVENTS",
@@ -115,7 +110,6 @@
       "context": {},
       "expected": {
         "status": "READY",
-        "intent": "COUNT",
         "objectives": [
           {
             "expected_output": "COUNT",
@@ -136,7 +130,6 @@
       "context": {},
       "expected": {
         "status": "READY",
-        "intent": "LOOKUP",
         "objectives": [
           {
             "expected_output": "EVENTS",
@@ -157,7 +150,6 @@
       "context": {},
       "expected": {
         "status": "READY",
-        "intent": "COUNT",
         "objectives": [
           {
             "expected_output": "COUNT",
@@ -178,7 +170,6 @@
       "context": {},
       "expected": {
         "status": "READY",
-        "intent": "COUNT",
         "objectives": [
           {
             "expected_output": "GROUPED_COUNTS",
@@ -199,7 +190,6 @@
       "context": {},
       "expected": {
         "status": "READY",
-        "intent": "LOOKUP",
         "objectives": [
           {
             "expected_output": "ENTITIES",
@@ -222,7 +212,6 @@
       },
       "expected": {
         "status": "READY",
-        "intent": "LOOKUP",
         "objectives": [
           {
             "expected_output": "EVENTS",
@@ -250,7 +239,6 @@
       },
       "expected": {
         "status": "READY",
-        "intent": "COUNT",
         "objectives": [
           {
             "expected_output": "COUNT",
@@ -280,7 +268,6 @@
       },
       "expected": {
         "status": "READY",
-        "intent": "EXISTS",
         "objectives": [
           {
             "expected_output": "EXISTS",
@@ -309,7 +296,6 @@
       },
       "expected": {
         "status": "READY",
-        "intent": "LOOKUP",
         "objectives": [
           {
             "expected_output": "EVENTS",
@@ -337,7 +323,6 @@
       },
       "expected": {
         "status": "READY",
-        "intent": "COUNT",
         "objectives": [
           {
             "expected_output": "GROUPED_COUNTS",
@@ -363,7 +348,6 @@
       },
       "expected": {
         "status": "READY",
-        "intent": "LOOKUP",
         "objectives": [
           {
             "expected_output": "EVENTS",
@@ -389,7 +373,6 @@
       },
       "expected": {
         "status": "READY",
-        "intent": "LOOKUP",
         "objectives": [
           {
             "expected_output": "EVENTS",
@@ -415,7 +398,6 @@
       },
       "expected": {
         "status": "READY",
-        "intent": "COUNT",
         "objectives": [
           {
             "expected_output": "GROUPED_COUNTS",
@@ -444,7 +426,6 @@
       },
       "expected": {
         "status": "READY",
-        "intent": "LOOKUP",
         "objectives": [
           {
             "expected_output": "EVENTS",
@@ -468,7 +449,6 @@
       "context": {},
       "expected": {
         "status": "READY",
-        "intent": "LOOKUP",
         "objectives": [
           {
             "expected_output": "EVENTS",
@@ -764,7 +744,6 @@
       "context": {},
       "expected": {
         "status": "READY",
-        "intent": "INVESTIGATE",
         "objectives": [
           {
             "expected_output": "EVENTS",
@@ -793,7 +772,6 @@
       "context": {},
       "expected": {
         "status": "READY",
-        "intent": "INVESTIGATE",
         "objectives": [
           {
             "expected_output": "EVENTS",
@@ -822,7 +800,6 @@
       "context": {},
       "expected": {
         "status": "READY",
-        "intent": "INVESTIGATE",
         "objectives": [
           {
             "expected_output": "EVENTS",
@@ -851,7 +828,6 @@
       "context": {},
       "expected": {
         "status": "READY",
-        "intent": "INVESTIGATE",
         "objectives": [
           {
             "expected_output": "EVENTS",
@@ -883,7 +859,6 @@
       },
       "expected": {
         "status": "READY",
-        "intent": "INVESTIGATE",
         "objectives": [
           {
             "expected_output": "EVENTS",
@@ -912,7 +887,6 @@
       "context": {},
       "expected": {
         "status": "READY",
-        "intent": "INVESTIGATE",
         "objectives": [
           {
             "expected_output": "EVENTS",
@@ -939,7 +913,6 @@
       "context": {},
       "expected": {
         "status": "READY",
-        "intent": "INVESTIGATE",
         "objectives": [
           {
             "expected_output": "EVENTS",
@@ -966,7 +939,6 @@
       "context": {},
       "expected": {
         "status": "READY",
-        "intent": "INVESTIGATE",
         "objectives": [
           {
             "expected_output": "EVENTS",
@@ -993,7 +965,6 @@
       "context": {},
       "expected": {
         "status": "READY",
-        "intent": "INVESTIGATE",
         "objectives": [
           {
             "expected_output": "EVENTS",
@@ -1022,7 +993,6 @@
       },
       "expected": {
         "status": "READY",
-        "intent": "INVESTIGATE",
         "objectives": [
           {
             "expected_output": "EVENTS",
@@ -1070,8 +1040,11 @@
       "mode": "QUERY",
       "context": {},
       "expected": {
-        "status": "NEEDS_CLARIFICATION",
-        "reason": "SCOPE_REQUIRED"
+        "status": "READY",
+        "objectives": [
+          {"expected_output": "EVENTS", "constraints": {}, "subjects": ["demo-user"]}
+        ],
+        "exact_objectives": 1
       }
     },
     {

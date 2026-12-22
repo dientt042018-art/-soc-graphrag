@@ -43,6 +43,8 @@ def manifest(corpus, settings):
         PROJECT_ROOT / "backend/uv.lock",
     ]
     result = {
+        "evaluation_version": business.EVALUATION_VERSION,
+        "criteria": list(business.CRITERIA),
         "dataset_version": corpus.version,
         "dataset_sha256": sha256(FIXTURE.read_bytes()).hexdigest(),
         "code_revision": revision.stdout.strip() if revision.returncode == 0 else None,
@@ -133,7 +135,7 @@ def terminal_review(name, api_key=None):
 def markdown(report):
     totals = report["summary"]
     lines = [
-        "# INT.10A SOC Business Evaluation v2.0",
+        f"# INT.10A SOC Business Evaluation v{business.EVALUATION_VERSION}",
         "",
         f"Lượt {report['run_mode']} · {report['outcome']} · {report['provider']}.",
         "",
@@ -530,7 +532,7 @@ def main():
                 args.compatibility_json,
                 json.dumps(
                     {
-                        "version": "2.0",
+                        "version": business.EVALUATION_VERSION,
                         "counts": report["compatibility_counts"],
                         "cases": compat,
                     },

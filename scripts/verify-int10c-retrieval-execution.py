@@ -46,7 +46,9 @@ def filtered(props, filters):
             return False
     timestamp = props.get("record_time_ms")
     return (
-        (
+        (not filters.source_ids or props["source_id"] in filters.source_ids)
+        and (not filters.scopes or any(props.get(k) in filters.scopes for k in SCOPE_FIELDS))
+        and (
             filters.start_ms is None
             or timestamp is not None
             and timestamp >= filters.start_ms
@@ -402,7 +404,7 @@ def benchmark_on_target(args, settings, driver):
     return {
         "outcome": "PASS"
         if preserved
-        and statuses == {"PASS": 39, "EXPECTED_BLOCK": 10, "KNOWN_CONTRACT_LIMIT": 1}
+        and statuses == {"PASS": 41, "EXPECTED_BLOCK": 8, "KNOWN_CONTRACT_LIMIT": 1}
         else "FAIL",
         "cases_executed": sum("tool_calls" in row for row in rows),
         "case_statuses": statuses,

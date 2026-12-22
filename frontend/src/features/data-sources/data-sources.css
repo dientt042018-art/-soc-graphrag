@@ -1,0 +1,29 @@
+.sources-page { display: grid; gap: 16px; min-width: 0; }
+.sources-heading { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 12px; }
+.sources-heading h1 { margin: 0 0 5px; }
+.source-muted { color: var(--color-muted); margin: 0; }
+.sources-filters {
+  display: grid;
+  grid-template-columns: minmax(155px, 1fr) minmax(170px, 1.4fr) minmax(115px, .7fr) auto;
+  align-items: end;
+  gap: 12px;
+}
+.sources-filters > div { display: grid; gap: 5px; min-width: 0; }
+.sources-filters label { color: var(--color-text); }
+.sources-table .ant-table-cell, .source-description { overflow-wrap: anywhere; }
+.sources-table .ant-table-tbody > tr > td { padding-block: 12px; vertical-align: middle; }
+.sources-table .ant-btn.source-name {
+  display: inline; text-align: start; white-space: normal; height: auto; padding: 0;
+  font-weight: 600; color: var(--color-primary);
+}
+.sources-table .ant-tag { margin-inline-end: 0; }
+.source-form-alert { margin: 0 0 12px; }
+
+@media (max-width: 1000px) {
+  .sources-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sources-filters > button { justify-self: start; }
+}
+
+@media (max-width: 640px) {
+  .sources-filters { grid-template-columns: minmax(0, 1fr); }
+}

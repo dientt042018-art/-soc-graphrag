@@ -1,0 +1,9 @@
+:root {
+  --sidebar-expanded: 240px;
+  --sidebar-collapsed: 64px;
+  --header-height: 56px;
+  --content-padding: 24px;
+  --radius: 8px;
+  --font-ui: Inter, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Cascadia Mono', Consolas, monospace;
+}

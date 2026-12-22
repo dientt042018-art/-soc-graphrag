@@ -1,0 +1,612 @@
+{
+  "mode": "read-only",
+  "dataset_plan": {
+    "count": 266,
+    "initial": 265,
+    "incremental_record_id": "gather/mail/logs/suricata/eve.json:91",
+    "duplicate_record_id": "gather/cloud_share/logs/audit/audit.log:1",
+    "provenance_sha256": "efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49"
+  },
+  "inventory": {
+    "milestone": "KG.INT.01A",
+    "mode": "read-only",
+    "errors": {},
+    "configured_target": {
+      "host": "127.0.0.1",
+      "port": 7687,
+      "database": "neo4j"
+    },
+    "sqlite": {
+      "path": "D:\\soc-graphrag\\data\\metadata\\soc-graphrag.sqlite3",
+      "counts": {
+        "environments": 1,
+        "ingestion_clients": 1,
+        "data_sources": 3,
+        "source_bindings": 3,
+        "raw_records": 0,
+        "raw_delivery_receipts": 0,
+        "raw_quarantine": 0,
+        "raw_processing_state": 0,
+        "normalized_events": 0,
+        "normalized_event_raw_refs": 0,
+        "graph_sync_jobs": 0,
+        "graph_sync_job_items": 0,
+        "graph_projection_state": 0
+      },
+      "migrations": [
+        {
+          "version": 1,
+          "name": "source_registry",
+          "checksum": "d5be1fd0af7562f794b14c338725670edc0796e196c1cfe9a8c9ddcc45a764d9"
+        },
+        {
+          "version": 2,
+          "name": "raw_persistence",
+          "checksum": "71c0485b30c311af9eebb694891db7e46372f695ee2c6c8983aadc9a4b8e7739"
+        },
+        {
+          "version": 3,
+          "name": "normalized_persistence",
+          "checksum": "bc5cc01314276046e4b46e41316e6c0fab02c1e37201455e7143bdb282028f31"
+        },
+        {
+          "version": 4,
+          "name": "normalization_state",
+          "checksum": "4034603ec6ef98226d901991d9271b43561d63bc2f8ac9b6ef34753cd0676150"
+        },
+        {
+          "version": 5,
+          "name": "graph_synchronization",
+          "checksum": "e0362d63659e4a2b5c7a29007c67e99c2490061aa930b6e9384809eeecd3a7f2"
+        },
+        {
+          "version": 6,
+          "name": "graph_sync_recovery",
+          "checksum": "16f1173238fc1b8a2ae1a765471ed4d31a6989cb227e7249a06a47b985986f02"
+        },
+        {
+          "version": 7,
+          "name": "normalized_optional_time",
+          "checksum": "425018e92ddf973ae7792c28333c43deb5eb7cd15fe25c2adbf1f6482f0c7509"
+        },
+        {
+          "version": 8,
+          "name": "ingestion_time_context",
+          "checksum": "4b5efeddcd04d39df3d3b8b9ee89eb66b0439dd2e19259c59e5a20370399dd7a"
+        },
+        {
+          "version": 9,
+          "name": "raw_payload_capacity",
+          "checksum": "8fdd75b649db1cb99ccda508c93c5e75bba40ba6b556e7cc299f66aedf729152"
+        },
+        {
+          "version": 10,
+          "name": "validation_simplification",
+          "checksum": "48e35a07a31ca1e5c324b38434cb23fde74877bb418a869a1abeae0aa05a6e2b"
+        }
+      ],
+      "migration_catalog_exact": true,
+      "quick_check": [
+        "ok"
+      ],
+      "foreign_key_violation_count": 0,
+      "normalized_groups": [],
+      "archived_scope_groups": [],
+      "sync_jobs": [],
+      "sync_items": [],
+      "projection_state": []
+    },
+    "neo4j": {
+      "database": [
+        {
+          "id": "D3476FF96A48F1AA899E368362DEEEBFAB68D9564D41DF714E5EB9924034ADC1",
+          "name": "neo4j"
+        }
+      ],
+      "server": [
+        {
+          "version": "5.26.34",
+          "edition": "community"
+        }
+      ],
+      "nodes": 0,
+      "relationships": 0,
+      "labels": [],
+      "relationship_types": [],
+      "projection_versions": [],
+      "event_nodes": 0,
+      "entity_nodes": 0,
+      "administrative_nodes": 0,
+      "v1_marker_count": 0,
+      "v2_marker_count": 0,
+      "ownership_markers": [],
+      "constraints": [
+        {
+          "name": "kg21_actor_account_id",
+          "type": "RELATIONSHIP_UNIQUENESS",
+          "entityType": "RELATIONSHIP",
+          "labelsOrTypes": [
+            "ACTOR_ACCOUNT"
+          ],
+          "properties": [
+            "rel_id"
+          ],
+          "ownedIndex": "kg21_actor_account_id"
+        },
+        {
+          "name": "kg21_destination_ip_id",
+          "type": "RELATIONSHIP_UNIQUENESS",
+          "entityType": "RELATIONSHIP",
+          "labelsOrTypes": [
+            "DESTINATION_IP"
+          ],
+          "properties": [
+            "rel_id"
+          ],
+          "ownedIndex": "kg21_destination_ip_id"
+        },
+        {
+          "name": "kg21_dns_answer_domain_id",
+          "type": "RELATIONSHIP_UNIQUENESS",
+          "entityType": "RELATIONSHIP",
+          "labelsOrTypes": [
+            "DNS_ANSWER_DOMAIN"
+          ],
+          "properties": [
+            "rel_id"
+          ],
+          "ownedIndex": "kg21_dns_answer_domain_id"
+        },
+        {
+          "name": "kg21_dns_answer_ip_id",
+          "type": "RELATIONSHIP_UNIQUENESS",
+          "entityType": "RELATIONSHIP",
+          "labelsOrTypes": [
+            "DNS_ANSWER_IP"
+          ],
+          "properties": [
+            "rel_id"
+          ],
+          "ownedIndex": "kg21_dns_answer_ip_id"
+        },
+        {
+          "name": "kg21_entity_id",
+          "type": "UNIQUENESS",
+          "entityType": "NODE",
+          "labelsOrTypes": [
+            "Entity"
+          ],
+          "properties": [
+            "entity_id"
+          ],
+          "ownedIndex": "kg21_entity_id"
+        },
+        {
+          "name": "kg21_event_id",
+          "type": "UNIQUENESS",
+          "entityType": "NODE",
+          "labelsOrTypes": [
+            "Event"
+          ],
+          "properties": [
+            "record_id"
+          ],
+          "ownedIndex": "kg21_event_id"
+        },
+        {
+          "name": "kg21_has_account_id",
+          "type": "RELATIONSHIP_UNIQUENESS",
+          "entityType": "RELATIONSHIP",
+          "labelsOrTypes": [
+            "HAS_ACCOUNT"
+          ],
+          "properties": [
+            "rel_id"
+          ],
+          "ownedIndex": "kg21_has_account_id"
+        },
+        {
+          "name": "kg21_observed_on_id",
+          "type": "RELATIONSHIP_UNIQUENESS",
+          "entityType": "RELATIONSHIP",
+          "labelsOrTypes": [
+            "OBSERVED_ON"
+          ],
+          "properties": [
+            "rel_id"
+          ],
+          "ownedIndex": "kg21_observed_on_id"
+        },
+        {
+          "name": "kg21_queries_domain_id",
+          "type": "RELATIONSHIP_UNIQUENESS",
+          "entityType": "RELATIONSHIP",
+          "labelsOrTypes": [
+            "QUERIES_DOMAIN"
+          ],
+          "properties": [
+            "rel_id"
+          ],
+          "ownedIndex": "kg21_queries_domain_id"
+        },
+        {
+          "name": "kg21_references_id",
+          "type": "RELATIONSHIP_UNIQUENESS",
+          "entityType": "RELATIONSHIP",
+          "labelsOrTypes": [
+            "REFERENCES"
+          ],
+          "properties": [
+            "rel_id"
+          ],
+          "ownedIndex": "kg21_references_id"
+        },
+        {
+          "name": "kg21_requests_url_id",
+          "type": "RELATIONSHIP_UNIQUENESS",
+          "entityType": "RELATIONSHIP",
+          "labelsOrTypes": [
+            "REQUESTS_URL"
+          ],
+          "properties": [
+            "rel_id"
+          ],
+          "ownedIndex": "kg21_requests_url_id"
+        },
+        {
+          "name": "kg21_source_device_id",
+          "type": "RELATIONSHIP_UNIQUENESS",
+          "entityType": "RELATIONSHIP",
+          "labelsOrTypes": [
+            "SOURCE_DEVICE"
+          ],
+          "properties": [
+            "rel_id"
+          ],
+          "ownedIndex": "kg21_source_device_id"
+        },
+        {
+          "name": "kg21_source_ip_id",
+          "type": "RELATIONSHIP_UNIQUENESS",
+          "entityType": "RELATIONSHIP",
+          "labelsOrTypes": [
+            "SOURCE_IP"
+          ],
+          "properties": [
+            "rel_id"
+          ],
+          "ownedIndex": "kg21_source_ip_id"
+        },
+        {
+          "name": "kg21_target_device_id",
+          "type": "RELATIONSHIP_UNIQUENESS",
+          "entityType": "RELATIONSHIP",
+          "labelsOrTypes": [
+            "TARGET_DEVICE"
+          ],
+          "properties": [
+            "rel_id"
+          ],
+          "ownedIndex": "kg21_target_device_id"
+        },
+        {
+          "name": "kg21_target_domain_id",
+          "type": "RELATIONSHIP_UNIQUENESS",
+          "entityType": "RELATIONSHIP",
+          "labelsOrTypes": [
+            "TARGET_DOMAIN"
+          ],
+          "properties": [
+            "rel_id"
+          ],
+          "ownedIndex": "kg21_target_domain_id"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "index_343aff4e",
+          "type": "LOOKUP",
+          "entityType": "NODE",
+          "labelsOrTypes": null,
+          "properties": null,
+          "owningConstraint": null,
+          "state": "ONLINE"
+        },
+        {
+          "name": "index_f7700477",
+          "type": "LOOKUP",
+          "entityType": "RELATIONSHIP",
+          "labelsOrTypes": null,
+          "properties": null,
+          "owningConstraint": null,
+          "state": "ONLINE"
+        },
+        {
+          "name": "kg21_actor_account_id",
+          "type": "RANGE",
+          "entityType": "RELATIONSHIP",
+          "labelsOrTypes": [
+            "ACTOR_ACCOUNT"
+          ],
+          "properties": [
+            "rel_id"
+          ],
+          "owningConstraint": "kg21_actor_account_id",
+          "state": "ONLINE"
+        },
+        {
+          "name": "kg21_auth_host_time",
+          "type": "RANGE",
+          "entityType": "NODE",
+          "labelsOrTypes": [
+            "Authentication"
+          ],
+          "properties": [
+            "environment_id",
+            "host_scope",
+            "record_time_ms"
+          ],
+          "owningConstraint": null,
+          "state": "ONLINE"
+        },
+        {
+          "name": "kg21_destination_ip_id",
+          "type": "RANGE",
+          "entityType": "RELATIONSHIP",
+          "labelsOrTypes": [
+            "DESTINATION_IP"
+          ],
+          "properties": [
+            "rel_id"
+          ],
+          "owningConstraint": "kg21_destination_ip_id",
+          "state": "ONLINE"
+        },
+        {
+          "name": "kg21_dns_answer_domain_id",
+          "type": "RANGE",
+          "entityType": "RELATIONSHIP",
+          "labelsOrTypes": [
+            "DNS_ANSWER_DOMAIN"
+          ],
+          "properties": [
+            "rel_id"
+          ],
+          "owningConstraint": "kg21_dns_answer_domain_id",
+          "state": "ONLINE"
+        },
+        {
+          "name": "kg21_dns_answer_ip_id",
+          "type": "RANGE",
+          "entityType": "RELATIONSHIP",
+          "labelsOrTypes": [
+            "DNS_ANSWER_IP"
+          ],
+          "properties": [
+            "rel_id"
+          ],
+          "owningConstraint": "kg21_dns_answer_ip_id",
+          "state": "ONLINE"
+        },
+        {
+          "name": "kg21_entity_id",
+          "type": "RANGE",
+          "entityType": "NODE",
+          "labelsOrTypes": [
+            "Entity"
+          ],
+          "properties": [
+            "entity_id"
+          ],
+          "owningConstraint": "kg21_entity_id",
+          "state": "ONLINE"
+        },
+        {
+          "name": "kg21_entity_value",
+          "type": "RANGE",
+          "entityType": "NODE",
+          "labelsOrTypes": [
+            "Entity"
+          ],
+          "properties": [
+            "environment_id",
+            "entity_type",
+            "identity_value"
+          ],
+          "owningConstraint": null,
+          "state": "ONLINE"
+        },
+        {
+          "name": "kg21_event_id",
+          "type": "RANGE",
+          "entityType": "NODE",
+          "labelsOrTypes": [
+            "Event"
+          ],
+          "properties": [
+            "record_id"
+          ],
+          "owningConstraint": "kg21_event_id",
+          "state": "ONLINE"
+        },
+        {
+          "name": "kg21_event_scope_class_time",
+          "type": "RANGE",
+          "entityType": "NODE",
+          "labelsOrTypes": [
+            "Event"
+          ],
+          "properties": [
+            "environment_id",
+            "class_uid",
+            "record_time_ms"
+          ],
+          "owningConstraint": null,
+          "state": "ONLINE"
+        },
+        {
+          "name": "kg21_event_sensor_flow",
+          "type": "RANGE",
+          "entityType": "NODE",
+          "labelsOrTypes": [
+            "Event"
+          ],
+          "properties": [
+            "environment_id",
+            "sensor_scope",
+            "native_flow_id"
+          ],
+          "owningConstraint": null,
+          "state": "ONLINE"
+        },
+        {
+          "name": "kg21_has_account_id",
+          "type": "RANGE",
+          "entityType": "RELATIONSHIP",
+          "labelsOrTypes": [
+            "HAS_ACCOUNT"
+          ],
+          "properties": [
+            "rel_id"
+          ],
+          "owningConstraint": "kg21_has_account_id",
+          "state": "ONLINE"
+        },
+        {
+          "name": "kg21_observed_on_id",
+          "type": "RANGE",
+          "entityType": "RELATIONSHIP",
+          "labelsOrTypes": [
+            "OBSERVED_ON"
+          ],
+          "properties": [
+            "rel_id"
+          ],
+          "owningConstraint": "kg21_observed_on_id",
+          "state": "ONLINE"
+        },
+        {
+          "name": "kg21_queries_domain_id",
+          "type": "RANGE",
+          "entityType": "RELATIONSHIP",
+          "labelsOrTypes": [
+            "QUERIES_DOMAIN"
+          ],
+          "properties": [
+            "rel_id"
+          ],
+          "owningConstraint": "kg21_queries_domain_id",
+          "state": "ONLINE"
+        },
+        {
+          "name": "kg21_references_id",
+          "type": "RANGE",
+          "entityType": "RELATIONSHIP",
+          "labelsOrTypes": [
+            "REFERENCES"
+          ],
+          "properties": [
+            "rel_id"
+          ],
+          "owningConstraint": "kg21_references_id",
+          "state": "ONLINE"
+        },
+        {
+          "name": "kg21_requests_url_id",
+          "type": "RANGE",
+          "entityType": "RELATIONSHIP",
+          "labelsOrTypes": [
+            "REQUESTS_URL"
+          ],
+          "properties": [
+            "rel_id"
+          ],
+          "owningConstraint": "kg21_requests_url_id",
+          "state": "ONLINE"
+        },
+        {
+          "name": "kg21_source_device_id",
+          "type": "RANGE",
+          "entityType": "RELATIONSHIP",
+          "labelsOrTypes": [
+            "SOURCE_DEVICE"
+          ],
+          "properties": [
+            "rel_id"
+          ],
+          "owningConstraint": "kg21_source_device_id",
+          "state": "ONLINE"
+        },
+        {
+          "name": "kg21_source_ip_id",
+          "type": "RANGE",
+          "entityType": "RELATIONSHIP",
+          "labelsOrTypes": [
+            "SOURCE_IP"
+          ],
+          "properties": [
+            "rel_id"
+          ],
+          "owningConstraint": "kg21_source_ip_id",
+          "state": "ONLINE"
+        },
+        {
+          "name": "kg21_target_device_id",
+          "type": "RANGE",
+          "entityType": "RELATIONSHIP",
+          "labelsOrTypes": [
+            "TARGET_DEVICE"
+          ],
+          "properties": [
+            "rel_id"
+          ],
+          "owningConstraint": "kg21_target_device_id",
+          "state": "ONLINE"
+        },
+        {
+          "name": "kg21_target_domain_id",
+          "type": "RANGE",
+          "entityType": "RELATIONSHIP",
+          "labelsOrTypes": [
+            "TARGET_DOMAIN"
+          ],
+          "properties": [
+            "rel_id"
+          ],
+          "owningConstraint": "kg21_target_domain_id",
+          "state": "ONLINE"
+        }
+      ],
+      "v21_catalog_exact": true
+    }
+  },
+  "kafka": {
+    "cluster_id": "iUyD7dyN3UOAXB2QC3B_QA",
+    "topic_incarnation": "/////45oT7EAAAAAN3fDFQ",
+    "topic": "soc.raw.logs.v1",
+    "group": "soc-raw-ingestion-v1",
+    "partitions": {
+      "0": {
+        "low": 0,
+        "high": 0,
+        "committed": null
+      },
+      "1": {
+        "low": 0,
+        "high": 0,
+        "committed": null
+      },
+      "2": {
+        "low": 0,
+        "high": 0,
+        "committed": null
+      }
+    }
+  },
+  "process_check": "NO_LISTENER_8000\r\nNO_MATCHING_PYTHON_PROCESSES",
+  "registry_dry_run": {
+    "would_create": 34,
+    "unchanged": 2,
+    "conflicts": 0
+  }
+}

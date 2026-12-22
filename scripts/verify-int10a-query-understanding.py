@@ -28,7 +28,7 @@ from soc_graphrag.modules.query_understanding.validator import validate
 
 DEMO_QUESTION = "List DNS events."
 DEMO_DRAFT = {
-    "status": "READY", "intent": "LOOKUP", "objectives": [{
+    "status": "READY", "objectives": [{
         "objective_id": "dns", "goal": "List DNS events", "subjects": [],
         "constraints": {"source_event_type": "dns"}, "depends_on": [], "expected_output": "EVENTS",
     }],
@@ -68,8 +68,6 @@ def score(result: QueryResult, expected: dict) -> dict[str, bool]:
     }
     if "reason" in expected:
         checks["reason"] = result.reason == expected["reason"]
-    if "intent" in expected:
-        checks["intent"] = result.intent == expected["intent"]
     if expected["status"] == "READY":
         constraints = expected.get("objectives", ())
         checks.update(

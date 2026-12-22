@@ -1,0 +1,1009 @@
+{
+  "milestone": "INT.09A-D",
+  "date": "2026-12-18",
+  "timezone": "Asia/Saigon",
+  "overall": "FAIL",
+  "functional_verification": "PASS",
+  "gating_failure": "Ruff exit 1 with 36 diagnostics; package left unchanged",
+  "environment": {
+    "project_root": "D:/soc-graphrag",
+    "python_executable": "backend/.venv/Scripts/python.exe",
+    "python": "3.12.16 Windows AMD64",
+    "sqlite": "3.54.1",
+    "neo4j": "5.26.34 Community",
+    "neo4j_driver": "6.4.1",
+    "kafka_container": "4.3.2 healthy, not used by live verifiers",
+    "git_head": "2a07ebfb762c59fe57e577c9e3395c68fa3f256a",
+    "working_tree": "pre-existing modified and untracked files; no source edits during INT.09 verification",
+    "writers_at_preflight_and_postflight": "none matching application process checks",
+    "test_env": {
+      "SOC_TEST_DS02_DEVELOPMENT": "D:/SOC-Datasets/russellmitchell_development",
+      "SOC_TEST_GRAPH_SCHEMA_NEO4J": "0"
+    }
+  },
+  "commands": [
+    "git status --porcelain=v1 --untracked-files=normal; git rev-parse HEAD; git diff --check; git diff --cached --check",
+    "docker compose ps; Get-CimInstance Win32_Process; backend/.venv/Scripts/python.exe -B scripts/init-graph-schema.py --database neo4j --schema-version 2.1 --check",
+    "backend/.venv/Scripts/python.exe -B -m pytest -q -ra -p no:cacheprovider backend/tests/test_int09a_data_access.py backend/tests/test_int09b_graph_query.py backend/tests/test_int09c_evidence_retrieval.py backend/tests/test_int09d_evidence_inspector.py",
+    "backend/.venv/Scripts/python.exe -B -m pytest -v -ra --tb=short -p no:cacheprovider <same four INT.09 files>",
+    "backend/.venv/Scripts/python.exe -B -m pytest -q -ra --tb=short -p no:cacheprovider <FIX.07A focused 344 files + four INT.09 files>",
+    "backend/.venv/Scripts/python.exe -B -m pytest -q -ra --tb=no -p no:cacheprovider backend/tests",
+    "backend/.venv/Scripts/ruff.exe check --output-format json backend/src/soc_graphrag/modules/evidence_access <four test_int09 files> <four verify-int09 scripts>",
+    "backend/.venv/Scripts/python.exe -B - <inline read-only SQLite/Neo4j snapshot before and after, and five-class retrieval chain check>"
+  ],
+  "source_sha256": {
+    "backend/src/soc_graphrag/modules/evidence_access/__init__.py": "4086e13e6c980e04fecffddf7d727b0e517e552ffa703168a1fe2ea481bd4d7e",
+    "backend/src/soc_graphrag/modules/evidence_access/graph.py": "4c003c7f32730e96cc88050bbff388c20c62b2ded049961aee79e11c69529ea1",
+    "backend/src/soc_graphrag/modules/evidence_access/inspector.py": "00c30a4142e78b52239856cd4ab0fe120920c2b6d9ed791c7f37c77dfc2729d7",
+    "backend/src/soc_graphrag/modules/evidence_access/retrieval.py": "d1af4dcbfef343c38dcc997eb3a0256feb3dbbcff31046404b06f615bae125ed",
+    "backend/src/soc_graphrag/modules/evidence_access/storage.py": "0eb440bc406b1f11edd828f5dfaa2aad7309f9a535388bbec6c16dbab14c901b",
+    "backend/tests/test_int09a_data_access.py": "de771ee62917edcb15cec084498850efccad50839ec67c31c0f22f64c7583f91",
+    "backend/tests/test_int09b_graph_query.py": "3568fa58db7546a18f5862e9076689ef0712c12e6bfea6e7ed0857c953a58eed",
+    "backend/tests/test_int09c_evidence_retrieval.py": "7de356ebbcc8ed148e5b6b56249d640f57421cec938ccf81fdbb20c021c37638",
+    "backend/tests/test_int09d_evidence_inspector.py": "18a325236cdde72acdff09f8b5b3f8b483fa1425b7ca1594961f309e4b37f03b",
+    "scripts/verify-int09a-data-access.py": "35d2ca734557ac8369b71e41cf828d6af7da9fa5ddce1e08de61fc31cc39b4f4",
+    "scripts/verify-int09b-graph-query.py": "b923dfdfcdbe2990948002eb9c9d2f8b1f6fedb3325cf7da0d74f05b9dab244e",
+    "scripts/verify-int09c-evidence-retrieval.py": "84a44fa4eca5837fcf684de21aacb264a1e35a315e1269b417b28362202da57d",
+    "scripts/verify-int09d-evidence-inspector.py": "703305a66302b619a016931513773e9420223cff0918c875f74b0d809fb2aa78",
+    "docs/int09a_raw_normalized_data_access.md": "5e050464e3eacbcd372466149654f91e22af51b92915894aa9e7ff3b8db2a747",
+    "docs/int09b_graph_query_service.md": "8772b668c690ddc43e0fe1c324fdb5c2b1e00d654fa49eade0bace0ef2125ea8",
+    "docs/int09c_evidence_retrieval_bundle.md": "6720d11ad8fbb5075502e1013831f43dbc4dfa53680519d4a2ba65d0d3872c57",
+    "docs/int09d_traceability_evidence_inspector.md": "2f843aae8ac6132426286d85526216e44f3f9e906b4e0311761c2d15b6e682ca"
+  },
+  "preflight": {
+    "database_id": "D3476FF96A48F1AA899E368362DEEEBFAB68D9564D41DF714E5EB9924034ADC1",
+    "target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+    "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+    "runtime_policy_sha256": "e44339243b16d178f3dea9f6ebf74d3183cb6e1d99000870599e263a19f528c4",
+    "module_compatibility": {
+      "soc_graphrag.modules.knowledge_graph.mapping_v21": "d6b848abba4af4fcdaed10fd2882725b2c1795f6fd6062ec2b8b0ef5e213c9a4",
+      "soc_graphrag.modules.knowledge_graph.projection_v21": "05099c6299faff2462d8787c2acd854aad3a447cbe429d900a2c64cfe893a696",
+      "soc_graphrag.modules.knowledge_graph.resolution_v21": "c88e2cef1341841eb90640be9997d2a9f4dfe1c2c5cebfa0645a9d56eb08964c",
+      "soc_graphrag.modules.knowledge_graph.runtime_sync_v21": "69d84ddded2e019d857c25db43bd10acbe5401fd29b16d96fd4c725f481bed62",
+      "soc_graphrag.modules.knowledge_graph.schema_v21": "0a4989d676644d09ac1867c03677ce532c5f20961f42aef847fd7d54f07b237a",
+      "soc_graphrag.modules.knowledge_graph.synchronization.repository": "54b9387a215e899cd01eda1b62b7a9ba3538ef40f76763057c0b35f3b0633f4f",
+      "soc_graphrag.modules.knowledge_graph.synchronization.service": "57da20cd7186cd12440730e87df8affec774a4eeb21c732633adbd8243d1dded",
+      "soc_graphrag.modules.knowledge_graph.synchronization.target": "69ebcb6f575d7216d216445a78da5c0e749532359c2200d49fb2e3ffe0d1b100",
+      "soc_graphrag.modules.normalized_storage.repository": "2eff0076166e6c853a0170577e2144b169ee9b34c44aa7644b1e2d2b7e610806",
+      "soc_graphrag.modules.normalized_storage.runtime_scope": "0de2b2b80c7bbdc66d764274e22febbded3660d743f7ab3f04ca6d16e9c262e3",
+      "soc_graphrag.modules.normalized_storage.scope_handoff": "a2529f3b954819969ea7cad17629ce64ad487b5f7de08b5f2d9c7dcb612fd9e6",
+      "soc_graphrag.modules.raw_ingestion.repository": "f184ecb885a3bee09f36d2f6d87051e4ed7f8c397762e88746501cf6e237874a",
+      "soc_graphrag.modules.source_registry.scope": "cda932099298da4714c8af68d2e8d6c682b7be53c9497d892588379a02eeb442"
+    },
+    "policy_exact": true,
+    "baseline_sha256": "735ef1c5bd7f0b8db2cd0fe31b77cac422cae1fc59a3e4f03698737ee2d6748d",
+    "sqlite": {
+      "logical_sha256": "58208ebf01775d3d2efdc80d025fa7d8208475ce66dd54c15cdbee8da5b86f07",
+      "integrity": [
+        [
+          "ok"
+        ]
+      ],
+      "foreign_key_error_count": 0,
+      "migrations": [
+        [
+          1,
+          "source_registry",
+          "d5be1fd0af7562f794b14c338725670edc0796e196c1cfe9a8c9ddcc45a764d9",
+          "2026-12-05T09:26:08.489Z"
+        ],
+        [
+          2,
+          "raw_persistence",
+          "71c0485b30c311af9eebb694891db7e46372f695ee2c6c8983aadc9a4b8e7739",
+          "2026-12-05T18:38:18.247Z"
+        ],
+        [
+          3,
+          "normalized_persistence",
+          "bc5cc01314276046e4b46e41316e6c0fab02c1e37201455e7143bdb282028f31",
+          "2026-12-17T10:53:08.544Z"
+        ],
+        [
+          4,
+          "normalization_state",
+          "4034603ec6ef98226d901991d9271b43561d63bc2f8ac9b6ef34753cd0676150",
+          "2026-12-17T10:53:08.546Z"
+        ],
+        [
+          5,
+          "graph_synchronization",
+          "e0362d63659e4a2b5c7a29007c67e99c2490061aa930b6e9384809eeecd3a7f2",
+          "2026-12-17T10:53:08.547Z"
+        ],
+        [
+          6,
+          "graph_sync_recovery",
+          "16f1173238fc1b8a2ae1a765471ed4d31a6989cb227e7249a06a47b985986f02",
+          "2026-12-17T10:53:08.556Z"
+        ],
+        [
+          7,
+          "normalized_optional_time",
+          "425018e92ddf973ae7792c28333c43deb5eb7cd15fe25c2adbf1f6482f0c7509",
+          "2026-12-17T10:53:08.559Z"
+        ],
+        [
+          8,
+          "ingestion_time_context",
+          "4b5efeddcd04d39df3d3b8b9ee89eb66b0439dd2e19259c59e5a20370399dd7a",
+          "2026-12-17T10:53:08.560Z"
+        ],
+        [
+          9,
+          "raw_payload_capacity",
+          "8fdd75b649db1cb99ccda508c93c5e75bba40ba6b556e7cc299f66aedf729152",
+          "2026-12-17T10:53:08.564Z"
+        ],
+        [
+          10,
+          "validation_simplification",
+          "48e35a07a31ca1e5c324b38434cb23fde74877bb418a869a1abeae0aa05a6e2b",
+          "2026-12-17T10:53:08.567Z"
+        ]
+      ],
+      "counts": {
+        "environments": 1,
+        "ingestion_clients": 1,
+        "data_sources": 20,
+        "source_bindings": 20,
+        "raw_records": 266,
+        "raw_delivery_receipts": 267,
+        "raw_quarantine": 0,
+        "raw_processing_state": 266,
+        "normalized_events": 266,
+        "normalized_event_raw_refs": 266,
+        "graph_sync_jobs": 3,
+        "graph_sync_job_items": 266,
+        "graph_projection_state": 266
+      },
+      "validation": {
+        "VALID": 256,
+        "VALID_WITH_WARNINGS": 10
+      }
+    },
+    "ack": {
+      "target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+      "confirmed": 266,
+      "present": 266,
+      "pending": 0,
+      "findings": []
+    },
+    "graph": {
+      "nodes": 333,
+      "relationships": 437,
+      "event_count": 266,
+      "entity_count": 66,
+      "markers": 1,
+      "nodes_sha256": "8e943fd31645db033df735158c7cf7f8490c5dd3de1abbef93bacdf3c2a138f5",
+      "relationships_sha256": "1b0eb367e4419a4a1d4ecfebd504fdcb48cccd22a36aba5bcf78bd04e3e432de",
+      "event_fingerprints_sha256": "6605ab409885827e26568e32a09282326c9129f0a6b28cc9b07948b1ceb2ffa5",
+      "event_ids_and_fingerprints_match_baseline": true,
+      "entity_ids_match_baseline": true,
+      "relationship_ids_match_baseline": true
+    }
+  },
+  "postflight": {
+    "database_id": "D3476FF96A48F1AA899E368362DEEEBFAB68D9564D41DF714E5EB9924034ADC1",
+    "target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+    "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+    "runtime_policy_sha256": "e44339243b16d178f3dea9f6ebf74d3183cb6e1d99000870599e263a19f528c4",
+    "module_compatibility": {
+      "soc_graphrag.modules.knowledge_graph.mapping_v21": "d6b848abba4af4fcdaed10fd2882725b2c1795f6fd6062ec2b8b0ef5e213c9a4",
+      "soc_graphrag.modules.knowledge_graph.projection_v21": "05099c6299faff2462d8787c2acd854aad3a447cbe429d900a2c64cfe893a696",
+      "soc_graphrag.modules.knowledge_graph.resolution_v21": "c88e2cef1341841eb90640be9997d2a9f4dfe1c2c5cebfa0645a9d56eb08964c",
+      "soc_graphrag.modules.knowledge_graph.runtime_sync_v21": "69d84ddded2e019d857c25db43bd10acbe5401fd29b16d96fd4c725f481bed62",
+      "soc_graphrag.modules.knowledge_graph.schema_v21": "0a4989d676644d09ac1867c03677ce532c5f20961f42aef847fd7d54f07b237a",
+      "soc_graphrag.modules.knowledge_graph.synchronization.repository": "54b9387a215e899cd01eda1b62b7a9ba3538ef40f76763057c0b35f3b0633f4f",
+      "soc_graphrag.modules.knowledge_graph.synchronization.service": "57da20cd7186cd12440730e87df8affec774a4eeb21c732633adbd8243d1dded",
+      "soc_graphrag.modules.knowledge_graph.synchronization.target": "69ebcb6f575d7216d216445a78da5c0e749532359c2200d49fb2e3ffe0d1b100",
+      "soc_graphrag.modules.normalized_storage.repository": "2eff0076166e6c853a0170577e2144b169ee9b34c44aa7644b1e2d2b7e610806",
+      "soc_graphrag.modules.normalized_storage.runtime_scope": "0de2b2b80c7bbdc66d764274e22febbded3660d743f7ab3f04ca6d16e9c262e3",
+      "soc_graphrag.modules.normalized_storage.scope_handoff": "a2529f3b954819969ea7cad17629ce64ad487b5f7de08b5f2d9c7dcb612fd9e6",
+      "soc_graphrag.modules.raw_ingestion.repository": "f184ecb885a3bee09f36d2f6d87051e4ed7f8c397762e88746501cf6e237874a",
+      "soc_graphrag.modules.source_registry.scope": "cda932099298da4714c8af68d2e8d6c682b7be53c9497d892588379a02eeb442"
+    },
+    "policy_exact": true,
+    "baseline_sha256": "735ef1c5bd7f0b8db2cd0fe31b77cac422cae1fc59a3e4f03698737ee2d6748d",
+    "sqlite": {
+      "logical_sha256": "58208ebf01775d3d2efdc80d025fa7d8208475ce66dd54c15cdbee8da5b86f07",
+      "integrity": [
+        [
+          "ok"
+        ]
+      ],
+      "foreign_key_error_count": 0,
+      "migrations": [
+        [
+          1,
+          "source_registry",
+          "d5be1fd0af7562f794b14c338725670edc0796e196c1cfe9a8c9ddcc45a764d9",
+          "2026-12-05T09:26:08.489Z"
+        ],
+        [
+          2,
+          "raw_persistence",
+          "71c0485b30c311af9eebb694891db7e46372f695ee2c6c8983aadc9a4b8e7739",
+          "2026-12-05T18:38:18.247Z"
+        ],
+        [
+          3,
+          "normalized_persistence",
+          "bc5cc01314276046e4b46e41316e6c0fab02c1e37201455e7143bdb282028f31",
+          "2026-12-17T10:53:08.544Z"
+        ],
+        [
+          4,
+          "normalization_state",
+          "4034603ec6ef98226d901991d9271b43561d63bc2f8ac9b6ef34753cd0676150",
+          "2026-12-17T10:53:08.546Z"
+        ],
+        [
+          5,
+          "graph_synchronization",
+          "e0362d63659e4a2b5c7a29007c67e99c2490061aa930b6e9384809eeecd3a7f2",
+          "2026-12-17T10:53:08.547Z"
+        ],
+        [
+          6,
+          "graph_sync_recovery",
+          "16f1173238fc1b8a2ae1a765471ed4d31a6989cb227e7249a06a47b985986f02",
+          "2026-12-17T10:53:08.556Z"
+        ],
+        [
+          7,
+          "normalized_optional_time",
+          "425018e92ddf973ae7792c28333c43deb5eb7cd15fe25c2adbf1f6482f0c7509",
+          "2026-12-17T10:53:08.559Z"
+        ],
+        [
+          8,
+          "ingestion_time_context",
+          "4b5efeddcd04d39df3d3b8b9ee89eb66b0439dd2e19259c59e5a20370399dd7a",
+          "2026-12-17T10:53:08.560Z"
+        ],
+        [
+          9,
+          "raw_payload_capacity",
+          "8fdd75b649db1cb99ccda508c93c5e75bba40ba6b556e7cc299f66aedf729152",
+          "2026-12-17T10:53:08.564Z"
+        ],
+        [
+          10,
+          "validation_simplification",
+          "48e35a07a31ca1e5c324b38434cb23fde74877bb418a869a1abeae0aa05a6e2b",
+          "2026-12-17T10:53:08.567Z"
+        ]
+      ],
+      "counts": {
+        "environments": 1,
+        "ingestion_clients": 1,
+        "data_sources": 20,
+        "source_bindings": 20,
+        "raw_records": 266,
+        "raw_delivery_receipts": 267,
+        "raw_quarantine": 0,
+        "raw_processing_state": 266,
+        "normalized_events": 266,
+        "normalized_event_raw_refs": 266,
+        "graph_sync_jobs": 3,
+        "graph_sync_job_items": 266,
+        "graph_projection_state": 266
+      },
+      "validation": {
+        "VALID": 256,
+        "VALID_WITH_WARNINGS": 10
+      }
+    },
+    "ack": {
+      "target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+      "confirmed": 266,
+      "present": 266,
+      "pending": 0,
+      "findings": []
+    },
+    "graph": {
+      "nodes": 333,
+      "relationships": 437,
+      "event_count": 266,
+      "entity_count": 66,
+      "markers": 1,
+      "nodes_sha256": "8e943fd31645db033df735158c7cf7f8490c5dd3de1abbef93bacdf3c2a138f5",
+      "relationships_sha256": "1b0eb367e4419a4a1d4ecfebd504fdcb48cccd22a36aba5bcf78bd04e3e432de",
+      "event_fingerprints_sha256": "6605ab409885827e26568e32a09282326c9129f0a6b28cc9b07948b1ceb2ffa5",
+      "event_ids_and_fingerprints_match_baseline": true,
+      "entity_ids_match_baseline": true,
+      "relationship_ids_match_baseline": true
+    }
+  },
+  "schema": {
+    "version": "2.1",
+    "exact_catalog_both_checks": true,
+    "constraints": 15,
+    "independent_range_indexes": 4,
+    "managed_online": 19,
+    "ddl_submitted": 0
+  },
+  "durable_state_preserved": true,
+  "tests": {
+    "by_milestone": {
+      "A": {
+        "passed": 22,
+        "reported": 22
+      },
+      "B": {
+        "passed": 22,
+        "reported": 22
+      },
+      "C": {
+        "passed": 18,
+        "reported": 18
+      },
+      "D": {
+        "passed": 18,
+        "reported": 18
+      }
+    },
+    "int09_combined": {
+      "passed": 80,
+      "seconds": 45.82,
+      "verbose_cross_check_passed": 80
+    },
+    "focused_regression": {
+      "passed": 424,
+      "seconds": 106.4
+    },
+    "full_regression": {
+      "status": "PASS_BASELINE_COMPARISON",
+      "exit_code": 1,
+      "passed": 1671,
+      "failed": 61,
+      "errors": 61,
+      "skipped": 13,
+      "warnings": 1,
+      "subtests_passed": 803,
+      "seconds": 170.48,
+      "baseline": "docs/fix07a_kafka_topic_identity_compatibility_verification.json",
+      "baseline_totals": {
+        "passed": 1591,
+        "failed": 61,
+        "errors": 61,
+        "skipped": 13,
+        "subtests_passed": 803
+      },
+      "comparison_keys": [
+        "node_id",
+        "FAILED_or_ERROR"
+      ],
+      "matching": 122,
+      "new": [],
+      "missing": [],
+      "changed_status": [],
+      "known_issues_by_file": {
+        "backend/tests/test_graph_sync_recovery.py": {
+          "FAILED": 0,
+          "ERROR": 6
+        },
+        "backend/tests/test_graph_synchronization.py": {
+          "FAILED": 0,
+          "ERROR": 8
+        },
+        "backend/tests/test_normalization_worker.py": {
+          "FAILED": 1,
+          "ERROR": 8
+        },
+        "backend/tests/test_normalized_storage.py": {
+          "FAILED": 0,
+          "ERROR": 23
+        },
+        "backend/tests/test_runtime_attribution.py": {
+          "FAILED": 4,
+          "ERROR": 16
+        },
+        "backend/tests/cdm_core/test_audit_classification_warnings.py": {
+          "FAILED": 4,
+          "ERROR": 0
+        },
+        "backend/tests/cdm_core/test_audit_source_context.py": {
+          "FAILED": 1,
+          "ERROR": 0
+        },
+        "backend/tests/cdm_core/test_classification.py": {
+          "FAILED": 2,
+          "ERROR": 0
+        },
+        "backend/tests/test_event_builder_service.py": {
+          "FAILED": 1,
+          "ERROR": 0
+        },
+        "backend/tests/test_mapping_config_registry.py": {
+          "FAILED": 5,
+          "ERROR": 0
+        },
+        "backend/tests/test_mapping_input_builder.py": {
+          "FAILED": 16,
+          "ERROR": 0
+        },
+        "backend/tests/test_mapping_input_integration.py": {
+          "FAILED": 2,
+          "ERROR": 0
+        },
+        "backend/tests/test_mapping_runtime_integration.py": {
+          "FAILED": 10,
+          "ERROR": 0
+        },
+        "backend/tests/test_parser_integration.py": {
+          "FAILED": 6,
+          "ERROR": 0
+        },
+        "backend/tests/test_payload_decoder.py": {
+          "FAILED": 2,
+          "ERROR": 0
+        },
+        "backend/tests/test_raw_persistence.py": {
+          "FAILED": 2,
+          "ERROR": 0
+        },
+        "backend/tests/test_source_adapter_integration.py": {
+          "FAILED": 2,
+          "ERROR": 0
+        },
+        "backend/tests/test_source_persistence.py": {
+          "FAILED": 1,
+          "ERROR": 0
+        },
+        "backend/tests/test_text_parser.py": {
+          "FAILED": 1,
+          "ERROR": 0
+        },
+        "backend/tests/test_validation_gate.py": {
+          "FAILED": 1,
+          "ERROR": 0
+        }
+      },
+      "skip_reasons": [
+        "SKIPPED [2] backend\\tests\\test_event_builder_integration.py:249: Set SOC_TEST_RUSSELL_SAMPLE to run the optional archive fixture",
+        "SKIPPED [1] backend\\tests\\test_graph_projection_integration.py:118: Set SOC_TEST_GRAPH_SCHEMA_NEO4J=1 to use a disposable Neo4j container",
+        "SKIPPED [1] backend\\tests\\test_graph_projection_integration.py:438: Set SOC_TEST_GRAPH_SCHEMA_NEO4J=1 to use a disposable Neo4j container",
+        "SKIPPED [1] backend\\tests\\test_graph_schema.py:600: Set SOC_TEST_GRAPH_SCHEMA_NEO4J=1 to use a disposable Neo4j container",
+        "SKIPPED [1] backend\\tests\\test_graph_sync_recovery.py:383: Set SOC_TEST_GRAPH_SCHEMA_NEO4J=1 to use a disposable Neo4j container",
+        "SKIPPED [1] backend\\tests\\test_graph_synchronization.py:517: Set SOC_TEST_GRAPH_SCHEMA_NEO4J=1 to use a disposable Neo4j container",
+        "SKIPPED [1] backend\\tests\\test_mapping_input_integration.py:39: Set SOC_TEST_RUSSELL_SAMPLE to run the optional archive fixture",
+        "SKIPPED [1] backend\\tests\\test_mapping_input_integration.py:65: Set SOC_TEST_RUSSELL_ARCHIVE to run the optional archive fixture",
+        "SKIPPED [1] backend\\tests\\test_mapping_runtime_integration.py:571: Set SOC_TEST_RUSSELL_SAMPLE to run the optional archive fixture",
+        "SKIPPED [1] backend\\tests\\test_parser_integration.py:77: Set SOC_TEST_RUSSELL_SAMPLE to run the optional archive fixture",
+        "SKIPPED [1] backend\\tests\\test_parser_integration.py:100: Set SOC_TEST_RUSSELL_ARCHIVE to run the optional archive fixture",
+        "SKIPPED [1] backend\\tests\\test_source_adapter_integration.py:78: Set SOC_TEST_RUSSELL_SAMPLE to run the optional archive fixture"
+      ],
+      "environment_errors_new": 0
+    },
+    "ruff": {
+      "status": "FAIL",
+      "exit_code": 1,
+      "counts": {
+        "I001": 9,
+        "F811": 23,
+        "FURB192": 4
+      },
+      "diagnostics": [
+        {
+          "code": "I001",
+          "path": "backend/src/soc_graphrag/modules/evidence_access/graph.py",
+          "line": 7,
+          "column": 1,
+          "message": "Import block is un-sorted or un-formatted"
+        },
+        {
+          "code": "I001",
+          "path": "backend/src/soc_graphrag/modules/evidence_access/inspector.py",
+          "line": 7,
+          "column": 1,
+          "message": "Import block is un-sorted or un-formatted"
+        },
+        {
+          "code": "I001",
+          "path": "backend/src/soc_graphrag/modules/evidence_access/retrieval.py",
+          "line": 7,
+          "column": 1,
+          "message": "Import block is un-sorted or un-formatted"
+        },
+        {
+          "code": "I001",
+          "path": "backend/src/soc_graphrag/modules/evidence_access/storage.py",
+          "line": 7,
+          "column": 1,
+          "message": "Import block is un-sorted or un-formatted"
+        },
+        {
+          "code": "I001",
+          "path": "backend/tests/test_int09a_data_access.py",
+          "line": 3,
+          "column": 1,
+          "message": "Import block is un-sorted or un-formatted"
+        },
+        {
+          "code": "I001",
+          "path": "backend/tests/test_int09b_graph_query.py",
+          "line": 5,
+          "column": 1,
+          "message": "Import block is un-sorted or un-formatted"
+        },
+        {
+          "code": "I001",
+          "path": "backend/tests/test_int09d_evidence_inspector.py",
+          "line": 3,
+          "column": 1,
+          "message": "Import block is un-sorted or un-formatted"
+        },
+        {
+          "code": "F811",
+          "path": "backend/tests/test_int09d_evidence_inspector.py",
+          "line": 21,
+          "column": 15,
+          "message": "Redefinition of unused `graph` from line 11: `graph` redefined here"
+        },
+        {
+          "code": "F811",
+          "path": "backend/tests/test_int09d_evidence_inspector.py",
+          "line": 25,
+          "column": 10,
+          "message": "Redefinition of unused `graph` from line 11: `graph` redefined here"
+        },
+        {
+          "code": "F811",
+          "path": "backend/tests/test_int09d_evidence_inspector.py",
+          "line": 44,
+          "column": 34,
+          "message": "Redefinition of unused `graph` from line 11: `graph` redefined here"
+        },
+        {
+          "code": "F811",
+          "path": "backend/tests/test_int09d_evidence_inspector.py",
+          "line": 62,
+          "column": 58,
+          "message": "Redefinition of unused `graph` from line 11: `graph` redefined here"
+        },
+        {
+          "code": "F811",
+          "path": "backend/tests/test_int09d_evidence_inspector.py",
+          "line": 71,
+          "column": 50,
+          "message": "Redefinition of unused `graph` from line 11: `graph` redefined here"
+        },
+        {
+          "code": "F811",
+          "path": "backend/tests/test_int09d_evidence_inspector.py",
+          "line": 85,
+          "column": 53,
+          "message": "Redefinition of unused `graph` from line 11: `graph` redefined here"
+        },
+        {
+          "code": "F811",
+          "path": "backend/tests/test_int09d_evidence_inspector.py",
+          "line": 92,
+          "column": 46,
+          "message": "Redefinition of unused `graph` from line 11: `graph` redefined here"
+        },
+        {
+          "code": "F811",
+          "path": "backend/tests/test_int09d_evidence_inspector.py",
+          "line": 100,
+          "column": 67,
+          "message": "Redefinition of unused `graph` from line 11: `graph` redefined here"
+        },
+        {
+          "code": "F811",
+          "path": "backend/tests/test_int09d_evidence_inspector.py",
+          "line": 112,
+          "column": 52,
+          "message": "Redefinition of unused `graph` from line 11: `graph` redefined here"
+        },
+        {
+          "code": "F811",
+          "path": "backend/tests/test_int09d_evidence_inspector.py",
+          "line": 123,
+          "column": 62,
+          "message": "Redefinition of unused `graph` from line 11: `graph` redefined here"
+        },
+        {
+          "code": "F811",
+          "path": "backend/tests/test_int09d_evidence_inspector.py",
+          "line": 137,
+          "column": 72,
+          "message": "Redefinition of unused `graph` from line 11: `graph` redefined here"
+        },
+        {
+          "code": "F811",
+          "path": "backend/tests/test_int09d_evidence_inspector.py",
+          "line": 154,
+          "column": 44,
+          "message": "Redefinition of unused `graph` from line 11: `graph` redefined here"
+        },
+        {
+          "code": "F811",
+          "path": "backend/tests/test_int09d_evidence_inspector.py",
+          "line": 165,
+          "column": 57,
+          "message": "Redefinition of unused `graph` from line 11: `graph` redefined here"
+        },
+        {
+          "code": "F811",
+          "path": "backend/tests/test_int09d_evidence_inspector.py",
+          "line": 172,
+          "column": 47,
+          "message": "Redefinition of unused `graph` from line 11: `graph` redefined here"
+        },
+        {
+          "code": "F811",
+          "path": "backend/tests/test_int09d_evidence_inspector.py",
+          "line": 185,
+          "column": 58,
+          "message": "Redefinition of unused `graph` from line 11: `graph` redefined here"
+        },
+        {
+          "code": "F811",
+          "path": "backend/tests/test_int09d_evidence_inspector.py",
+          "line": 197,
+          "column": 49,
+          "message": "Redefinition of unused `graph` from line 11: `graph` redefined here"
+        },
+        {
+          "code": "F811",
+          "path": "backend/tests/test_int09d_evidence_inspector.py",
+          "line": 206,
+          "column": 33,
+          "message": "Redefinition of unused `graph` from line 11: `graph` redefined here"
+        },
+        {
+          "code": "F811",
+          "path": "backend/tests/test_int09d_evidence_inspector.py",
+          "line": 219,
+          "column": 40,
+          "message": "Redefinition of unused `setup` from line 11: `setup` redefined here"
+        },
+        {
+          "code": "F811",
+          "path": "backend/tests/test_int09d_evidence_inspector.py",
+          "line": 219,
+          "column": 47,
+          "message": "Redefinition of unused `engine` from line 11: `engine` redefined here"
+        },
+        {
+          "code": "F811",
+          "path": "backend/tests/test_int09d_evidence_inspector.py",
+          "line": 244,
+          "column": 51,
+          "message": "Redefinition of unused `setup` from line 11: `setup` redefined here"
+        },
+        {
+          "code": "F811",
+          "path": "backend/tests/test_int09d_evidence_inspector.py",
+          "line": 244,
+          "column": 58,
+          "message": "Redefinition of unused `engine` from line 11: `engine` redefined here"
+        },
+        {
+          "code": "F811",
+          "path": "backend/tests/test_int09d_evidence_inspector.py",
+          "line": 271,
+          "column": 50,
+          "message": "Redefinition of unused `setup` from line 11: `setup` redefined here"
+        },
+        {
+          "code": "F811",
+          "path": "backend/tests/test_int09d_evidence_inspector.py",
+          "line": 271,
+          "column": 57,
+          "message": "Redefinition of unused `engine` from line 11: `engine` redefined here"
+        },
+        {
+          "code": "I001",
+          "path": "scripts/verify-int09b-graph-query.py",
+          "line": 3,
+          "column": 1,
+          "message": "Import block is un-sorted or un-formatted"
+        },
+        {
+          "code": "FURB192",
+          "path": "scripts/verify-int09b-graph-query.py",
+          "line": 112,
+          "column": 16,
+          "message": "Prefer `min` over `sorted()` to compute the minimum value in a sequence"
+        },
+        {
+          "code": "FURB192",
+          "path": "scripts/verify-int09b-graph-query.py",
+          "line": 114,
+          "column": 24,
+          "message": "Prefer `min` over `sorted()` to compute the minimum value in a sequence"
+        },
+        {
+          "code": "FURB192",
+          "path": "scripts/verify-int09c-evidence-retrieval.py",
+          "line": 124,
+          "column": 12,
+          "message": "Prefer `min` over `sorted()` to compute the minimum value in a sequence"
+        },
+        {
+          "code": "I001",
+          "path": "scripts/verify-int09d-evidence-inspector.py",
+          "line": 3,
+          "column": 1,
+          "message": "Import block is un-sorted or un-formatted"
+        },
+        {
+          "code": "FURB192",
+          "path": "scripts/verify-int09d-evidence-inspector.py",
+          "line": 107,
+          "column": 15,
+          "message": "Prefer `min` over `sorted()` to compute the minimum value in a sequence"
+        }
+      ]
+    },
+    "git_diff_check": "PASS",
+    "git_diff_cached_check": "PASS"
+  },
+  "live_verifiers": [
+    {
+      "stage": "A",
+      "returncode": 0,
+      "wall_s": 3.02,
+      "command": [
+        "D:\\soc-graphrag\\backend\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/verify-int09a-data-access.py",
+        "--expect-database",
+        "data/metadata/soc-graphrag.sqlite3",
+        "--baseline",
+        "docs/kg_int01d_final_graph.json",
+        "--environment-id",
+        "0e94a8d0-f33d-4732-a903-000000000001",
+        "--expected-baseline-sha256",
+        "735ef1c5bd7f0b8db2cd0fe31b77cac422cae1fc59a3e4f03698737ee2d6748d",
+        "--provenance",
+        "D:/SOC-Datasets/russellmitchell_development/provenance.jsonl",
+        "--expected-provenance-sha256",
+        "efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49"
+      ],
+      "result": {
+        "baseline_sha256": "735ef1c5bd7f0b8db2cd0fe31b77cac422cae1fc59a3e4f03698737ee2d6748d",
+        "database": "D:\\soc-graphrag\\data\\metadata\\soc-graphrag.sqlite3",
+        "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+        "manifest_digest_matches": 266,
+        "mode": "read-only",
+        "normalized_verified": 266,
+        "provenance_sha256": "efb18058f3c999454fe334b40971d675999f8178e5b39dca976305c96da2ff49",
+        "raw_verified": 266,
+        "scope_reads_verified": 266,
+        "status": "PASS",
+        "validation_statuses": {
+          "VALID": 256,
+          "VALID_WITH_WARNINGS": 10
+        }
+      }
+    },
+    {
+      "stage": "B",
+      "returncode": 0,
+      "wall_s": 36.88,
+      "command": [
+        "D:\\soc-graphrag\\backend\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/verify-int09b-graph-query.py",
+        "--expect-database",
+        "data/metadata/soc-graphrag.sqlite3",
+        "--baseline",
+        "docs/kg_int01d_final_graph.json",
+        "--replay-plan",
+        "resources/source_registry/development-ds02-scopes.json",
+        "--replay-dataset",
+        "D:/SOC-Datasets/russellmitchell_development"
+      ],
+      "result": {
+        "status": "PASS",
+        "mode": "read-only",
+        "target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+        "environment_id": "0e94a8d0-f33d-4732-a903-000000000001",
+        "events_verified": 266,
+        "entities_verified": 66,
+        "relationships_verified": 437,
+        "aggregate_groups": {
+          "class_uid": {
+            "2004": 9,
+            "3002": 87,
+            "4001": 52,
+            "4002": 96,
+            "4003": 22
+          },
+          "source_id": {
+            "07cdda9a-0e4d-41f4-b33f-51ea89e40dba": 6,
+            "07f3c0f2-9852-4d6d-8b03-ad0f3e3f6547": 6,
+            "40601fef-5b79-48ac-bfbf-3fc74dcc03df": 96,
+            "556f6375-95e1-439a-a7a4-93b0bf161a0f": 15,
+            "5c7834de-2fc7-4955-92f5-b121425ae1f6": 3,
+            "61fa9eff-0efc-4312-9936-34382c2bad1e": 15,
+            "64b0fd9b-26fe-415e-9f7c-86c4f4270fad": 9,
+            "66b163ec-9c1a-4083-8c1a-f16e9abf8516": 6,
+            "688c9cdc-ec15-412f-af85-64ec97596892": 26,
+            "6d20243e-1be9-48dc-a63e-ec58ccc1d171": 37,
+            "735591b5-3192-4084-8add-323094598852": 6,
+            "899eeb45-e4f5-4ac7-9df4-03fbbd9d7175": 7,
+            "8c0d2749-91d1-44ff-8529-704f1a601873": 6,
+            "98c99cf1-a515-41cd-8f97-0a7ad0d09576": 7,
+            "cd9fcc23-f8f0-4b85-a98d-2fab2e597631": 5,
+            "d48bcac2-48d2-4a99-be95-2ae3f2415c7c": 13,
+            "df184011-3d04-4ef2-92a2-dcd52bfe3830": 3
+          },
+          "source_event_type": {
+            "alert": 9,
+            "dns": 22,
+            "flow": 52,
+            "http_request": 96,
+            "ssh_login_accepted": 29,
+            "user_acct": 28,
+            "user_auth": 7,
+            "user_start": 23
+          }
+        },
+        "filtered_expansions_verified": 66,
+        "hub_distinct_event_count": 78,
+        "aggregate_budget_rejected": true,
+        "durable_state_preserved": true,
+        "target_audit": {
+          "target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "confirmed": 266,
+          "present": 266,
+          "pending": 0,
+          "findings": []
+        },
+        "baseline_sha256": "735ef1c5bd7f0b8db2cd0fe31b77cac422cae1fc59a3e4f03698737ee2d6748d",
+        "runtime_policy_sha256": "e44339243b16d178f3dea9f6ebf74d3183cb6e1d99000870599e263a19f528c4"
+      }
+    },
+    {
+      "stage": "C",
+      "returncode": 0,
+      "wall_s": 29.59,
+      "command": [
+        "D:\\soc-graphrag\\backend\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/verify-int09c-evidence-retrieval.py",
+        "--expect-database",
+        "data/metadata/soc-graphrag.sqlite3",
+        "--baseline",
+        "docs/kg_int01d_final_graph.json",
+        "--replay-plan",
+        "resources/source_registry/development-ds02-scopes.json",
+        "--replay-dataset",
+        "D:/SOC-Datasets/russellmitchell_development"
+      ],
+      "result": {
+        "status": "PASS",
+        "mode": "read-only",
+        "bundle_version": "evidence-bundle-1.0.0",
+        "events_verified": 266,
+        "raw_records_verified": 266,
+        "entities_verified": 66,
+        "relationships_verified": 437,
+        "validation_statuses": {
+          "VALID": 256,
+          "VALID_WITH_WARNINGS": 10
+        },
+        "seed_counts": {
+          "EC.01": 9,
+          "EC.02": 22,
+          "EC.03-O": 29
+        },
+        "match_counts": {
+          "EC.01": 9,
+          "EC.02": 22,
+          "EC.03-O": 6
+        },
+        "strict_blocked": [
+          "EC.03",
+          "EC.04",
+          "EC.05"
+        ],
+        "target_audit": {
+          "target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "confirmed": 266,
+          "present": 266,
+          "pending": 0,
+          "findings": []
+        },
+        "durable_state_preserved": true,
+        "baseline_sha256": "735ef1c5bd7f0b8db2cd0fe31b77cac422cae1fc59a3e4f03698737ee2d6748d",
+        "runtime_policy_sha256": "e44339243b16d178f3dea9f6ebf74d3183cb6e1d99000870599e263a19f528c4"
+      }
+    },
+    {
+      "stage": "D",
+      "returncode": 0,
+      "wall_s": 18.52,
+      "command": [
+        "D:\\soc-graphrag\\backend\\.venv\\Scripts\\python.exe",
+        "-B",
+        "scripts/verify-int09d-evidence-inspector.py",
+        "--expect-database",
+        "data/metadata/soc-graphrag.sqlite3",
+        "--baseline",
+        "docs/kg_int01d_final_graph.json",
+        "--replay-plan",
+        "resources/source_registry/development-ds02-scopes.json",
+        "--replay-dataset",
+        "D:/SOC-Datasets/russellmitchell_development"
+      ],
+      "result": {
+        "status": "PASS",
+        "mode": "read-only",
+        "trace_version": "evidence-trace-1.0.0",
+        "events_verified": 266,
+        "lineage_hashes_recomputed": 266,
+        "raw_records_verified": 266,
+        "entities_verified": 66,
+        "relationships_verified": 437,
+        "validation_statuses": {
+          "VALID": 256,
+          "VALID_WITH_WARNINGS": 10
+        },
+        "scope_statuses": {
+          "VERIFIED_REPLAY_SCOPE": 266
+        },
+        "target_audit": {
+          "target_id": "60a50675-09bb-453e-9d62-1025f7c16aff",
+          "confirmed": 266,
+          "present": 266,
+          "pending": 0,
+          "findings": []
+        },
+        "durable_state_preserved": true,
+        "baseline_sha256": "735ef1c5bd7f0b8db2cd0fe31b77cac422cae1fc59a3e4f03698737ee2d6748d",
+        "runtime_policy_sha256": "e44339243b16d178f3dea9f6ebf74d3183cb6e1d99000870599e263a19f528c4"
+      }
+    }
+  ],
+  "integrated_chain": {
+    "status": "PASS",
+    "cases": {
+      "2004": {
+        "record_id": "fa5bc5c3-56f8-53be-9994-a86355068927",
+        "verified": true
+      },
+      "3002": {
+        "record_id": "e27c1a8f-0dd4-584d-a06d-89b9aad2b201",
+        "verified": true
+      },
+      "4001": {
+        "record_id": "4cd53c0a-3d85-539d-b3a5-08262d3c0045",
+        "verified": true
+      },
+      "4002": {
+        "record_id": "a0b951fe-7652-59c8-bc64-95d2557aeed0",
+        "verified": true
+      },
+      "4003": {
+        "record_id": "160bc4d5-14a9-52bb-a8ed-21139875452e",
+        "verified": true
+      }
+    },
+    "validations": "Native graph content canonicalized for JSON ISO temporal values; exact raw references and observations validated at the bundle's declared fields, plus normalized payload, source/environment, trace scope, fingerprint and SHA-256 of original bytes."
+  },
+  "tracebacks": {
+    "live_verifiers": [],
+    "new_pytest_failures": [],
+    "diagnostic_script_initial_attempts": [
+      "Traceback (most recent call last):\r\n  File \"<stdin>\", line 35, in <module>\r\nAssertionError",
+      "Traceback (most recent call last):\r\n  File \"<stdin>\", line 36, in <module>\r\nAssertionError"
+    ],
+    "diagnostic_resolution": "Ad hoc comparison initially used identical native graph and bundle representations. Adjusted only the inline comparison to verify reference/observation locations and ISO dates under published contract. Final five-class chain passed."
+  },
+  "restrictions": {
+    "created_database_or_container": false,
+    "new_job": false,
+    "replayed": false,
+    "policy_or_schema_changed": false,
+    "business_code_changed": false,
+    "commit": false,
+    "int09e_started": false
+  }
+}
