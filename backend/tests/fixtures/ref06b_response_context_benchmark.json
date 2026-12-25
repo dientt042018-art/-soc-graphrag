@@ -1,0 +1,556 @@
+{
+  "benchmark_version": "ref06b-context-quality-v1",
+  "data_classification": "SYNTHETIC_TEST_FIXTURES_ONLY",
+  "provider": "NOT_RUN",
+  "purpose": "Offline context A/B/C comparison input; B is a stored E2-style text projection, not a production generation engine.",
+  "cases": {
+    "count": {
+      "question": "Có bao nhiêu cảnh báo trong phạm vi đã kiểm tra?",
+      "mode": "QUERY",
+      "A_pre_ref06b_response_context": {
+        "mode": "QUERY",
+        "question": "Có bao nhiêu cảnh báo trong phạm vi đã kiểm tra?",
+        "context_truncated": false,
+        "limitations": [
+          "CLOUD_PROJECTION_OMITS_IDENTIFIERS_AND_FREE_TEXT_EVIDENCE",
+          "NO_SESSION_SNAPSHOT"
+        ],
+        "objectives": [
+          {
+            "retrieved_evidence": {
+              "aggregations": 1
+            },
+            "cloud_evidence": {
+              "aggregations": 1
+            },
+            "citations": [
+              "E1"
+            ],
+            "output": "COUNT",
+            "complete": true,
+            "exact_count": 7
+          }
+        ],
+        "evidence": {
+          "E1": {
+            "kind": "aggregations",
+            "exact_count": 7
+          }
+        },
+        "scope": {
+          "sources": "authorized",
+          "scope_selected": false
+        }
+      },
+      "B_e2_style_formatted_evidence": "Question: Có bao nhiêu cảnh báo trong phạm vi đã kiểm tra?\nVerified objectives:\nO01: {\"ref\":\"O01\",\"retrieved_evidence\":{\"aggregations\":1},\"cloud_evidence\":{\"aggregations\":1},\"citations\":[\"E1\"],\"output\":\"COUNT\",\"complete\":true,\"exact_count\":7}\nVerified evidence:\nE1: {\"kind\":\"aggregations\",\"exact_count\":7}",
+      "C_ref06b_response_context": {
+        "mode": "QUERY",
+        "question": "Có bao nhiêu cảnh báo trong phạm vi đã kiểm tra?",
+        "context_truncated": false,
+        "limitations": [
+          "CLOUD_PROJECTION_OMITS_IDENTIFIERS_AND_FREE_TEXT_EVIDENCE",
+          "NO_SESSION_SNAPSHOT"
+        ],
+        "objectives": [
+          {
+            "ref": "O01",
+            "retrieved_evidence": {
+              "aggregations": 1
+            },
+            "cloud_evidence": {
+              "aggregations": 1
+            },
+            "citations": [
+              "E1"
+            ],
+            "output": "COUNT",
+            "complete": true,
+            "exact_count": 7
+          }
+        ],
+        "evidence": {
+          "E1": {
+            "kind": "aggregations",
+            "exact_count": 7
+          }
+        },
+        "scope": {
+          "sources": "authorized",
+          "scope_selected": false
+        }
+      },
+      "sizes": {
+        "A_context_payload_utf8_bytes": 488,
+        "C_context_payload_utf8_bytes": 500,
+        "A_provider_request_estimate_bytes": 2106,
+        "C_provider_request_estimate_bytes": 2361,
+        "B_formatted_evidence_utf8_bytes": 316
+      }
+    },
+    "entities": {
+      "question": "Có những loại thực thể nào?",
+      "mode": "QUERY",
+      "A_pre_ref06b_response_context": {
+        "mode": "QUERY",
+        "question": "Có những loại thực thể nào?",
+        "context_truncated": false,
+        "limitations": [
+          "CLOUD_PROJECTION_OMITS_IDENTIFIERS_AND_FREE_TEXT_EVIDENCE",
+          "NO_SESSION_SNAPSHOT"
+        ],
+        "objectives": [
+          {
+            "retrieved_evidence": {
+              "entities": 1
+            },
+            "cloud_evidence": {
+              "entities": 1
+            },
+            "citations": [
+              "E1"
+            ],
+            "output": "ENTITIES",
+            "complete": true
+          }
+        ],
+        "evidence": {
+          "E1": {
+            "kind": "entities",
+            "entity_type": "IPAddress",
+            "entity_ref": "IP_01"
+          }
+        },
+        "scope": {
+          "sources": "authorized",
+          "scope_selected": false
+        }
+      },
+      "B_e2_style_formatted_evidence": "Question: Có những loại thực thể nào?\nVerified objectives:\nO01: {\"ref\":\"O01\",\"retrieved_evidence\":{\"entities\":1},\"cloud_evidence\":{\"entities\":1},\"citations\":[\"E1\"],\"output\":\"ENTITIES\",\"complete\":true}\nVerified evidence:\nE1: {\"kind\":\"entities\",\"entity_type\":\"IPAddress\",\"entity_ref\":\"IP_01\"}",
+      "C_ref06b_response_context": {
+        "mode": "QUERY",
+        "question": "Có những loại thực thể nào?",
+        "context_truncated": false,
+        "limitations": [
+          "CLOUD_PROJECTION_OMITS_IDENTIFIERS_AND_FREE_TEXT_EVIDENCE",
+          "NO_SESSION_SNAPSHOT"
+        ],
+        "objectives": [
+          {
+            "ref": "O01",
+            "retrieved_evidence": {
+              "entities": 1
+            },
+            "cloud_evidence": {
+              "entities": 1
+            },
+            "citations": [
+              "E1"
+            ],
+            "output": "ENTITIES",
+            "complete": true
+          }
+        ],
+        "evidence": {
+          "E1": {
+            "kind": "entities",
+            "entity_type": "IPAddress",
+            "entity_ref": "IP_01"
+          }
+        },
+        "scope": {
+          "sources": "authorized",
+          "scope_selected": false
+        }
+      },
+      "sizes": {
+        "A_context_payload_utf8_bytes": 472,
+        "C_context_payload_utf8_bytes": 484,
+        "A_provider_request_estimate_bytes": 2090,
+        "C_provider_request_estimate_bytes": 2345,
+        "B_formatted_evidence_utf8_bytes": 300
+      }
+    },
+    "correlation": {
+      "question": "Căn cứ của tương quan Alert và Flow là gì?",
+      "mode": "QUERY",
+      "A_pre_ref06b_response_context": {
+        "mode": "QUERY",
+        "question": "Căn cứ của tương quan Alert và Flow là gì?",
+        "context_truncated": false,
+        "limitations": [
+          "CLOUD_PROJECTION_OMITS_IDENTIFIERS_AND_FREE_TEXT_EVIDENCE",
+          "NO_SESSION_SNAPSHOT"
+        ],
+        "objectives": [
+          {
+            "retrieved_evidence": {
+              "correlations": 1,
+              "events": 2
+            },
+            "cloud_evidence": {
+              "correlations": 1,
+              "events": 2
+            },
+            "citations": [
+              "E1",
+              "E2",
+              "E3"
+            ],
+            "output": "CORRELATIONS",
+            "complete": true
+          }
+        ],
+        "evidence": {
+          "E1": {
+            "kind": "correlations",
+            "rule": "EC.01",
+            "outcome": "IDENTIFIER_MATCH_MS",
+            "seed": "E2",
+            "match": "E3"
+          },
+          "E2": {
+            "kind": "events",
+            "class_uid": 2004,
+            "event_type": "alert",
+            "analytic_uid": "2024364"
+          },
+          "E3": {
+            "kind": "events",
+            "class_uid": 4001,
+            "event_type": "flow"
+          }
+        },
+        "scope": {
+          "sources": "authorized",
+          "scope_selected": false
+        }
+      },
+      "B_e2_style_formatted_evidence": "Question: Căn cứ của tương quan Alert và Flow là gì?\nVerified objectives:\nO01: {\"ref\":\"O01\",\"retrieved_evidence\":{\"correlations\":1,\"events\":2},\"cloud_evidence\":{\"correlations\":1,\"events\":2},\"citations\":[\"E1\",\"E2\",\"E3\"],\"output\":\"CORRELATIONS\",\"complete\":true}\nVerified evidence:\nE1: {\"kind\":\"correlations\",\"rule\":\"EC.01\",\"outcome\":\"IDENTIFIER_MATCH_MS\",\"seed\":\"E2\",\"match\":\"E3\"}\nE2: {\"kind\":\"events\",\"class_uid\":2004,\"event_type\":\"alert\",\"analytic_uid\":\"2024364\"}\nE3: {\"kind\":\"events\",\"class_uid\":4001,\"event_type\":\"flow\"}",
+      "C_ref06b_response_context": {
+        "mode": "QUERY",
+        "question": "Căn cứ của tương quan Alert và Flow là gì?",
+        "context_truncated": false,
+        "limitations": [
+          "CLOUD_PROJECTION_OMITS_IDENTIFIERS_AND_FREE_TEXT_EVIDENCE",
+          "NO_SESSION_SNAPSHOT"
+        ],
+        "objectives": [
+          {
+            "ref": "O01",
+            "retrieved_evidence": {
+              "correlations": 1,
+              "events": 2
+            },
+            "cloud_evidence": {
+              "correlations": 1,
+              "events": 2
+            },
+            "citations": [
+              "E1",
+              "E2",
+              "E3"
+            ],
+            "output": "CORRELATIONS",
+            "complete": true
+          }
+        ],
+        "evidence": {
+          "E1": {
+            "kind": "correlations",
+            "rule": "EC.01",
+            "outcome": "IDENTIFIER_MATCH_MS",
+            "seed": "E2",
+            "match": "E3"
+          },
+          "E2": {
+            "kind": "events",
+            "class_uid": 2004,
+            "event_type": "alert",
+            "analytic_uid": "2024364"
+          },
+          "E3": {
+            "kind": "events",
+            "class_uid": 4001,
+            "event_type": "flow"
+          }
+        },
+        "scope": {
+          "sources": "authorized",
+          "scope_selected": false
+        }
+      },
+      "sizes": {
+        "A_context_payload_utf8_bytes": 706,
+        "C_context_payload_utf8_bytes": 718,
+        "A_provider_request_estimate_bytes": 2324,
+        "C_provider_request_estimate_bytes": 2579,
+        "B_formatted_evidence_utf8_bytes": 532
+      }
+    },
+    "UC.01": {
+      "question": "Tóm tắt cuộc điều tra dấu hiệu dò quét.",
+      "mode": "INVESTIGATION",
+      "A_pre_ref06b_response_context": {
+        "mode": "INVESTIGATION",
+        "question": "Tóm tắt cuộc điều tra dấu hiệu dò quét.",
+        "context_truncated": false,
+        "limitations": [
+          "CLOUD_PROJECTION_OMITS_IDENTIFIERS_AND_FREE_TEXT_EVIDENCE",
+          "NO_SESSION_SNAPSHOT"
+        ],
+        "objectives": [
+          {
+            "retrieved_evidence": {
+              "events": 2,
+              "correlations": 1
+            },
+            "cloud_evidence": {
+              "events": 2,
+              "correlations": 1
+            },
+            "citations": [
+              "E1",
+              "E2",
+              "E3"
+            ],
+            "output": "EVENTS",
+            "complete": true
+          }
+        ],
+        "evidence": {
+          "E1": {
+            "kind": "events",
+            "class_uid": 2004,
+            "event_type": "alert",
+            "analytic_uid": "2024364"
+          },
+          "E2": {
+            "kind": "correlations",
+            "rule": "EC.01",
+            "outcome": "IDENTIFIER_MATCH_MS",
+            "seed": "E1",
+            "match": "E3"
+          },
+          "E3": {
+            "kind": "events",
+            "class_uid": 4001,
+            "event_type": "flow"
+          }
+        },
+        "scope": {
+          "sources": "authorized",
+          "scope_selected": false
+        },
+        "hypotheses": [
+          {
+            "id": "H01",
+            "status": "SUPPORTED",
+            "coverage": "COMPLETE_FOR_REQUIREMENTS",
+            "conditions": [
+              {
+                "requirement": "APPROVED_ALERT_SIGNATURE",
+                "expected": true,
+                "observed": true,
+                "met": true
+              },
+              {
+                "requirement": "EC01_MATCHING_FLOW",
+                "expected": true,
+                "observed": true,
+                "met": true
+              }
+            ],
+            "missing": [],
+            "citations": [
+              "E1",
+              "E2",
+              "E3"
+            ],
+            "contradicting_citations": []
+          }
+        ]
+      },
+      "B_e2_style_formatted_evidence": "Question: Tóm tắt cuộc điều tra dấu hiệu dò quét.\nVerified objectives:\nO01: {\"ref\":\"O01\",\"retrieved_evidence\":{\"events\":2,\"correlations\":1},\"cloud_evidence\":{\"events\":2,\"correlations\":1},\"citations\":[\"E1\",\"E2\",\"E3\"],\"output\":\"EVENTS\",\"complete\":true}\nVerified evidence:\nE1: {\"kind\":\"events\",\"class_uid\":2004,\"event_type\":\"alert\",\"analytic_uid\":\"2024364\"}\nE2: {\"kind\":\"correlations\",\"rule\":\"EC.01\",\"outcome\":\"IDENTIFIER_MATCH_MS\",\"seed\":\"E1\",\"match\":\"E3\"}\nE3: {\"kind\":\"events\",\"class_uid\":4001,\"event_type\":\"flow\"}",
+      "C_ref06b_response_context": {
+        "mode": "INVESTIGATION",
+        "question": "Tóm tắt cuộc điều tra dấu hiệu dò quét.",
+        "context_truncated": false,
+        "limitations": [
+          "CLOUD_PROJECTION_OMITS_IDENTIFIERS_AND_FREE_TEXT_EVIDENCE",
+          "NO_SESSION_SNAPSHOT"
+        ],
+        "objectives": [
+          {
+            "ref": "O01",
+            "retrieved_evidence": {
+              "events": 2,
+              "correlations": 1
+            },
+            "cloud_evidence": {
+              "events": 2,
+              "correlations": 1
+            },
+            "citations": [
+              "E1",
+              "E2",
+              "E3"
+            ],
+            "output": "EVENTS",
+            "complete": true
+          }
+        ],
+        "evidence": {
+          "E1": {
+            "kind": "events",
+            "class_uid": 2004,
+            "event_type": "alert",
+            "analytic_uid": "2024364"
+          },
+          "E2": {
+            "kind": "correlations",
+            "rule": "EC.01",
+            "outcome": "IDENTIFIER_MATCH_MS",
+            "seed": "E1",
+            "match": "E3"
+          },
+          "E3": {
+            "kind": "events",
+            "class_uid": 4001,
+            "event_type": "flow"
+          }
+        },
+        "scope": {
+          "sources": "authorized",
+          "scope_selected": false
+        },
+        "hypotheses": [
+          {
+            "id": "H01",
+            "status": "SUPPORTED",
+            "coverage": "COMPLETE_FOR_REQUIREMENTS",
+            "conditions": [
+              {
+                "requirement": "APPROVED_ALERT_SIGNATURE",
+                "expected": true,
+                "observed": true,
+                "met": true
+              },
+              {
+                "requirement": "EC01_MATCHING_FLOW",
+                "expected": true,
+                "observed": true,
+                "met": true
+              }
+            ],
+            "missing": [],
+            "citations": [
+              "E1",
+              "E2",
+              "E3"
+            ],
+            "contradicting_citations": []
+          }
+        ]
+      },
+      "sizes": {
+        "A_context_payload_utf8_bytes": 1049,
+        "C_context_payload_utf8_bytes": 1061,
+        "A_provider_request_estimate_bytes": 3345,
+        "C_provider_request_estimate_bytes": 3600,
+        "B_formatted_evidence_utf8_bytes": 527
+      }
+    },
+    "UC.02": {
+      "question": "Tóm tắt hoạt động xác thực đã quan sát.",
+      "mode": "INVESTIGATION",
+      "A_pre_ref06b_response_context": {
+        "mode": "INVESTIGATION",
+        "question": "Tóm tắt hoạt động xác thực đã quan sát.",
+        "context_truncated": false,
+        "limitations": [
+          "CLOUD_PROJECTION_OMITS_IDENTIFIERS_AND_FREE_TEXT_EVIDENCE",
+          "NO_SESSION_SNAPSHOT"
+        ],
+        "objectives": [
+          {
+            "retrieved_evidence": {
+              "events": 1
+            },
+            "cloud_evidence": {
+              "events": 1
+            },
+            "citations": [
+              "E1"
+            ],
+            "output": "EVENTS",
+            "complete": true
+          }
+        ],
+        "evidence": {
+          "E1": {
+            "kind": "events",
+            "class_uid": 3002,
+            "event_type": "ssh_login_accepted"
+          }
+        },
+        "scope": {
+          "sources": "authorized",
+          "scope_selected": false
+        },
+        "hypotheses": []
+      },
+      "B_e2_style_formatted_evidence": "Question: Tóm tắt hoạt động xác thực đã quan sát.\nVerified objectives:\nO01: {\"ref\":\"O01\",\"retrieved_evidence\":{\"events\":1},\"cloud_evidence\":{\"events\":1},\"citations\":[\"E1\"],\"output\":\"EVENTS\",\"complete\":true}\nVerified evidence:\nE1: {\"kind\":\"events\",\"class_uid\":3002,\"event_type\":\"ssh_login_accepted\"}",
+      "C_ref06b_response_context": {
+        "mode": "INVESTIGATION",
+        "question": "Tóm tắt hoạt động xác thực đã quan sát.",
+        "context_truncated": false,
+        "limitations": [
+          "CLOUD_PROJECTION_OMITS_IDENTIFIERS_AND_FREE_TEXT_EVIDENCE",
+          "NO_SESSION_SNAPSHOT"
+        ],
+        "objectives": [
+          {
+            "ref": "O01",
+            "retrieved_evidence": {
+              "events": 1
+            },
+            "cloud_evidence": {
+              "events": 1
+            },
+            "citations": [
+              "E1"
+            ],
+            "output": "EVENTS",
+            "complete": true
+          }
+        ],
+        "evidence": {
+          "E1": {
+            "kind": "events",
+            "class_uid": 3002,
+            "event_type": "ssh_login_accepted"
+          }
+        },
+        "scope": {
+          "sources": "authorized",
+          "scope_selected": false
+        },
+        "hypotheses": []
+      },
+      "sizes": {
+        "A_context_payload_utf8_bytes": 508,
+        "C_context_payload_utf8_bytes": 520,
+        "A_provider_request_estimate_bytes": 2787,
+        "C_provider_request_estimate_bytes": 3042,
+        "B_formatted_evidence_utf8_bytes": 312
+      }
+    }
+  },
+  "prompt_bytes": {
+    "QUERY_before": 1499,
+    "QUERY_after": 1742,
+    "INVESTIGATION_before": 1838,
+    "INVESTIGATION_after": 2081,
+    "delta_each_mode": 243
+  }
+}

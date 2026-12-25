@@ -2,23 +2,25 @@ from collections.abc import Callable
 from time import perf_counter
 
 from soc_graphrag.infrastructure.llm import GeminiClient, StructuredClient
-from soc_graphrag.modules.evidence_reasoning import InvestigationOrchestrator
-from soc_graphrag.modules.evidence_reasoning.hypothesis_generation import (
-    HypothesisGenerationService,
-)
-from soc_graphrag.modules.query_understanding.models import (
+from soc_graphrag.modules.graph_retrieval.executor import EvidenceService
+from soc_graphrag.modules.graph_retrieval.models import RetrievalBudget
+from soc_graphrag.modules.graph_retrieval.service import RetrievalService
+from soc_graphrag.modules.graphrag.query_models import (
+    Mode,
     QueryRequest,
     State,
     TrustedContext,
 )
-from soc_graphrag.modules.query_understanding.service import QueryUnderstandingService
-from soc_graphrag.modules.response_generation import ResponseService
-from soc_graphrag.modules.response_generation.context_builder import (
-    _GRAPH_ID,
-    _SECRET,
-    build_context,
+from soc_graphrag.modules.graphrag.query_understanding import QueryUnderstandingService
+from soc_graphrag.modules.investigation import InvestigationOrchestrator
+from soc_graphrag.modules.investigation.hypothesis_generation import (
+    HypothesisGenerationService,
 )
-from soc_graphrag.modules.retrieval_execution.executor import EvidenceService
+from soc_graphrag.modules.investigation.models import (
+    ReasoningResult,
+    RetrievalStage,
+)
+from soc_graphrag.modules.response_generation import ResponseService
 
 from .context import ContextCatalog, ContextError
 from .models import GraphRAGRequest, GraphRAGResult, RunMetrics
@@ -38,7 +40,7 @@ class GraphRAGService:
         max_output_bytes: int = 24_000,
     ):
         self.catalog, self.evidence = catalog, evidence
-        self.query = QueryUnderstandingService(client, repair=False)
+        self.query = QueryUnderstandingService(client)
         self.response = ResponseService(
             client,
             provider=provider,
@@ -48,13 +50,41 @@ class GraphRAGService:
         )
         self.live = provider == "gemini" or isinstance(client, GeminiClient)
         self.cloud_approved = cloud_approved
-        self.hypotheses = HypothesisGenerationService(
-            client,
-            project=build_context,
-            cloud_approved=cloud_approved or not self.live,
-            max_input_bytes=max_input_bytes,
-            max_output_bytes=max_output_bytes,
-        )
+        self.client = client
+        self.max_input_bytes = max_input_bytes
+        self.max_output_bytes = max_output_bytes
+
+    def _run_query(
+        self, request: QueryRequest, evidence: EvidenceService, budget: RetrievalBudget
+    ) -> ReasoningResult:
+        query = self.query.understand(request)
+        # Query does not load an investigation catalog. The legacy field stays a string.
+        common = {
+            "query": query,
+            "catalog_version": "",
+            "max_tool_calls": budget.max_tool_calls,
+        }
+        if query.request != request or query.mode is not request.context.mode:
+            diagnostics = ("QUERY_CONTEXT_MISMATCH",)
+        elif query.status is not State.READY:
+            diagnostics = (query.provider_error or query.reason or "QUERY_NOT_READY",)
+        else:
+            planned, execution = RetrievalService(evidence).execute(
+                query, budget=budget
+            )
+            if execution is not None:
+                return ReasoningResult(
+                    status=execution.status,
+                    stages=(
+                        RetrievalStage(
+                            number=1, plan=planned.plan, execution=execution
+                        ),
+                    ),
+                    tool_calls=execution.budget.tool_calls,
+                    **common,
+                )
+            diagnostics = (planned.reason,)
+        return ReasoningResult(status="BLOCKED", diagnostics=diagnostics, **common)
 
     def run(self, request: GraphRAGRequest) -> GraphRAGResult:
         started = perf_counter()
@@ -76,10 +106,6 @@ class GraphRAGService:
             return result(
                 "BLOCKED", diagnostic="CLOUD_APPROVAL_REQUIRED", context=context
             )
-        if self.live and (
-            _SECRET.search(request.question) or _GRAPH_ID.search(request.question)
-        ):
-            return result("BLOCKED", diagnostic="QUESTION_WITHHELD", context=context)
         try:
             evidence = self.evidence(context)
         except ContextError as exc:
@@ -91,15 +117,30 @@ class GraphRAGService:
             return result(
                 "BLOCKED", diagnostic="TARGET_CONTEXT_MISMATCH", context=context
             )
-        reasoning = InvestigationOrchestrator(
-            self.query.understand,
-            evidence,
-            budget=request.budget,
-            generate_hypotheses=self.hypotheses.generate,
-        ).run(
-            QueryRequest(question=request.question, context=context, time=request.time)
+        query_request = QueryRequest(
+            question=request.question, context=context, time=request.time
         )
-        response = self.response.generate(reasoning)
+        if context.mode is Mode.QUERY:
+            reasoning = self._run_query(query_request, evidence, request.budget)
+        else:
+            hypotheses = HypothesisGenerationService(
+                self.client,
+                cloud_approved=self.cloud_approved or not self.live,
+                max_input_bytes=self.max_input_bytes,
+            )
+            reasoning = InvestigationOrchestrator(
+                self.query.understand,
+                evidence,
+                budget=request.budget,
+                generate_hypotheses=hypotheses.generate,
+            ).run(query_request)
+        response = self.response.generate(
+            reasoning.query,
+            reasoning.stages,
+            reasoning.status,
+            hypotheses=reasoning.hypotheses,
+            assessments=reasoning.assessments,
+        )
         stages = {s.number: s.execution for s in reasoning.stages}
         invalid_citation = False
         for citation in response.citations:

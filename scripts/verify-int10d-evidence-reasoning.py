@@ -14,16 +14,10 @@ from neo4j.exceptions import DriverError, Neo4jError
 from soc_graphrag.core.config import PROJECT_ROOT, Settings
 from soc_graphrag.infrastructure.neo4j import open_driver
 from soc_graphrag.infrastructure.sqlite import SQLiteDatabase
-from soc_graphrag.modules.evidence_access.graph import GraphQueryService
-from soc_graphrag.modules.evidence_access.retrieval import EvidenceRetrievalService
-from soc_graphrag.modules.evidence_reasoning import InvestigationOrchestrator
-from soc_graphrag.modules.evidence_reasoning.hypothesis_generation import (
-    HypothesisGenerationService,
-)
-from soc_graphrag.modules.knowledge_graph.mapping_v21 import GraphMappingEngine
-from soc_graphrag.modules.knowledge_graph.runtime_sync_v21 import RuntimeSyncService
-from soc_graphrag.modules.query_understanding.business_evaluation import OracleClient
-from soc_graphrag.modules.query_understanding.models import (
+from soc_graphrag.modules.graph_retrieval.graph import GraphQueryService
+from soc_graphrag.modules.graph_retrieval.retrieval import EvidenceRetrievalService
+from soc_graphrag.modules.graphrag.business_evaluation import OracleClient
+from soc_graphrag.modules.graphrag.query_models import (
     Constraints,
     Interpretation,
     LiteralSubject,
@@ -33,7 +27,13 @@ from soc_graphrag.modules.query_understanding.models import (
     QueryRequest,
     TrustedContext,
 )
-from soc_graphrag.modules.query_understanding.service import QueryUnderstandingService
+from soc_graphrag.modules.graphrag.query_understanding import QueryUnderstandingService
+from soc_graphrag.modules.investigation import InvestigationOrchestrator
+from soc_graphrag.modules.investigation.hypothesis_generation import (
+    HypothesisGenerationService,
+)
+from soc_graphrag.modules.knowledge_graph.mapping_v21 import GraphMappingEngine
+from soc_graphrag.modules.knowledge_graph.runtime_sync_v21 import RuntimeSyncService
 from soc_graphrag.modules.response_generation.context_builder import build_context
 from soc_graphrag.modules.source_registry.scope import load_scope_plan
 
@@ -56,10 +56,8 @@ def case(service, scope, subject, question, event_type):
     )
     initial = Objective(
         objective_id="survey",
-        goal="Retrieve relevant events",
         subjects=(subject,),
         constraints=Constraints(source_event_type=event_type),
-        depends_on=(),
         expected_output=Output.EVENTS,
     )
     draft = Interpretation(status="READY", objectives=(initial,))

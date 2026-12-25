@@ -7,9 +7,9 @@ import pytest
 from soc_graphrag.core.config import PROJECT_ROOT
 from soc_graphrag.core.llm_config import LLMSettings
 from soc_graphrag.infrastructure.llm import ErrorCode, LLMError
-from soc_graphrag.modules.query_understanding import business_evaluation as ev
-from soc_graphrag.modules.query_understanding.output_diagnostics import diagnose
-from soc_graphrag.modules.query_understanding.service import QueryUnderstandingService
+from soc_graphrag.modules.graphrag import business_evaluation as ev
+from soc_graphrag.modules.graphrag.output_diagnostics import diagnose
+from soc_graphrag.modules.graphrag.query_understanding import QueryUnderstandingService
 
 FIXTURE = PROJECT_ROOT / "resources/query_understanding/soc_business_evaluation_v2.json"
 CLI = PROJECT_ROOT / "scripts/verify-int10a-soc-business.py"
@@ -21,7 +21,7 @@ def cases():
 
 
 def replay(case, mutate=lambda draft: None):
-    response = case.oracle.model_dump(mode="json")
+    response = case.oracle.model_dump(mode="json", exclude_none=True)
     mutate(response)
     captured = []
     result = QueryUnderstandingService(
@@ -61,7 +61,7 @@ def test_locate_known_ungrounded_literal_in_u07(cases):
     assert preview["objectives"][1]["extra_literals"][0]["value"] == "EC.01"
 
 
-def test_masks_untrusted_goal_ids_constraints_and_literal(cases):
+def test_masks_untrusted_objective_ids_constraints_and_literal(cases):
     hidden = (
         "Bearer credential-in-goal",
         "api_key_value",
@@ -75,7 +75,6 @@ def test_masks_untrusted_goal_ids_constraints_and_literal(cases):
     def mutate(draft):
         first = draft["objectives"][0]
         first.update(
-            goal=hidden[0],
             objective_id=hidden[1],
             subjects=[
                 {"kind": "LITERAL", "value_type": "USERNAME", "value": hidden[2]}
@@ -89,7 +88,6 @@ def test_masks_untrusted_goal_ids_constraints_and_literal(cases):
             start_ms=99999999,
         )
         second = draft["objectives"][1]
-        second["depends_on"] = [hidden[1]]
         second["subjects"][0]["objective_id"] = hidden[1]
 
     _, info = replay(cases["U07"], mutate)
@@ -98,7 +96,7 @@ def test_masks_untrusted_goal_ids_constraints_and_literal(cases):
     assert failure["redacted"] and failure["value"] == first["subjects"][0]["value"]
     encoded = json.dumps(info)
     assert all(value not in encoded for value in (*hidden, "99999999"))
-    assert first["goal"] == "WITHHELD" and first["objective"] == "A1"
+    assert first["objective"] == "A1"
 
 
 def test_u34_explains_an_account_in_wrong_branch(cases):
@@ -139,11 +137,8 @@ def test_u34_explains_decorative_dependency_separately(cases):
 
     scored, info = replay(cases["U34"], mutate)
     assert scored["outcome"] == "FAIL"
-    assert scored["reason"] == "DEPENDENCY_SUBJECT_MISMATCH"
-    assert info["comparison_unavailable"] == "VALIDATOR_REJECTED"
-    preview = info["draft_comparison_unscored"]
-    assert preview["objectives"][1]["extra_dependencies"] == ["A1"]
-    assert preview["criterion_failures"] == {}
+    assert scored["reason"] == "INVALID_STRUCTURE"
+    assert info["comparison_unavailable"] == "DRAFT_NOT_PARSED"
 
 
 def test_reports_missing_branch_and_constraint_detail(cases):
@@ -190,7 +185,6 @@ def test_diagnostic_capture_preserves_score_and_resolves_renamed_references(case
     def mutate(draft):
         seed, correlation = draft["objectives"]
         seed["objective_id"] = "custom-id"
-        correlation.pop("depends_on")
         correlation["subjects"][0]["objective_id"] = "custom-id"
         draft["objectives"].reverse()
 

@@ -13,22 +13,22 @@ from pathlib import Path
 from uuid import UUID
 
 from neo4j.exceptions import DriverError, Neo4jError
+
 from soc_graphrag.core.config import PROJECT_ROOT, Settings
 from soc_graphrag.infrastructure.neo4j import open_driver
 from soc_graphrag.infrastructure.sqlite import SQLiteDatabase
-from soc_graphrag.modules.evidence_access import retrieval as evidence
-from soc_graphrag.modules.evidence_access.graph import GraphQueryService
+from soc_graphrag.modules.graph_retrieval import RetrievalExecutor, RetrievalPlanner
+from soc_graphrag.modules.graph_retrieval import retrieval as evidence
+from soc_graphrag.modules.graph_retrieval.graph import GraphQueryService
+from soc_graphrag.modules.graphrag.business_evaluation import (
+    OracleClient,
+    load_corpus,
+)
+from soc_graphrag.modules.graphrag.query_understanding import QueryUnderstandingService
 from soc_graphrag.modules.knowledge_graph import retrieval_rules_v21 as rules
 from soc_graphrag.modules.knowledge_graph.mapping_v21 import GraphMappingEngine
 from soc_graphrag.modules.knowledge_graph.retrieval_v21 import _event_view
 from soc_graphrag.modules.knowledge_graph.runtime_sync_v21 import RuntimeSyncService
-from soc_graphrag.modules.query_understanding.business_evaluation import (
-    OracleClient,
-    load_corpus,
-)
-from soc_graphrag.modules.query_understanding.service import QueryUnderstandingService
-from soc_graphrag.modules.retrieval_execution import RetrievalExecutor
-from soc_graphrag.modules.retrieval_planning import RetrievalPlanner
 from soc_graphrag.modules.source_registry.scope import load_scope_plan
 
 SCRIPTS = Path(__file__).resolve().parent
@@ -47,7 +47,10 @@ def filtered(props, filters):
     timestamp = props.get("record_time_ms")
     return (
         (not filters.source_ids or props["source_id"] in filters.source_ids)
-        and (not filters.scopes or any(props.get(k) in filters.scopes for k in SCOPE_FIELDS))
+        and (
+            not filters.scopes
+            or any(props.get(k) in filters.scopes for k in SCOPE_FIELDS)
+        )
         and (
             filters.start_ms is None
             or timestamp is not None

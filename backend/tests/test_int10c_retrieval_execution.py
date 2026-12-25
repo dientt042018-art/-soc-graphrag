@@ -14,7 +14,13 @@ from test_int10a_query_understanding import literal, objective, ready, reference
 from test_kg_int01c import Rows
 
 from soc_graphrag.core.config import PROJECT_ROOT
-from soc_graphrag.modules.evidence_access.retrieval import (
+from soc_graphrag.modules.graph_retrieval import (
+    ExecutionResult,
+    RetrievalBudget,
+    RetrievalExecutor,
+    RetrievalPlanner,
+)
+from soc_graphrag.modules.graph_retrieval.retrieval import (
     CorrelateEvent,
     ExpandEntity,
     FindEntities,
@@ -23,14 +29,13 @@ from soc_graphrag.modules.evidence_access.retrieval import (
     InspectEvidence,
     ObservationSelection,
 )
-from soc_graphrag.modules.query_understanding.models import (
+from soc_graphrag.modules.graph_retrieval.service import RetrievalService
+from soc_graphrag.modules.graphrag.query_models import (
     Mode,
     QueryRequest,
     TimeWindow,
     TrustedContext,
 )
-from soc_graphrag.modules.retrieval_execution import ExecutionResult, RetrievalExecutor
-from soc_graphrag.modules.retrieval_planning import RetrievalBudget, RetrievalPlanner
 
 
 class Spy:
@@ -75,6 +80,47 @@ def prepare(
 def execute(service, *objectives, budget=None, **kwargs):
     plan, query = prepare(service, *objectives, budget=budget, **kwargs)
     return RetrievalExecutor(service, budget=budget).execute(plan, query)
+
+
+def test_retrieval_service_preserves_scoped_execution(service, graph):
+    event = service.retrieve(GetEvent(next(iter(graph[4])))).data["events"][0]["props"]
+    budget = RetrievalBudget(page_size=1)
+    plan, query = prepare(
+        service,
+        objective(subjects=[literal("jhall", "USERNAME")]),
+        budget=budget,
+        question="Find events observing account jhall.",
+        allow_all_sources=False,
+        allowed_source_ids=(event["source_id"],),
+        allowed_scopes=(event["host_scope"], event["account_observation_scope"]),
+    )
+    direct = Spy(service)
+    unified = Spy(service)
+    expected = RetrievalExecutor(direct, budget=budget).execute(plan, query)
+    planned, execution = RetrievalService(unified).execute(query, budget=budget)
+    assert planned.plan == plan
+    assert execution == expected
+    assert execution.status == "COMPLETE"
+    assert unified.calls == direct.calls
+    assert unified.calls
+    assert all(
+        isinstance(request, FindEvents)
+        and request.filters.source_id == event["source_id"]
+        and request.filters.scopes
+        == (event["host_scope"], event["account_observation_scope"])
+        for request in unified.calls
+    )
+
+
+def test_retrieval_service_preserves_planner_rejection(service):
+    _, query = prepare(service, objective(), objective("second", expected="COUNT"))
+    budget = RetrievalBudget(max_objectives=1)
+    spy = Spy(service)
+    planned, execution = RetrievalService(spy).execute(query, budget=budget)
+    assert planned == RetrievalPlanner(budget).plan(query)
+    assert planned.reason == "RETRIEVAL_OBJECTIVE_BUDGET_EXCEEDED"
+    assert execution is None
+    assert spy.calls == []
 
 
 def test_paged_reads_and_exact_aggregate(service, graph):
@@ -220,6 +266,40 @@ def test_invalid_plan_and_target_stop_before_tool_call(service):
         "TARGET_CONTEXT_MISMATCH",
     )
     assert not spy.calls
+
+
+@pytest.mark.parametrize("change", ("context", "objective", "budget", "dependency"))
+def test_direct_executor_rejects_mismatched_plan_before_reads(service, change):
+    spy = Spy(service)
+    plan, query = prepare(
+        spy,
+        objective(),
+        objective("b", subjects=[reference()], expected="OBSERVATIONS"),
+    )
+    first, second = plan.steps
+    budget = RetrievalBudget()
+    if change == "context":
+        plan = plan.model_copy(
+            update={
+                "context": plan.context.model_copy(update={"graph_target_id": uuid4()})
+            }
+        )
+    elif change == "objective":
+        first = first.model_copy(update={"objective_id": "other"})
+        plan = plan.model_copy(update={"steps": (first, second)})
+    elif change == "budget":
+        budget = RetrievalBudget(max_objectives=1)
+    else:
+        binding = second.input_bindings[0].model_copy(
+            update={"upstream_step_id": "missing"}
+        )
+        second = second.model_copy(update={"input_bindings": (binding,)})
+        plan = plan.model_copy(update={"steps": (first, second)})
+
+    result = RetrievalExecutor(spy, budget=budget).execute(plan, query)
+    assert result.status == "BLOCKED"
+    assert result.diagnostics == ("PLAN_VERIFICATION_FAILED",)
+    assert result.budget.tool_calls == 0 and not spy.calls
 
 
 def test_scope_guard_prevents_restricted_detail_call(service, graph):
@@ -420,7 +500,7 @@ def test_entity_discovery_binds_verified_id_scope_and_time(service, graph, monke
         objective(
             "events",
             fields={"start_ms": 1642723200000, "end_ms": 1642723200000},
-            subjects=[reference("accounts", "ENTITIES")],
+            subjects=[reference("accounts")],
             depends=["accounts"],
         ),
         allowed_scopes=(scope,),

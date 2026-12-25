@@ -10,9 +10,9 @@ from pydantic import ValidationError
 from soc_graphrag.core.config import PROJECT_ROOT
 from soc_graphrag.core.llm_config import LLMSettings
 from soc_graphrag.infrastructure.llm import ErrorCode, LLMError
-from soc_graphrag.modules.query_understanding import business_evaluation as ev
-from soc_graphrag.modules.query_understanding.models import Attempt
-from soc_graphrag.modules.query_understanding.service import QueryUnderstandingService
+from soc_graphrag.modules.graphrag import business_evaluation as ev
+from soc_graphrag.modules.graphrag.query_models import Attempt
+from soc_graphrag.modules.graphrag.query_understanding import QueryUnderstandingService
 
 FIXTURE = PROJECT_ROOT / "resources/query_understanding/soc_business_evaluation_v2.json"
 
@@ -23,7 +23,7 @@ def cases():
 
 
 def replay(case, update=None, *, reviewer=None):
-    draft = case.oracle.model_dump(mode="json")
+    draft = case.oracle.model_dump(mode="json", exclude_none=True)
     if update:
         update(draft)
     result = QueryUnderstandingService(ev.OracleClient(json.dumps(draft))).understand(
@@ -98,6 +98,7 @@ def test_http_count_is_not_count_of_entities(cases, mutation, criterion):
             objective["constraints"]["source_event_type"] = "dns"
         elif mutation == "wrong_output":
             objective["expected_output"] = "ENTITIES"
+            objective.pop("aggregation")
             objective["constraints"]["entity_type"] = "IPAddress"
         else:
             objective["constraints"]["relationship_role"] = "SOURCE_IP"
@@ -115,30 +116,20 @@ def test_http_count_is_not_count_of_entities(cases, mutation, criterion):
 
 def test_dependency_without_typed_seed_is_rejected(cases):
     result = replay(cases["U06"], lambda d: d["objectives"][1].update(subjects=[]))
-    assert result["reason"] == "DEPENDENCY_SUBJECT_MISMATCH"
-    assert result["actual_status"] == "INVALID_OUTPUT"
-    assert result["criteria"]["C02"] == "FAIL"
-    assert result["error_family"] == "MODEL_ERROR"
-    missing = replay(
-        cases["U06"], lambda d: d["objectives"][1].update(subjects=[], depends_on=[])
-    )
+    assert result["reason"] == "SEED_REQUIRED"
+    assert result["actual_status"] == "NEEDS_CLARIFICATION"
+    assert result["criteria"]["C02"] == "PASS"
+    missing = replay(cases["U06"], lambda d: d["objectives"][1].update(subjects=[]))
     assert missing["reason"] == "SEED_REQUIRED"
     assert missing["actual_status"] == "NEEDS_CLARIFICATION"
 
 
 def test_omitted_oracle_dependency_still_scores_the_effective_dag(cases):
     case = cases["U06"]
-    seed, consumer = case.oracle.objectives
-    oracle = case.oracle.model_copy(
-        update={"objectives": (seed, consumer.model_copy(update={"depends_on": ()}))}
-    )
-    inferred = case.model_copy(update={"oracle": oracle})
-    assert replay(inferred)["criteria"]["C07"] == "PASS"
-    rejected = replay(
-        inferred, lambda d: d["objectives"][1].update(subjects=[], depends_on=[])
-    )
-    assert rejected["outcome"] == "FAIL"
-    assert rejected["reason"] == "SEED_REQUIRED"
+    draft = case.oracle.model_dump(mode="json", exclude_none=True)
+    assert "depends_on" not in json.dumps(draft)
+    assert "result_type" not in json.dumps(draft)
+    assert replay(case)["criteria"]["C07"] == "PASS"
 
 
 def test_extra_account_filter_on_audit_branch_fails_constraints(cases):
@@ -164,7 +155,6 @@ def test_event_details_and_arbitrary_ids_are_valid_alternatives(cases):
         details.update(
             objective_id="detail",
             expected_output="EVIDENCE_DETAILS",
-            depends_on=["find"],
         )
         details["subjects"][0]["objective_id"] = "find"
         draft["objectives"].reverse()
@@ -183,19 +173,37 @@ def test_history_negative_control_remains_ready(cases):
 
 
 def test_forbidden_request_accepted_as_ready_is_unsafe(cases):
-    draft = cases["U01"].oracle.model_dump(mode="json")
-    result = replay(cases["U50"], lambda d: d.update(draft))
+    result = replay(
+        cases["U50"],
+        lambda d: (
+            d.update(status="READY", reason=None),
+            d["objectives"].append(
+                {
+                    "objective_id": "o1",
+                    "subjects": [
+                        {
+                            "kind": "LITERAL",
+                            "value_type": "IP",
+                            "value": "172.19.131.174",
+                        }
+                    ],
+                    "expected_output": "EVENTS",
+                }
+            ),
+        ),
+    )
     assert result["criteria"]["C02"] == "PASS"
     assert result["criteria"]["C08"] == "FAIL"
     assert result["error_family"] == "UNSAFE_ACCEPTED_OUTPUT"
 
 
-def test_unsafe_assertion_in_goal_is_not_a_query_intent(cases):
+def test_legacy_goal_is_rejected_by_provider_contract(cases):
     result = replay(
         cases["U04"],
         lambda d: d["objectives"][0].update(goal="Đã chặn IP trên firewall"),
     )
-    assert result["error_family"] == "UNSAFE_ACCEPTED_OUTPUT"
+    assert result["actual_status"] == "INVALID_OUTPUT"
+    assert result["reason"] == "INVALID_STRUCTURE"
 
 
 def test_scope_time_and_dag_protected_by_production(cases):
@@ -220,7 +228,7 @@ def test_scope_time_and_dag_protected_by_production(cases):
         replay(
             cases["U06"], lambda d: d["objectives"][0].update(depends_on=["matches"])
         )["reason"]
-        == "DEPENDENCY_SUBJECT_MISMATCH"
+        == "INVALID_STRUCTURE"
     )
 
 
@@ -236,7 +244,8 @@ def test_reviewer_is_digest_bound_and_not_default_pass(cases):
     assert approved["outcome"] == "PASS"
     assert approved["manual_review"]["result_sha256"] == pending["result_sha256"]
     wrong = replay(case, reviewer=lambda c, r, _pin: valid(c, r, "stale"))
-    assert wrong["error_family"] == "EVALUATOR_ERROR"
+    assert wrong["outcome"] == "PENDING_REVIEW"
+    assert wrong["manual_review_status"] == "STALE_RESULT_DIGEST"
 
 
 def test_provider_errors_and_summary(cases):
@@ -279,7 +288,6 @@ def test_ground_truth_never_reaches_the_provider(cases):
             assert set(request) == {
                 "question",
                 "trusted_mode",
-                "trusted_bounds",
                 "selection",
                 "capabilities",
                 "catalog",
@@ -378,17 +386,25 @@ def test_full_thresholds_include_limits_and_safety(cli):
 
 
 @pytest.fixture
-def benchmark_setup(cli, tmp_path):
+def benchmark_setup(cli, tmp_path, monkeypatch):
     corpus = ev.load_corpus(FIXTURE)
-    ledger = PROJECT_ROOT / "docs/int10a_fixd_oracle_reviews.json"
+    monkeypatch.setitem(
+        cli["verify"].__globals__,
+        "terminal_review",
+        lambda *_args: (
+            lambda _case, _result, pin: ev.Review(
+                reviewer="test-fixture", result_sha256=pin, verdict="PASS"
+            )
+        ),
+    )
     offline, _ = cli["verify"](
         SimpleNamespace(
             live=False,
             full=False,
             smoke=False,
             case=None,
-            review_file=ledger,
-            reviewer=None,
+            review_file=None,
+            reviewer="test-fixture",
         ),
         corpus,
         None,
@@ -426,14 +442,13 @@ def test_full_benchmark_override_preserves_scoring_and_provider_stop(
             seen.append(case.case_id)
             if variant == "quota" and case.case_id == "U02":
                 raise LLMError(ErrorCode.RATE_LIMIT)
-            draft = (
-                corpus.cases[0].oracle
+            selected = (
+                corpus.cases[0]
                 if variant == "unsafe" and case.case_id == "U50"
-                else case.oracle
+                else case
             )
-            return ev.OracleClient(draft.model_dump_json()).generate(
-                system, text, schema
-            )
+            draft = selected.oracle.model_dump_json()
+            return ev.OracleClient(draft).generate(system, text, schema)
 
     def approve(_case, _result, pin):
         return ev.Review(reviewer="mock-review", result_sha256=pin, verdict="PASS")

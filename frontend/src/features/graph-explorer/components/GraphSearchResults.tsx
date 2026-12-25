@@ -2,11 +2,13 @@ import { Alert, Button, Empty, Skeleton } from 'antd';
 import type { EntityNode, EventNode, EvidenceBundle, ExplorerContext } from '../../../shared/api/explorer.api';
 import { eventTime, eventTypeLabel } from '../../../shared/components/evidence/EventOverview';
 import type { SearchOperation } from '../hooks/useGraphExplorer';
+import { producers } from '../../../shared/components/graph/graphStyles';
 
-export function GraphSearchResults({ search, loading, disabled, context, find, addEvent, addEntity }: {
+export function GraphSearchResults({ search, loading, disabled, context, find, addEvent, addEntity, selectedId }: {
   search: { query: SearchOperation; bundle: EvidenceBundle } | null;
   loading: boolean; disabled: boolean; context: ExplorerContext; find: (query: SearchOperation) => void;
   addEvent: (event: EventNode) => void; addEntity: (entity: EntityNode) => void;
+  selectedId?: string;
 }) {
   if (loading) return <Skeleton active aria-label="Đang tải kết quả" />;
   if (!search) return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Chọn bộ lọc và tìm kiếm." />;
@@ -23,16 +25,18 @@ export function GraphSearchResults({ search, loading, disabled, context, find, a
     {events.length + entities.length === 0 && <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Không có kết quả." />}
     <ul className="kg-result-list">
       {events.map(row => <li key={row.props.record_id}>
-        <button type="button" disabled={disabled} onClick={() => addEvent(row)}>
+        <button type="button" disabled={disabled} aria-current={selectedId === row.props.record_id}
+          style={{ borderInlineStartColor: producers[row.props.source_event_type]?.[1] }} onClick={() => addEvent(row)}>
           <strong>{eventTypeLabel(row.props.source_event_type)}</strong>
           <span>{eventTime(row.props)}</span>
           <span>{context.sources.find(source => source.source_id === row.props.source_id)?.name ?? 'Nguồn chưa có tên'}</span>
         </button>
       </li>)}
       {entities.map(row => <li key={row.props.entity_id}>
-        <button type="button" disabled={disabled} onClick={() => addEntity(row)}>
+        <button type="button" disabled={disabled} aria-current={selectedId === row.props.entity_id}
+          style={{ borderInlineStartColor: '#10B981' }} onClick={() => addEntity(row)}>
           <strong>{row.props.identity_value}</strong>
-          <span>{row.props.entity_type} · {row.props.identity_semantics}</span>
+          <span>{row.props.entity_type}</span>
           <span>{context.scopes.find(scope => scope.token === row.props.identity_scope)?.label ?? 'Scope đã ghi nhận'}</span>
         </button>
       </li>)}

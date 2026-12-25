@@ -10,8 +10,8 @@ from fastapi.testclient import TestClient
 from soc_graphrag.api.graph_explorer import create_app
 from soc_graphrag.infrastructure.migrations import apply_migrations
 from soc_graphrag.infrastructure.sqlite import SQLiteDatabase
-from soc_graphrag.modules.evidence_access.graph import GraphQueryService
-from soc_graphrag.modules.evidence_access.retrieval import (
+from soc_graphrag.modules.graph_retrieval.graph import GraphQueryService
+from soc_graphrag.modules.graph_retrieval.retrieval import (
     EvidenceBundle,
     RetrievalStatus,
 )

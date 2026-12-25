@@ -26,7 +26,6 @@ node --test tests/graph-explorer.test.mjs
 | Route | Màn hình |
 | --- | --- |
 | `/dashboard` | Dashboard, đích chuyển hướng của `/` |
-| `/events` | Events |
 | `/graph` | Graph Explorer của ứng dụng React |
 | `/graphrag` | GraphRAG |
 | `/sources` | Data Sources |

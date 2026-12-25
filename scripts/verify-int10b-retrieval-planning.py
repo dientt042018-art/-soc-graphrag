@@ -7,18 +7,18 @@ from hashlib import sha256
 from pathlib import Path
 
 from soc_graphrag.core.config import PROJECT_ROOT
-from soc_graphrag.modules.query_understanding.business_evaluation import (
+from soc_graphrag.modules.graph_retrieval import (
+    PlanStatus,
+    RetrievalPlan,
+    RetrievalPlanner,
+)
+from soc_graphrag.modules.graphrag.business_evaluation import (
     OracleClient,
     evaluate,
     load_corpus,
     load_oracle_reviews,
 )
-from soc_graphrag.modules.query_understanding.service import QueryUnderstandingService
-from soc_graphrag.modules.retrieval_planning import (
-    PlanStatus,
-    RetrievalPlan,
-    RetrievalPlanner,
-)
+from soc_graphrag.modules.graphrag.query_understanding import QueryUnderstandingService
 
 FIXTURE = PROJECT_ROOT / "resources/query_understanding/soc_business_evaluation_v2.json"
 REVIEWS = PROJECT_ROOT / "docs/int10a_fixd_oracle_reviews.json"

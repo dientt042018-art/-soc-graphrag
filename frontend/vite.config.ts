@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 
-const explorerPath = /^\/api\/explorer(?:\/context)?(?:\?|$)/;
+const explorerPath = /^\/api\/explorer(?:\/(?:context|overview))?(?:\?|$)/;
 
 function localExplorer(): Plugin {
   const configure: Plugin['configureServer'] = server => {

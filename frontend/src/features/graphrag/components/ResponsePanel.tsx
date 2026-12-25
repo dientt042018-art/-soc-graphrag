@@ -10,10 +10,10 @@ const statuses: Record<string, string> = {
   FALLBACK: 'Câu trả lời dự phòng',
 };
 const guidance: Record<string, string> = {
-  SCOPE_SET_NOT_EXPRESSIBLE_BY_OPERATION: 'Thao tác này cần một verified scope cụ thể. Chọn scope phù hợp trong Advanced Filters rồi gửi lại.',
-  SOURCE_SET_NOT_EXPRESSIBLE_BY_OPERATION: 'Thao tác này cần một nguồn cụ thể. Chọn nguồn phù hợp trong Advanced Filters rồi gửi lại.',
-  SCOPE_REQUIRED: 'Chọn nguồn hoặc verified scope phù hợp để xác định phạm vi cho giá trị quan sát.',
-  ENTITY_TYPE_AND_IDENTITY_SCOPE_NOT_COMPATIBLE: 'Chọn một verified scope tương thích với loại thực thể rồi gửi lại.',
+  SCOPE_SET_NOT_EXPRESSIBLE_BY_OPERATION: 'Hãy nêu rõ phạm vi cần kiểm tra trong câu hỏi.',
+  SOURCE_SET_NOT_EXPRESSIBLE_BY_OPERATION: 'Hãy nêu rõ nguồn log cần kiểm tra trong câu hỏi.',
+  SCOPE_REQUIRED: 'Hãy nêu nguồn log hoặc phạm vi cần kiểm tra trong câu hỏi.',
+  ENTITY_TYPE_AND_IDENTITY_SCOPE_NOT_COMPATIBLE: 'Phạm vi hiện tại không phù hợp với loại thực thể được hỏi.',
 };
 
 export function ResponsePanel({ result, select }: { result: WorkspaceResult; select: (reference: EvidenceRef) => void }) {
@@ -21,8 +21,15 @@ export function ResponsePanel({ result, select }: { result: WorkspaceResult; sel
   const codes = new Map(response?.citations.map(citation => [citation.code, citation.reference]));
   const citation = (code: string, key: string | number = code) => {
     const ref = codes.get(code);
-    return ref ? <button className="rag-citation" key={key} type="button" onClick={() => select(ref)}>{code}</button> : code;
+    return ref ? <button className="rag-citation" key={key} type="button" onClick={() => select(ref)}>[{code}]</button> : code;
   };
+  // QUERY: the answer is the only user-facing result; diagnostics remain in the contract.
+  if (response?.mode === 'QUERY' && response.answer.trim() &&
+      ['GENERATED', 'FALLBACK'].includes(response.status)) {
+    return <article className="rag-response">
+      <div className="rag-answer"><AnswerMarkdown value={response.answer} citation={citation} /></div>
+    </article>;
+  }
   const activities = response?.http_activities;
   const failure = response?.generation.error ?? interpretation?.provider_error;
   const state = failure === 'RATE_LIMIT' ? statuses.RATE_LIMIT :
@@ -30,17 +37,13 @@ export function ResponsePanel({ result, select }: { result: WorkspaceResult; sel
       interpretation?.status === 'INVALID_OUTPUT' ? statuses.INVALID_OUTPUT : statuses[result.status];
   const scopeGuidance = [...result.diagnostics, interpretation?.reason ?? ''].map(code => guidance[code]).find(Boolean);
   return <article className="rag-response">
-    <header><h2>Kết quả</h2><div className="rag-actions">
-      <Tag title={result.status}>{state}</Tag>
-      {response && <Tag>Truy xuất · {response.retrieval_status}</Tag>}
-      {response && <Tag title={response.generation.llm_status}>
-        {statuses[response.status] ?? response.status}{response.generation.llm_status === 'INVALID_OUTPUT' ? ' · Đầu ra không hợp lệ' : ''}
-      </Tag>}
-      {result.playbook && <Tag>{result.playbook}</Tag>}
-    </div></header>
+    {(result.status !== 'COMPLETE' || failure || response?.status === 'FALLBACK') && <div className="rag-actions">
+      {state && <Tag>{state}</Tag>}
+      {response?.status === 'FALLBACK' && <Tag>{statuses.FALLBACK}</Tag>}
+    </div>}
     {(result.status === 'CLARIFICATION' || failure) && <Alert showIcon type={failure ? 'warning' : 'info'}
       title={failure ? statuses[failure] ?? 'Nhà cung cấp không xử lý được lượt này' : 'Cần bổ sung thông tin'}
-      description={interpretation?.clarification ?? interpretation?.reason ?? result.diagnostics[0]} />}
+      description={interpretation?.clarification} />}
     {scopeGuidance && <Alert showIcon type="info" title={scopeGuidance} />}
     {response && <>
       <div className="rag-answer"><AnswerMarkdown value={response.answer} citation={citation} /></div>
@@ -52,13 +55,13 @@ export function ResponsePanel({ result, select }: { result: WorkspaceResult; sel
             {finding.citations.map((code, i) => citation(code, i))}</p>)}
         </section>;
       })}
-      {response.status === 'FALLBACK' && response.findings.some(f => !f.hypothesis) &&
+      {response.mode === 'INVESTIGATION' && response.status === 'FALLBACK' && response.findings.some(f => !f.hypothesis) &&
         <section className="rag-section"><h3>Kết quả đã xác minh</h3>
           <ul>{response.findings.filter(f => !f.hypothesis).map((finding, index) => <li key={index}>
             {finding.text}{' '}{finding.citations.map((code, i) => citation(code, i))}
           </li>)}</ul>
         </section>}
-      {activities && <section className="rag-section"><h3>Hoạt động HTTP đã xác minh</h3>
+      {response.mode === 'INVESTIGATION' && activities && <section className="rag-section"><h3>Hoạt động HTTP đã xác minh</h3>
         <p className="rag-muted">{activities.rows.length}/{activities.observed_events} sự kiện quan sát được</p>
         <div className="rag-table"><table><thead><tr><th>Giờ</th><th>Method</th><th>Path</th><th>Status</th><th>Nguồn</th></tr></thead>
           <tbody>{activities.rows.map((row, i) => <tr key={i}>
@@ -66,30 +69,25 @@ export function ResponsePanel({ result, select }: { result: WorkspaceResult; sel
             <td>{row.method ?? '—'}</td><td>{row.path ?? '—'}</td><td>{row.status_code ?? '—'}</td><td>{citation(row.citation)}</td>
           </tr>)}</tbody></table></div>
       </section>}
-      <HypothesisAssessment assessments={response.assessments} select={select} />
-      {!!response.objective_results?.length && <details className="rag-section">
+      {response.mode === 'INVESTIGATION' && <HypothesisAssessment assessments={response.assessments} select={select} />}
+      {response.mode === 'INVESTIGATION' && !!response.objective_results?.length && <details className="rag-section">
         <summary>Kết quả truy xuất theo mục tiêu</summary>
         <ul>{(response.objective_results ?? []).map(row => <li key={row.stage + ':' + row.objective_id}>
-          {row.objective_id} · {row.retrieved_count} bằng chứng{' '}
+          {row.retrieved_count} bằng chứng{' '}
           {row.citations.map((code, i) => citation(code, i))}
         </li>)}</ul>
       </details>}
-      {!!response.coverage.length && <section className="rag-section"><h3>Coverage</h3><ul>
-        {response.coverage.map(row => <li key={row.stage + ':' + row.objective_id}>
-          {row.objective_id} · {row.status}{row.exact_count !== null ? ' · ' + row.exact_count : ''}
+      {response.mode === 'INVESTIGATION' && response.coverage.some(row => row.exact_count !== null || row.exists !== null || row.groups.length) &&
+        <section className="rag-section"><h3>Thống kê đã xác minh</h3><ul>
+        {response.coverage.filter(row => row.exact_count !== null || row.exists !== null || row.groups.length).map(row => <li key={row.stage + ':' + row.objective_id}>
+          {row.exact_count !== null ? 'Số lượng: ' + row.exact_count : ''}
           {row.exists !== null ? ' · ' + row.exists : ''}
-          {row.uncovered_seeds ? ' · Chưa kiểm tra ' + row.uncovered_seeds + ' seed' : ''}
           {!!row.groups.length && <ul>{row.groups.map((group, index) => <li key={index}>
             {Object.entries(group).map(([key, value]) => key + ' ' + String(value ?? '—')).join(' · ')}
           </li>)}</ul>}
         </li>)}
       </ul></section>}
-      {!!response.limitations.length && <section className="rag-section"><h3>Giới hạn</h3>
-        <ul>{response.limitations.map(value => <li key={value}>{value}</li>)}</ul></section>}
     </>}
-    {!!result.diagnostics.length && <details><summary>Chẩn đoán</summary><ul>
-      {result.diagnostics.map(value => <li key={value}><code>{value}</code></li>)}
-    </ul></details>}
   </article>;
 }
 
@@ -115,22 +113,22 @@ function AnswerMarkdown({ value, citation }: { value: string; citation: Citation
   const tableRule = (line: string) => /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(line);
   const listItem = (line: string) => /^\s*([-*+]|\d+\.)\s+(.+)$/.exec(line);
   for (let i = 0; i < lines.length;) {
-    const line = lines[i];
+    const line = lines[i] ?? '';
     const key = i;
     if (!line.trim()) { i++; continue; }
     if (/^\s*\x60{3}/.test(line)) {
       const body: string[] = [];
       i++;
-      while (i < lines.length && !/^\s*\x60{3}/.test(lines[i])) body.push(lines[i++]);
+      while (i < lines.length && !/^\s*\x60{3}/.test(lines[i] ?? '')) body.push(lines[i++] ?? '');
       if (i < lines.length) i++;
       blocks.push(<pre key={key}><code>{body.join('\n')}</code></pre>);
       continue;
     }
-    if (i + 1 < lines.length && line.includes('|') && tableRule(lines[i + 1])) {
+    if (i + 1 < lines.length && line.includes('|') && tableRule(lines[i + 1] ?? '')) {
       const header = cells(line);
       const rows: string[][] = [];
       i += 2;
-      while (i < lines.length && lines[i].includes('|') && lines[i].trim()) rows.push(cells(lines[i++]));
+      while ((lines[i] ?? '').includes('|')) rows.push(cells(lines[i++] ?? ''));
       blocks.push(<div className="rag-table" key={key}><table>
         <thead><tr>{header.map((cell, j) => <th key={j}>{inline(cell)}</th>)}</tr></thead>
         <tbody>{rows.map((row, j) => <tr key={j}>{header.map((_, k) => <td key={k}>{inline(row[k] ?? '')}</td>)}</tr>)}</tbody>
@@ -138,25 +136,30 @@ function AnswerMarkdown({ value, citation }: { value: string; citation: Citation
       continue;
     }
     const heading = /^\s*#{1,6}\s+(.+)$/.exec(line);
-    if (heading) { blocks.push(<h4 key={key}>{inline(heading[1])}</h4>); i++; continue; }
+    if (heading?.[1]) { blocks.push(<h4 key={key}>{inline(heading[1])}</h4>); i++; continue; }
     const first = listItem(line);
     if (first) {
-      const ordered = /\d/.test(first[1]);
+      const marker = first[1] ?? '';
+      const ordered = /\d/.test(marker);
       const items: ReactNode[] = [];
       while (i < lines.length) {
-        const item = listItem(lines[i]);
-        if (!item || /\d/.test(item[1]) !== ordered) break;
+        const item = listItem(lines[i] ?? '');
+        if (!item?.[2] || /\d/.test(item[1] ?? '') !== ordered) break;
         items.push(<li key={i}>{inline(item[2])}</li>);
         i++;
       }
-      blocks.push(ordered ? <ol key={key} start={parseInt(first[1], 10)}>{items}</ol> : <ul key={key}>{items}</ul>);
+      blocks.push(ordered ? <ol key={key} start={parseInt(marker, 10)}>{items}</ol> : <ul key={key}>{items}</ul>);
       continue;
     }
     const paragraph = [line];
     i++;
-    while (i < lines.length && lines[i].trim() && !listItem(lines[i]) &&
-      !/^\s*(#{1,6}\s|\x60{3})/.test(lines[i]) &&
-      !(i + 1 < lines.length && lines[i].includes('|') && tableRule(lines[i + 1]))) paragraph.push(lines[i++]);
+    while (i < lines.length) {
+      const next = lines[i] ?? '';
+      if (!next.trim() || listItem(next) || /^\s*(#{1,6}\s|\x60{3})/.test(next) ||
+        (next.includes('|') && tableRule(lines[i + 1] ?? ''))) break;
+      paragraph.push(next);
+      i++;
+    }
     blocks.push(<p key={key}>{inline(paragraph.join(' '))}</p>);
   }
   return <>{blocks}</>;

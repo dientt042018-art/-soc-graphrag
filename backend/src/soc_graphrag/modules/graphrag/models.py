@@ -2,16 +2,16 @@ from typing import Annotated, Literal
 
 from pydantic import Field, StringConstraints
 
-from soc_graphrag.modules.evidence_reasoning.models import ReasoningResult
-from soc_graphrag.modules.query_understanding.models import (
+from soc_graphrag.modules.graph_retrieval import RetrievalBudget
+from soc_graphrag.modules.graphrag.query_models import (
     Capability,
     Mode,
     Model,
     TimeWindow,
     TrustedContext,
 )
+from soc_graphrag.modules.investigation.models import ReasoningResult
 from soc_graphrag.modules.response_generation.models import ResponseResult
-from soc_graphrag.modules.retrieval_planning import RetrievalBudget
 
 Selector = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=512)

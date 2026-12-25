@@ -16,16 +16,18 @@ from soc_graphrag.infrastructure.llm import (
     StructuredResponse,
     TokenUsage,
 )
-from soc_graphrag.modules.evidence_access.retrieval import GetEvent
-from soc_graphrag.modules.graphrag import GraphRAGRequest, GraphRAGService
+from soc_graphrag.modules.graph_retrieval import RetrievalBudget, RetrievalPlanner
+from soc_graphrag.modules.graph_retrieval.retrieval import GetEvent
+from soc_graphrag.modules.graph_retrieval.service import RetrievalService
 from soc_graphrag.modules.graphrag.context import (
     ContextCatalog,
     ContextError,
     EnvironmentChoice,
     SourceChoice,
 )
-from soc_graphrag.modules.query_understanding.models import Mode, TimeWindow
-from soc_graphrag.modules.retrieval_planning import RetrievalBudget
+from soc_graphrag.modules.graphrag.models import GraphRAGRequest
+from soc_graphrag.modules.graphrag.query_models import Mode, TimeWindow
+from soc_graphrag.modules.graphrag.service import GraphRAGService
 
 
 class Mock:
@@ -53,9 +55,7 @@ def draft(*, subject=None, count=False):
         "objectives": [
             {
                 "objective_id": "find",
-                "goal": "Find authentication evidence",
                 "constraints": {"source_event_type": "ssh_login_accepted"},
-                "depends_on": [],
                 "subjects": [
                     {"kind": "LITERAL", "value_type": "USERNAME", "value": subject}
                 ]
@@ -157,7 +157,124 @@ def test_all_sources_explicit_and_no_disabled_escalation(catalog):
         blocked.resolve(args)
 
 
-def test_query_pipeline_exact_count_and_citation(catalog, service, graph):
+@pytest.fixture
+def planner_calls(monkeypatch):
+    calls = []
+    original = RetrievalPlanner.plan
+
+    def spy(self, query):
+        calls.append((query, self.budget))
+        return original(self, query)
+
+    monkeypatch.setattr(RetrievalPlanner, "plan", spy)
+    return calls
+
+
+@pytest.fixture
+def retrieval_calls(monkeypatch):
+    calls = []
+    original = RetrievalService.execute
+
+    def spy(self, query, *, budget):
+        calls.append((query, budget))
+        return original(self, query, budget=budget)
+
+    monkeypatch.setattr(RetrievalService, "execute", spy)
+    return calls
+
+
+@pytest.mark.parametrize("scenario", ("rejected", "dependency", "ambiguous_playbook"))
+def test_planner_call_scenarios(catalog, service, planner_calls, scenario):
+    interpretation = draft()
+    fields = {}
+    if scenario == "rejected":
+        fields["budget"] = RetrievalBudget(max_objectives=1)
+        interpretation["objectives"].append(
+            draft(count=True)["objectives"][0] | {"objective_id": "count"}
+        )
+    elif scenario == "dependency":
+        interpretation["objectives"].append(
+            {
+                "objective_id": "detail",
+                "subjects": [
+                    {
+                        "kind": "OBJECTIVE",
+                        "objective_id": "find",
+                    }
+                ],
+                "constraints": {},
+                "expected_output": "EVIDENCE_DETAILS",
+            }
+        )
+    else:
+        account = catalog[2]
+        fields.update(
+            mode=Mode.INVESTIGATION,
+            question=f"Điều tra hoạt động của {account} và 192.0.2.1.",
+        )
+        interpretation = draft(subject=account)
+        interpretation["objectives"].append(
+            draft()["objectives"][0]
+            | {
+                "objective_id": "network",
+                "subjects": [
+                    {"kind": "LITERAL", "value_type": "IP", "value": "192.0.2.1"}
+                ],
+                "constraints": {"source_event_type": "flow"},
+            }
+        )
+    result = pipeline(
+        catalog, service, Mock(interpretation, answer(investigation=True))
+    ).run(request(catalog, **fields))
+    assert (
+        len(planner_calls)
+        == {"rejected": 1, "dependency": 2, "ambiguous_playbook": 3}[scenario]
+    )
+    if scenario == "rejected":
+        assert result.reasoning.diagnostics == ("RETRIEVAL_OBJECTIVE_BUDGET_EXCEEDED",)
+        assert not result.reasoning.stages
+        assert result.metrics.retrieval_tool_calls == 0
+    else:
+        assert result.reasoning.stages
+        if scenario == "dependency":
+            assert result.reasoning.stages[0].plan.steps[1].dependencies == ("find",)
+        else:
+            assert result.reasoning.diagnostics == ("AMBIGUOUS_PLAYBOOK_ANCHOR",)
+
+
+def test_query_pipeline_exact_count_and_citation(
+    catalog, service, graph, planner_calls, monkeypatch
+):
+    from soc_graphrag.modules.graph_retrieval.service import RetrievalService
+    from soc_graphrag.modules.graphrag import service as graphrag_module
+    from soc_graphrag.modules.investigation import service as investigation_service
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("Query entered the Investigation workflow")
+
+    for module, names in (
+        (graphrag_module, ("InvestigationOrchestrator", "HypothesisGenerationService")),
+        (
+            investigation_service,
+            (
+                "load_catalog",
+                "select_playbook",
+                "build",
+                "evaluate",
+                "plan_supplementary",
+            ),
+        ),
+    ):
+        for name in names:
+            monkeypatch.setattr(module, name, forbidden)
+    calls = []
+    execute = RetrievalService.execute
+
+    def retrieve(self, query, *, budget):
+        calls.append((query, budget))
+        return execute(self, query, budget=budget)
+
+    monkeypatch.setattr(RetrievalService, "execute", retrieve)
     mock = Mock(draft(count=True), answer())
     result = pipeline(catalog, service, mock).run(request(catalog))
     assert result.status == "COMPLETE" and result.response.status == "GENERATED"
@@ -170,9 +287,13 @@ def test_query_pipeline_exact_count_and_citation(catalog, service, graph):
     ref = result.response.citations[0].reference
     stage = next(s for s in result.reasoning.stages if s.number == ref.stage)
     assert ref.key in stage.execution.evidence_set.aggregations
+    assert len(planner_calls) == 2
+    assert calls == [(result.reasoning.query, result.request.budget)]
 
 
-def test_investigation_real_orchestrator_without_hypothesis(catalog, service):
+def test_investigation_real_orchestrator_without_hypothesis(
+    catalog, service, planner_calls, retrieval_calls
+):
     account = catalog[2]
     mock = Mock(draft(subject=account), {"hypotheses": []}, answer(investigation=True))
     result = pipeline(catalog, service, mock).run(
@@ -182,6 +303,8 @@ def test_investigation_real_orchestrator_without_hypothesis(catalog, service):
             question=f"Điều tra hoạt động của tài khoản {account}.",
         )
     )
+    assert len(planner_calls) == 6
+    assert len(retrieval_calls) == len(result.reasoning.stages) == 1
     assert result.reasoning.playbook == "PB.02"
     assert result.response.status == "GENERATED" and not result.response.assessments
     assert result.metrics.llm_calls == 3 and result.metrics.total_tokens == 30
@@ -260,6 +383,37 @@ def test_query_only_playbook_request_gets_mode_guidance(catalog, service):
     assert result.metrics.retrieval_tool_calls == 0 and len(mock.calls) == 1
 
 
+def test_query_validator_rejection_does_not_retrieve(catalog, service, planner_calls):
+    interpretation = draft(subject="unmentioned_account")
+    mock = Mock(interpretation)
+    result = pipeline(catalog, service, mock).run(request(catalog))
+    assert result.reasoning.query.reason == "UNGROUNDED_LITERAL"
+    assert not result.reasoning.stages and not planner_calls
+    assert result.metrics.llm_calls == len(mock.calls) == 1
+
+
+def test_query_retrieval_failure_keeps_stage_diagnostics(catalog, service, monkeypatch):
+    from soc_graphrag.modules.graph_retrieval.service import RetrievalService
+
+    original = RetrievalService.execute
+
+    def fail(self, query, *, budget):
+        plan, execution = original(self, query, budget=budget)
+        return plan, execution.model_copy(
+            update={"status": "FAILED", "diagnostics": ("TEST_RETRIEVAL_FAILED",)}
+        )
+
+    monkeypatch.setattr(RetrievalService, "execute", fail)
+    mock = Mock(draft())
+    result = pipeline(catalog, service, mock).run(request(catalog))
+    assert result.status == "FAILED" and result.response.status == "BLOCKED"
+    assert result.reasoning.stages[0].execution.diagnostics == (
+        "TEST_RETRIEVAL_FAILED",
+    )
+    assert not result.response.citations
+    assert result.metrics.llm_calls == len(mock.calls) == 1
+
+
 def test_response_timeout_preserves_backend(catalog, service):
     mock = Mock(draft(count=True), LLMError(ErrorCode.TIMEOUT))
     result = pipeline(catalog, service, mock).run(request(catalog))
@@ -336,7 +490,9 @@ def test_unresolved_response_citation_is_withheld_with_metrics(
     monkeypatch.setattr(
         app.response,
         "generate",
-        lambda _: baseline.response.model_copy(update={"citations": (bad,)}),
+        lambda *_args, **_kwargs: baseline.response.model_copy(
+            update={"citations": (bad,)}
+        ),
     )
     result = app.run(request(catalog))
     assert result.status == "FAILED" and result.response is None
@@ -373,10 +529,10 @@ def test_hypothesis_failure_preserves_initial_evidence_and_metrics(
 
 
 def test_investigation_runs_r2_r3_and_assesses_with_two_real_retrieval_stages(
-    catalog, service, monkeypatch
+    catalog, service, monkeypatch, planner_calls, retrieval_calls
 ):
-    from soc_graphrag.modules.evidence_reasoning import orchestrator as reasoning_module
-    from soc_graphrag.modules.evidence_reasoning.playbooks import load_catalog
+    from soc_graphrag.modules.investigation import service as reasoning_module
+    from soc_graphrag.modules.investigation.playbooks import load_catalog
 
     policy = load_catalog()
     network, authentication = policy.playbooks
@@ -399,7 +555,6 @@ def test_investigation_runs_r2_r3_and_assesses_with_two_real_retrieval_stages(
         "hypotheses": [
             {
                 "statement": text,
-                "activation_reason": "OBSERVED",
                 "basis_evidence": ["E1"],
                 "facts": [
                     {
@@ -435,6 +590,10 @@ def test_investigation_runs_r2_r3_and_assesses_with_two_real_retrieval_stages(
     assert result.status == "COMPLETE" and result.response.status == "GENERATED"
     assert result.metrics.llm_calls == 3 and result.metrics.total_tokens == 30
     assert [s.number for s in result.reasoning.stages] == [1, 2]
+    assert len(retrieval_calls) == len(result.reasoning.stages) == 2
+    assert [budget.max_tool_calls for _, budget in planner_calls] == [100] * 4 + [
+        99
+    ] * 4
     assert (
         result.reasoning.stages[1].plan.steps[0].parameters.filters.source_event_type
         == "user_auth"
@@ -449,3 +608,46 @@ def test_investigation_runs_r2_r3_and_assesses_with_two_real_retrieval_stages(
         "hypothesis-1",
         "hypothesis-2",
     ]
+
+
+@pytest.mark.parametrize("fallback", ("catalog_unavailable", "ambiguous_anchor"))
+def test_investigation_retrieval_only_fallback_call_counts(
+    catalog, service, monkeypatch, planner_calls, retrieval_calls, fallback
+):
+    from soc_graphrag.modules.investigation import service as investigation_module
+
+    account = catalog[2]
+    interpretation = draft(subject=account)
+    if fallback == "catalog_unavailable":
+
+        def unavailable():
+            raise FileNotFoundError("catalog fixture unavailable")
+
+        monkeypatch.setattr(investigation_module, "load_catalog", unavailable)
+    else:
+        other = draft(subject="second-account")["objectives"][0] | {
+            "objective_id": "second-account"
+        }
+        interpretation["objectives"].append(other)
+
+    mock = Mock(interpretation, answer(investigation=True))
+    result = pipeline(catalog, service, mock).run(
+        request(
+            catalog,
+            mode=Mode.INVESTIGATION,
+            question=f"Điều tra hoạt động của tài khoản {account} và second-account.",
+        )
+    )
+
+    expected_diagnostic = (
+        "PLAYBOOK_CATALOG_UNAVAILABLE"
+        if fallback == "catalog_unavailable"
+        else "AMBIGUOUS_PLAYBOOK_ANCHOR"
+    )
+    assert result.reasoning.diagnostics == (expected_diagnostic,)
+    assert result.reasoning.status == "PARTIAL"
+    assert len(result.reasoning.stages) == len(retrieval_calls) == 1
+    assert len(planner_calls) == 3
+    assert len(mock.calls) == result.metrics.llm_calls == 2
+    assert result.reasoning.additional_llm_calls == 0
+    assert not result.reasoning.hypotheses and not result.reasoning.assessments

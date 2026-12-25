@@ -19,9 +19,9 @@ from pydantic import (
 )
 
 from soc_graphrag.core.config import PROJECT_ROOT
-from soc_graphrag.modules.evidence_access import retrieval as evidence
-from soc_graphrag.modules.evidence_access.graph import EventFilter, GraphQueryService
-from soc_graphrag.modules.evidence_access.inspector import EvidenceInspector
+from soc_graphrag.modules.graph_retrieval import retrieval as evidence
+from soc_graphrag.modules.graph_retrieval.graph import EventFilter, GraphQueryService
+from soc_graphrag.modules.graph_retrieval.inspector import EvidenceInspector
 from soc_graphrag.modules.knowledge_graph.schema_v21 import (
     RELATIONSHIP_TARGETS,
     REPLAY_FIELDS,
@@ -219,6 +219,19 @@ def create_app(make_reader: Callable[[], GraphQueryService], *, port: int) -> Fa
         except Exception as exc:
             logger.warning("Explorer context unavailable (%s)", type(exc).__name__)
             return JSONResponse({"detail": "Explorer context unavailable"}, status_code=503)
+
+    @app.get("/api/explorer/overview")
+    def overview():
+        try:
+            with query_lock:
+                reader = make_reader()
+                return {
+                    "context": {"environment_id": reader.environment_id, "target_id": reader.target_id},
+                    **reader.overview(),
+                }
+        except Exception as exc:
+            logger.warning("Explorer overview unavailable (%s)", type(exc).__name__)
+            return JSONResponse({"detail": "Explorer overview unavailable"}, status_code=503)
 
     @app.post("/api/explorer")
     def query(body: ExplorerRequest):

@@ -1,7 +1,7 @@
 import json
 
 import pytest
-from test_int10e_response_generation import Client, fixture, service
+from test_int10e_response_generation import Client, fixture, generate_response, service
 
 from soc_graphrag.modules.response_generation.context_builder import _GRAPH_ID, _SECRET
 from soc_graphrag.modules.response_generation.models import ANSWER_CHARS, FINDING_CHARS
@@ -19,20 +19,23 @@ def reply(**changes):
 
 @pytest.mark.parametrize("separator", ["\n", "\r\n", "\t"])
 def test_investigation_accepts_normal_display_whitespace(separator):
-    response = service(
-        Client(
-            reply(
-                answer=f"IP 172.19.131.174 có cảnh báo Suricata.{separator}Xem [E1] và H01.",
-                findings=[
-                    {
-                        "text": f"Chữ ký 2024364.{separator}Cặp EC.01 hỗ trợ giả thuyết.",
-                        "citations": ["E1"],
-                        "hypothesis": "H01",
-                    }
-                ],
+    response = generate_response(
+        service(
+            Client(
+                reply(
+                    answer=f"IP 172.19.131.174 có cảnh báo Suricata.{separator}Xem [E1] và H01.",
+                    findings=[
+                        {
+                            "text": f"Chữ ký 2024364.{separator}Cặp EC.01 hỗ trợ giả thuyết.",
+                            "citations": ["E1"],
+                            "hypothesis": "H01",
+                        }
+                    ],
+                )
             )
-        )
-    ).generate(fixture("UC.01"))
+        ),
+        fixture("UC.01"),
+    )
     assert response.status == "GENERATED"
     assert (
         separator in response.answer and response.assessments[0].status == "SUPPORTED"
@@ -77,7 +80,7 @@ def test_investigation_accepts_normal_display_whitespace(separator):
     ],
 )
 def test_unsafe_output_has_sanitized_reason(changes, issue, field):
-    response = service(Client(reply(**changes))).generate(fixture("UC.01"))
+    response = generate_response(service(Client(reply(**changes))), fixture("UC.01"))
     assert response.fallback_reason == (
         "INVALID_STRUCTURE" if issue == "STRING_TOO_LONG" else "UNSAFE_OUTPUT"
     )
@@ -102,7 +105,9 @@ def test_unsafe_output_has_sanitized_reason(changes, issue, field):
 def test_common_soc_literals_are_accepted(text):
     assert not _GRAPH_ID.search(text) and not _SECRET.search(text)
     assert (
-        service(Client(reply(answer=f"{text} [E1]"))).generate(fixture("UC.01")).status
+        generate_response(
+            service(Client(reply(answer=f"{text} [E1]"))), fixture("UC.01")
+        ).status
         == "GENERATED"
     )
 
@@ -125,17 +130,24 @@ def test_character_bounds_match_prompt_and_keep_schema_enforcement():
             findings=[{"text": finding, "citations": ["E1"], "hypothesis": "H01"}],
         )
     )
-    assert service(client).generate(reasoning).status == "GENERATED"
+    assert generate_response(service(client), reasoning).status == "GENERATED"
     assert f"answer within {ANSWER_CHARS}" in client.calls[0][0]
-    bad = service(
-        Client(
-            reply(
-                findings=[
-                    {"text": finding + "x", "citations": ["E1"], "hypothesis": "H01"},
-                ]
+    bad = generate_response(
+        service(
+            Client(
+                reply(
+                    findings=[
+                        {
+                            "text": finding + "x",
+                            "citations": ["E1"],
+                            "hypothesis": "H01",
+                        },
+                    ]
+                )
             )
-        )
-    ).generate(reasoning)
+        ),
+        reasoning,
+    )
     assert bad.fallback_reason == "INVALID_STRUCTURE"
     assert bad.generation.validation.field == "findings.[].text"
     assert bad.generation.validation.limit == FINDING_CHARS

@@ -10,21 +10,7 @@ from uuid import UUID
 
 from soc_graphrag.core.config import PROJECT_ROOT
 from soc_graphrag.core.llm_config import LLMSettings
-from soc_graphrag.modules.evidence_reasoning.models import (
-    Assessment,
-    Condition,
-    ReasoningResult,
-    RetrievalStage,
-    StageEvidenceRef,
-)
-from soc_graphrag.modules.query_understanding.models import (
-    Mode,
-    QueryRequest,
-    QueryResult,
-    TrustedContext,
-)
-from soc_graphrag.modules.response_generation import ResponseService
-from soc_graphrag.modules.retrieval_execution.models import (
+from soc_graphrag.modules.graph_retrieval.models import (
     BudgetUsage,
     EvidenceRef,
     ExecutionResult,
@@ -32,6 +18,20 @@ from soc_graphrag.modules.retrieval_execution.models import (
     ObjectiveResult,
     StepResult,
 )
+from soc_graphrag.modules.graphrag.query_models import (
+    Mode,
+    QueryRequest,
+    QueryResult,
+    TrustedContext,
+)
+from soc_graphrag.modules.investigation.models import (
+    Assessment,
+    Condition,
+    ReasoningResult,
+    RetrievalStage,
+    StageEvidenceRef,
+)
+from soc_graphrag.modules.response_generation import ResponseService
 
 
 def fixture(case):
@@ -134,7 +134,7 @@ def fixture(case):
         assessments = (
             Assessment(
                 hypothesis_id="H01",
-                activation_reason="REQUESTED",
+                activation_reason="OBSERVED",
                 status="SUPPORTED",
                 retrieval_coverage="COMPLETE_FOR_REQUIREMENTS",
                 conditions=(
@@ -180,7 +180,14 @@ def live() -> dict:
     service = ResponseService.from_settings(settings)
     rows = {}
     for case in ("count", "entities", "correlation", "UC.01", "UC.02"):
-        result = service.generate(fixture(case))
+        reasoning = fixture(case)
+        result = service.generate(
+            reasoning.query,
+            reasoning.stages,
+            reasoning.status,
+            hypotheses=reasoning.hypotheses,
+            assessments=reasoning.assessments,
+        )
         rows[case] = {
             "status": result.status,
             "generation": result.generation.model_dump(mode="json"),

@@ -81,6 +81,10 @@ class RuntimeEvidenceReader(base.EvidenceReader):
                     self._ack_connection = None
 
     def _event(self, row):
+        self._verified_record(row)
+        return row
+
+    def _verified_record(self, row):
         row["labels"] = sorted(row["labels"])
         v = row["props"]
         s.validate_event(row["labels"], v)
@@ -98,7 +102,7 @@ class RuntimeEvidenceReader(base.EvidenceReader):
         actual = _read_record(self._tx, v["record_id"])
         s.require(actual is not None and p._canonical(actual.events[0]) == p._canonical(row),
                   "Event differs from verified runtime projection")
-        return row
+        return actual
 
     def _entity(self, row):
         row["labels"] = sorted(row["labels"])

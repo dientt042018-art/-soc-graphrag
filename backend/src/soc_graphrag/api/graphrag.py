@@ -10,10 +10,10 @@ from pydantic import UUID4, BaseModel, ConfigDict, Field, StringConstraints
 from soc_graphrag.api.source_registry import Database
 from soc_graphrag.core.config import PROJECT_ROOT, Settings
 from soc_graphrag.core.llm_config import LLMSettings
-from soc_graphrag.modules.graphrag import GraphRAGRequest, open_runtime
 from soc_graphrag.modules.graphrag.context import ContextError
-from soc_graphrag.modules.graphrag.models import GraphRAGResult
-from soc_graphrag.modules.query_understanding.models import Mode, TimeWindow
+from soc_graphrag.modules.graphrag.models import GraphRAGRequest, GraphRAGResult
+from soc_graphrag.modules.graphrag.query_models import Mode, TimeWindow
+from soc_graphrag.modules.graphrag.runtime import open_runtime
 
 router = APIRouter(prefix="/api/v1/graphrag", tags=["GraphRAG"])
 DISPLAY_LIMIT = 1000
@@ -344,7 +344,10 @@ def workspace_result(result: GraphRAGResult):
             "reason": query.reason,
             "clarification": query.clarification,
             "provider_error": query.provider_error,
-            "objectives": query.objectives,
+            "objectives": [
+                objective.model_dump(mode="json")
+                for objective in query.objectives
+            ],
         }
         if query
         else None,

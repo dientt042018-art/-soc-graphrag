@@ -17,10 +17,10 @@ from soc_graphrag.api.graphrag import runtime_factory, service_factory, workspac
 from soc_graphrag.core.config import Settings
 from soc_graphrag.infrastructure.llm import ErrorCode, LLMError
 from soc_graphrag.main import create_app
-from soc_graphrag.modules.evidence_access.retrieval import GetEvent
+from soc_graphrag.modules.graph_retrieval.assembler import EvidenceAssembler
+from soc_graphrag.modules.graph_retrieval.retrieval import GetEvent
 from soc_graphrag.modules.graphrag import GraphRAGRequest
 from soc_graphrag.modules.response_generation.models import Finding
-from soc_graphrag.modules.retrieval_execution.assembler import EvidenceAssembler
 
 BASE = "/api/v1/graphrag"
 
@@ -279,7 +279,7 @@ def test_evidence_projection_keeps_only_physical_edges_and_drops_payload(
 def test_workspace_keeps_contradicting_reference_even_without_response_citation(
     catalog, service, graph, monkeypatch
 ):
-    from soc_graphrag.modules.evidence_reasoning.models import (
+    from soc_graphrag.modules.investigation.models import (
         Assessment,
         Condition,
         StageEvidenceRef,

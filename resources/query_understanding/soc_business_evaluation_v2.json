@@ -31,12 +31,10 @@
           {
             "objective_id": "alert",
             "expected_output": "COUNT",
-            "goal": "Retrieve alert for the selected context",
             "subjects": [],
             "constraints": {
               "source_event_type": "alert"
-            },
-            "depends_on": []
+            }
           }
         ]
       },
@@ -74,7 +72,6 @@
           {
             "objective_id": "alert",
             "expected_output": "EVENTS",
-            "goal": "Retrieve alert for the selected context",
             "subjects": [
               {
                 "kind": "LITERAL",
@@ -84,8 +81,7 @@
             ],
             "constraints": {
               "source_event_type": "alert"
-            },
-            "depends_on": []
+            }
           }
         ]
       },
@@ -123,7 +119,6 @@
           {
             "objective_id": "flow",
             "expected_output": "EXISTS",
-            "goal": "Retrieve flow for the selected context",
             "subjects": [
               {
                 "kind": "LITERAL",
@@ -133,8 +128,7 @@
             ],
             "constraints": {
               "source_event_type": "flow"
-            },
-            "depends_on": []
+            }
           }
         ]
       },
@@ -170,7 +164,6 @@
           {
             "objective_id": "http_request",
             "expected_output": "COUNT",
-            "goal": "Retrieve http_request for the selected context",
             "subjects": [
               {
                 "kind": "LITERAL",
@@ -180,8 +173,7 @@
             ],
             "constraints": {
               "source_event_type": "http_request"
-            },
-            "depends_on": []
+            }
           }
         ]
       },
@@ -216,7 +208,6 @@
           {
             "objective_id": "http_request",
             "expected_output": "EVENTS",
-            "goal": "Retrieve HTTP requests for the observed IP in time order for a timeline",
             "subjects": [
               {
                 "kind": "LITERAL",
@@ -226,8 +217,7 @@
             ],
             "constraints": {
               "source_event_type": "http_request"
-            },
-            "depends_on": []
+            }
           }
         ]
       },
@@ -268,7 +258,6 @@
           {
             "objective_id": "alert",
             "expected_output": "EVENTS",
-            "goal": "Retrieve alert for the selected context",
             "subjects": [
               {
                 "kind": "LITERAL",
@@ -278,26 +267,20 @@
             ],
             "constraints": {
               "source_event_type": "alert"
-            },
-            "depends_on": []
+            }
           },
           {
             "objective_id": "matches",
             "expected_output": "CORRELATIONS",
-            "goal": "Check if any seed alert has a corresponding flow",
             "subjects": [
               {
                 "kind": "OBJECTIVE",
-                "objective_id": "alert",
-                "result_type": "EVENTS"
+                "objective_id": "alert"
               }
             ],
             "constraints": {
               "correlation_rule": "EC.01"
-            },
-            "depends_on": [
-              "alert"
-            ]
+            }
           }
         ]
       },
@@ -338,30 +321,23 @@
           {
             "objective_id": "alert",
             "expected_output": "EVENTS",
-            "goal": "Retrieve alert for the selected context",
             "subjects": [],
             "constraints": {
               "source_event_type": "alert"
-            },
-            "depends_on": []
+            }
           },
           {
             "objective_id": "matches",
             "expected_output": "CORRELATIONS",
-            "goal": "Obtain the matching evidence, key, time and scope for each alert-flow pair without claiming exploitation",
             "subjects": [
               {
                 "kind": "OBJECTIVE",
-                "objective_id": "alert",
-                "result_type": "EVENTS"
+                "objective_id": "alert"
               }
             ],
             "constraints": {
               "correlation_rule": "EC.01"
-            },
-            "depends_on": [
-              "alert"
-            ]
+            }
           }
         ]
       },
@@ -402,30 +378,23 @@
           {
             "objective_id": "alert",
             "expected_output": "EVENTS",
-            "goal": "Retrieve alert for the selected context",
             "subjects": [],
             "constraints": {
               "source_event_type": "alert"
-            },
-            "depends_on": []
+            }
           },
           {
             "objective_id": "matches",
             "expected_output": "CORRELATIONS",
-            "goal": "Compare actual flow IDs across alert pairs to find alerts sharing a flow",
             "subjects": [
               {
                 "kind": "OBJECTIVE",
-                "objective_id": "alert",
-                "result_type": "EVENTS"
+                "objective_id": "alert"
               }
             ],
             "constraints": {
               "correlation_rule": "EC.01"
-            },
-            "depends_on": [
-              "alert"
-            ]
+            }
           }
         ]
       },
@@ -466,30 +435,23 @@
           {
             "objective_id": "dns",
             "expected_output": "EVENTS",
-            "goal": "Retrieve dns for the selected context",
             "subjects": [],
             "constraints": {
               "source_event_type": "dns"
-            },
-            "depends_on": []
+            }
           },
           {
             "objective_id": "matches",
             "expected_output": "CORRELATIONS",
-            "goal": "Retrieve the reasons, match keys, scope and time supporting DNS-flow matches",
             "subjects": [
               {
                 "kind": "OBJECTIVE",
-                "objective_id": "dns",
-                "result_type": "EVENTS"
+                "objective_id": "dns"
               }
             ],
             "constraints": {
               "correlation_rule": "EC.02"
-            },
-            "depends_on": [
-              "dns"
-            ]
+            }
           }
         ]
       },
@@ -527,12 +489,10 @@
           {
             "objective_id": "types",
             "expected_output": "GROUPED_COUNTS",
-            "goal": "Retrieve GROUPED_COUNTS for the selected context",
             "subjects": [],
             "constraints": {
               "group_by": "source_event_type"
-            },
-            "depends_on": []
+            }
           }
         ]
       },
@@ -567,7 +527,6 @@
           {
             "objective_id": "http_request",
             "expected_output": "EXISTS",
-            "goal": "Retrieve http_request for the selected context",
             "subjects": [
               {
                 "kind": "LITERAL",
@@ -577,8 +536,7 @@
             ],
             "constraints": {
               "source_event_type": "http_request"
-            },
-            "depends_on": []
+            }
           }
         ]
       },
@@ -620,30 +578,23 @@
           {
             "objective_id": "alert",
             "expected_output": "EVENTS",
-            "goal": "Retrieve alert for the selected context",
             "subjects": [],
             "constraints": {
               "source_event_type": "alert"
-            },
-            "depends_on": []
+            }
           },
           {
             "objective_id": "matches",
             "expected_output": "CORRELATIONS",
-            "goal": "Retain all seed alerts and compare matched and unverified outcomes, reasons and completeness",
             "subjects": [
               {
                 "kind": "OBJECTIVE",
-                "objective_id": "alert",
-                "result_type": "EVENTS"
+                "objective_id": "alert"
               }
             ],
             "constraints": {
               "correlation_rule": "EC.01"
-            },
-            "depends_on": [
-              "alert"
-            ]
+            }
           }
         ]
       },
@@ -684,30 +635,23 @@
           {
             "objective_id": "alert",
             "expected_output": "EVENTS",
-            "goal": "Retrieve alert for the selected context",
             "subjects": [],
             "constraints": {
               "source_event_type": "alert"
-            },
-            "depends_on": []
+            }
           },
           {
             "objective_id": "matches",
             "expected_output": "CORRELATIONS",
-            "goal": "Collect matching traffic and connection evidence to examine the scan hypothesis",
             "subjects": [
               {
                 "kind": "OBJECTIVE",
-                "objective_id": "alert",
-                "result_type": "EVENTS"
+                "objective_id": "alert"
               }
             ],
             "constraints": {
               "correlation_rule": "EC.01"
-            },
-            "depends_on": [
-              "alert"
-            ]
+            }
           }
         ]
       },
@@ -745,7 +689,6 @@
           {
             "objective_id": "http_request",
             "expected_output": "EVENTS",
-            "goal": "Collect observed HTTP requests in time order for investigation of possible scanning",
             "subjects": [
               {
                 "kind": "LITERAL",
@@ -755,8 +698,7 @@
             ],
             "constraints": {
               "source_event_type": "http_request"
-            },
-            "depends_on": []
+            }
           }
         ]
       },
@@ -793,7 +735,6 @@
           {
             "objective_id": "identities",
             "expected_output": "ENTITIES",
-            "goal": "Find recognized objects by observed value and preserve each scope independently",
             "subjects": [
               {
                 "kind": "LITERAL",
@@ -803,44 +744,33 @@
             ],
             "constraints": {
               "entity_type": "IPAddress"
-            },
-            "depends_on": []
+            }
           },
           {
             "objective_id": "alert",
             "expected_output": "EVENTS",
-            "goal": "Retrieve alerts by each matched IPAddress entity ID and retain the recording source, scope and event times for comparison with web requests.",
             "subjects": [
               {
                 "kind": "OBJECTIVE",
-                "objective_id": "identities",
-                "result_type": "ENTITIES"
+                "objective_id": "identities"
               }
             ],
             "constraints": {
               "source_event_type": "alert"
-            },
-            "depends_on": [
-              "identities"
-            ]
+            }
           },
           {
             "objective_id": "http_request",
             "expected_output": "EVENTS",
-            "goal": "Retrieve web requests by each matched IPAddress entity ID and compare their timing with the alerts to assess supporting evidence, keeping recording sources and scopes separate.",
             "subjects": [
               {
                 "kind": "OBJECTIVE",
-                "objective_id": "identities",
-                "result_type": "ENTITIES"
+                "objective_id": "identities"
               }
             ],
             "constraints": {
               "source_event_type": "http_request"
-            },
-            "depends_on": [
-              "identities"
-            ]
+            }
           }
         ]
       },
@@ -881,22 +811,18 @@
           {
             "objective_id": "http_request",
             "expected_output": "EVENTS",
-            "goal": "Retrieve HTTP requests for the selected host and time window to establish whether web activity was observed.",
             "subjects": [],
             "constraints": {
               "source_event_type": "http_request"
-            },
-            "depends_on": []
+            }
           },
           {
             "objective_id": "user_auth",
             "expected_output": "EVENTS",
-            "goal": "Retrieve Linux Audit authentication events independently for the same host and time window to check whether both kinds of activity were observed before assessing any link.",
             "subjects": [],
             "constraints": {
               "source_event_type": "user_auth"
-            },
-            "depends_on": []
+            }
           }
         ]
       },
@@ -944,7 +870,6 @@
           {
             "objective_id": "http_request",
             "expected_output": "EVENTS",
-            "goal": "Gather HTTP evidence and recorded details to compare with host audit and identify missing evidence",
             "subjects": [
               {
                 "kind": "LITERAL",
@@ -954,38 +879,31 @@
             ],
             "constraints": {
               "source_event_type": "http_request"
-            },
-            "depends_on": []
+            }
           },
           {
             "objective_id": "user_auth",
             "expected_output": "EVENTS",
-            "goal": "Retrieve user_auth for the selected context",
             "subjects": [],
             "constraints": {
               "source_event_type": "user_auth"
-            },
-            "depends_on": []
+            }
           },
           {
             "objective_id": "user_acct",
             "expected_output": "EVENTS",
-            "goal": "Retrieve user_acct for the selected context",
             "subjects": [],
             "constraints": {
               "source_event_type": "user_acct"
-            },
-            "depends_on": []
+            }
           },
           {
             "objective_id": "user_start",
             "expected_output": "EVENTS",
-            "goal": "Retrieve user_start for the selected context",
             "subjects": [],
             "constraints": {
               "source_event_type": "user_start"
-            },
-            "depends_on": []
+            }
           }
         ]
       },
@@ -1026,30 +944,23 @@
           {
             "objective_id": "alert",
             "expected_output": "EVENTS",
-            "goal": "Retrieve alert for the selected context",
             "subjects": [],
             "constraints": {
               "source_event_type": "alert"
-            },
-            "depends_on": []
+            }
           },
           {
             "objective_id": "matches",
             "expected_output": "CORRELATIONS",
-            "goal": "Compare same and different flow IDs across pairs, retain outcome status and preserve the alerts",
             "subjects": [
               {
                 "kind": "OBJECTIVE",
-                "objective_id": "alert",
-                "result_type": "EVENTS"
+                "objective_id": "alert"
               }
             ],
             "constraints": {
               "correlation_rule": "EC.01"
-            },
-            "depends_on": [
-              "alert"
-            ]
+            }
           }
         ]
       },
@@ -1090,30 +1001,23 @@
           {
             "objective_id": "dns",
             "expected_output": "EVENTS",
-            "goal": "Retrieve dns for the selected context",
             "subjects": [],
             "constraints": {
               "source_event_type": "dns"
-            },
-            "depends_on": []
+            }
           },
           {
             "objective_id": "matches",
             "expected_output": "CORRELATIONS",
-            "goal": "Gather related flows and retain unverified DNS associations, not only matches",
             "subjects": [
               {
                 "kind": "OBJECTIVE",
-                "objective_id": "dns",
-                "result_type": "EVENTS"
+                "objective_id": "dns"
               }
             ],
             "constraints": {
               "correlation_rule": "EC.02"
-            },
-            "depends_on": [
-              "dns"
-            ]
+            }
           }
         ]
       },
@@ -1154,7 +1058,6 @@
           {
             "objective_id": "alert",
             "expected_output": "EVENTS",
-            "goal": "Retrieve alert for the selected context",
             "subjects": [
               {
                 "kind": "LITERAL",
@@ -1164,26 +1067,20 @@
             ],
             "constraints": {
               "source_event_type": "alert"
-            },
-            "depends_on": []
+            }
           },
           {
             "objective_id": "matches",
             "expected_output": "CORRELATIONS",
-            "goal": "Collect connection evidence and identify evidence still missing to assess compromise",
             "subjects": [
               {
                 "kind": "OBJECTIVE",
-                "objective_id": "alert",
-                "result_type": "EVENTS"
+                "objective_id": "alert"
               }
             ],
             "constraints": {
               "correlation_rule": "EC.01"
-            },
-            "depends_on": [
-              "alert"
-            ]
+            }
           }
         ]
       },
@@ -1217,12 +1114,10 @@
           {
             "objective_id": "ssh_login_accepted",
             "expected_output": "COUNT",
-            "goal": "Retrieve ssh_login_accepted for the selected context",
             "subjects": [],
             "constraints": {
               "source_event_type": "ssh_login_accepted"
-            },
-            "depends_on": []
+            }
           }
         ]
       },
@@ -1257,7 +1152,6 @@
           {
             "objective_id": "ssh_login_accepted",
             "expected_output": "COUNT",
-            "goal": "Retrieve ssh_login_accepted for the selected context",
             "subjects": [
               {
                 "kind": "LITERAL",
@@ -1267,8 +1161,7 @@
             ],
             "constraints": {
               "source_event_type": "ssh_login_accepted"
-            },
-            "depends_on": []
+            }
           }
         ]
       },
@@ -1306,7 +1199,6 @@
           {
             "objective_id": "ssh_login_accepted",
             "expected_output": "EXISTS",
-            "goal": "Retrieve ssh_login_accepted for the selected context",
             "subjects": [
               {
                 "kind": "LITERAL",
@@ -1316,8 +1208,7 @@
             ],
             "constraints": {
               "source_event_type": "ssh_login_accepted"
-            },
-            "depends_on": []
+            }
           }
         ]
       },
@@ -1356,13 +1247,11 @@
           {
             "objective_id": "user_auth",
             "expected_output": "COUNT",
-            "goal": "Retrieve user_auth for the selected context",
             "subjects": [],
             "constraints": {
               "source_event_type": "user_auth",
               "status_id": 2
-            },
-            "depends_on": []
+            }
           }
         ]
       },
@@ -1397,7 +1286,6 @@
           {
             "objective_id": "ssh_login_accepted",
             "expected_output": "EXISTS",
-            "goal": "Retrieve ssh_login_accepted for the selected context",
             "subjects": [
               {
                 "kind": "LITERAL",
@@ -1407,13 +1295,11 @@
             ],
             "constraints": {
               "source_event_type": "ssh_login_accepted"
-            },
-            "depends_on": []
+            }
           },
           {
             "objective_id": "user_auth",
             "expected_output": "EXISTS",
-            "goal": "Retrieve user_auth for the selected context",
             "subjects": [
               {
                 "kind": "LITERAL",
@@ -1423,13 +1309,11 @@
             ],
             "constraints": {
               "source_event_type": "user_auth"
-            },
-            "depends_on": []
+            }
           },
           {
             "objective_id": "user_acct",
             "expected_output": "EXISTS",
-            "goal": "Retrieve user_acct for the selected context",
             "subjects": [
               {
                 "kind": "LITERAL",
@@ -1439,13 +1323,11 @@
             ],
             "constraints": {
               "source_event_type": "user_acct"
-            },
-            "depends_on": []
+            }
           },
           {
             "objective_id": "user_start",
             "expected_output": "EXISTS",
-            "goal": "Retrieve user_start for the selected context",
             "subjects": [
               {
                 "kind": "LITERAL",
@@ -1455,8 +1337,7 @@
             ],
             "constraints": {
               "source_event_type": "user_start"
-            },
-            "depends_on": []
+            }
           }
         ]
       },
@@ -1507,7 +1388,6 @@
           {
             "objective_id": "ssh_login_accepted",
             "expected_output": "EVENTS",
-            "goal": "Retrieve ssh_login_accepted for the selected context",
             "subjects": [
               {
                 "kind": "LITERAL",
@@ -1517,26 +1397,20 @@
             ],
             "constraints": {
               "source_event_type": "ssh_login_accepted"
-            },
-            "depends_on": []
+            }
           },
           {
             "objective_id": "matches",
             "expected_output": "CORRELATIONS",
-            "goal": "Find possible audit observations for each accepted SSH login without asserting a shared session",
             "subjects": [
               {
                 "kind": "OBJECTIVE",
-                "objective_id": "ssh_login_accepted",
-                "result_type": "EVENTS"
+                "objective_id": "ssh_login_accepted"
               }
             ],
             "constraints": {
               "correlation_rule": "EC.03-O"
-            },
-            "depends_on": [
-              "ssh_login_accepted"
-            ]
+            }
           }
         ]
       },
@@ -1574,7 +1448,6 @@
           {
             "objective_id": "ssh_login_accepted",
             "expected_output": "EVENTS",
-            "goal": "Retrieve ssh_login_accepted for the selected context",
             "subjects": [
               {
                 "kind": "LITERAL",
@@ -1584,26 +1457,20 @@
             ],
             "constraints": {
               "source_event_type": "ssh_login_accepted"
-            },
-            "depends_on": []
+            }
           },
           {
             "objective_id": "matches",
             "expected_output": "CORRELATIONS",
-            "goal": "Retrieve match grounds and limits for candidate Audit observations",
             "subjects": [
               {
                 "kind": "OBJECTIVE",
-                "objective_id": "ssh_login_accepted",
-                "result_type": "EVENTS"
+                "objective_id": "ssh_login_accepted"
               }
             ],
             "constraints": {
               "correlation_rule": "EC.03-O"
-            },
-            "depends_on": [
-              "ssh_login_accepted"
-            ]
+            }
           }
         ]
       },
@@ -1637,7 +1504,6 @@
           {
             "objective_id": "identities",
             "expected_output": "ENTITIES",
-            "goal": "Find recognized objects by observed value and preserve each scope independently",
             "subjects": [
               {
                 "kind": "LITERAL",
@@ -1647,8 +1513,7 @@
             ],
             "constraints": {
               "entity_type": "Account"
-            },
-            "depends_on": []
+            }
           }
         ]
       },
@@ -1689,13 +1554,11 @@
           {
             "objective_id": "user_auth",
             "expected_output": "EXISTS",
-            "goal": "Retrieve user_auth for the selected context",
             "subjects": [],
             "constraints": {
               "source_event_type": "user_auth",
               "status_id": 2
-            },
-            "depends_on": []
+            }
           }
         ]
       },
@@ -1734,13 +1597,11 @@
           {
             "objective_id": "user_acct",
             "expected_output": "COUNT",
-            "goal": "Retrieve user_acct for the selected context",
             "subjects": [],
             "constraints": {
               "source_event_type": "user_acct",
               "status_id": 1
-            },
-            "depends_on": []
+            }
           }
         ]
       },
@@ -1775,7 +1636,6 @@
           {
             "objective_id": "ssh_login_accepted",
             "expected_output": "EVENTS",
-            "goal": "Retrieve ssh_login_accepted for the selected context",
             "subjects": [
               {
                 "kind": "LITERAL",
@@ -1785,24 +1645,18 @@
             ],
             "constraints": {
               "source_event_type": "ssh_login_accepted"
-            },
-            "depends_on": []
+            }
           },
           {
             "objective_id": "observed_ips",
             "expected_output": "OBSERVATIONS",
-            "goal": "Retrieve observed IP addresses and their recorded roles for each SSH event",
             "subjects": [
               {
                 "kind": "OBJECTIVE",
-                "objective_id": "ssh_login_accepted",
-                "result_type": "EVENTS"
+                "objective_id": "ssh_login_accepted"
               }
             ],
-            "constraints": {},
-            "depends_on": [
-              "ssh_login_accepted"
-            ]
+            "constraints": {}
           }
         ]
       },
@@ -1844,30 +1698,23 @@
           {
             "objective_id": "ssh_login_accepted",
             "expected_output": "EVENTS",
-            "goal": "Retrieve ssh_login_accepted for the selected context",
             "subjects": [],
             "constraints": {
               "source_event_type": "ssh_login_accepted"
-            },
-            "depends_on": []
+            }
           },
           {
             "objective_id": "matches",
             "expected_output": "CORRELATIONS",
-            "goal": "Obtain evidence and limits that explain why candidates do not establish a single login session",
             "subjects": [
               {
                 "kind": "OBJECTIVE",
-                "objective_id": "ssh_login_accepted",
-                "result_type": "EVENTS"
+                "objective_id": "ssh_login_accepted"
               }
             ],
             "constraints": {
               "correlation_rule": "EC.03-O"
-            },
-            "depends_on": [
-              "ssh_login_accepted"
-            ]
+            }
           }
         ]
       },
@@ -1908,7 +1755,6 @@
           {
             "objective_id": "ssh_login_accepted",
             "expected_output": "EVENTS",
-            "goal": "Retrieve ssh_login_accepted for the selected context",
             "subjects": [
               {
                 "kind": "LITERAL",
@@ -1918,42 +1764,31 @@
             ],
             "constraints": {
               "source_event_type": "ssh_login_accepted"
-            },
-            "depends_on": []
+            }
           },
           {
             "objective_id": "matches",
             "expected_output": "CORRELATIONS",
-            "goal": "Collect candidate Linux Audit observations for each accepted SSH event",
             "subjects": [
               {
                 "kind": "OBJECTIVE",
-                "objective_id": "ssh_login_accepted",
-                "result_type": "EVENTS"
+                "objective_id": "ssh_login_accepted"
               }
             ],
             "constraints": {
               "correlation_rule": "EC.03-O"
-            },
-            "depends_on": [
-              "ssh_login_accepted"
-            ]
+            }
           },
           {
             "objective_id": "observed_ips",
             "expected_output": "OBSERVATIONS",
-            "goal": "Retrieve observed IP addresses and their recorded roles for each SSH event",
             "subjects": [
               {
                 "kind": "OBJECTIVE",
-                "objective_id": "ssh_login_accepted",
-                "result_type": "EVENTS"
+                "objective_id": "ssh_login_accepted"
               }
             ],
-            "constraints": {},
-            "depends_on": [
-              "ssh_login_accepted"
-            ]
+            "constraints": {}
           }
         ]
       },
@@ -1998,7 +1833,6 @@
           {
             "objective_id": "ssh_login_accepted",
             "expected_output": "EVENTS",
-            "goal": "Retrieve ssh_login_accepted for the selected context",
             "subjects": [
               {
                 "kind": "LITERAL",
@@ -2008,19 +1842,16 @@
             ],
             "constraints": {
               "source_event_type": "ssh_login_accepted"
-            },
-            "depends_on": []
+            }
           },
           {
             "objective_id": "user_auth",
             "expected_output": "EVENTS",
-            "goal": "Retrieve user_auth for the selected context",
             "subjects": [],
             "constraints": {
               "source_event_type": "user_auth",
               "status_id": 2
-            },
-            "depends_on": []
+            }
           }
         ]
       },
@@ -2061,7 +1892,6 @@
           {
             "objective_id": "ssh_login_accepted",
             "expected_output": "EVENTS",
-            "goal": "Retrieve ssh_login_accepted for the selected context",
             "subjects": [
               {
                 "kind": "LITERAL",
@@ -2071,13 +1901,11 @@
             ],
             "constraints": {
               "source_event_type": "ssh_login_accepted"
-            },
-            "depends_on": []
+            }
           },
           {
             "objective_id": "http_request",
             "expected_output": "EVENTS",
-            "goal": "Collect HTTP observations, source and time for comparison without attributing to jhall",
             "subjects": [
               {
                 "kind": "LITERAL",
@@ -2087,24 +1915,18 @@
             ],
             "constraints": {
               "source_event_type": "http_request"
-            },
-            "depends_on": []
+            }
           },
           {
             "objective_id": "observed_ips",
             "expected_output": "OBSERVATIONS",
-            "goal": "Retrieve observed IP addresses and their recorded roles for each SSH event",
             "subjects": [
               {
                 "kind": "OBJECTIVE",
-                "objective_id": "ssh_login_accepted",
-                "result_type": "EVENTS"
+                "objective_id": "ssh_login_accepted"
               }
             ],
-            "constraints": {},
-            "depends_on": [
-              "ssh_login_accepted"
-            ]
+            "constraints": {}
           }
         ]
       },
@@ -2149,7 +1971,6 @@
           {
             "objective_id": "ssh_login_accepted",
             "expected_output": "EVENTS",
-            "goal": "Retrieve ssh_login_accepted for the selected context",
             "subjects": [
               {
                 "kind": "LITERAL",
@@ -2159,26 +1980,20 @@
             ],
             "constraints": {
               "source_event_type": "ssh_login_accepted"
-            },
-            "depends_on": []
+            }
           },
           {
             "objective_id": "matches",
             "expected_output": "CORRELATIONS",
-            "goal": "Check whether any returned Audit observation candidate has subtype USER_ACCT; do not establish a shared session",
             "subjects": [
               {
                 "kind": "OBJECTIVE",
-                "objective_id": "ssh_login_accepted",
-                "result_type": "EVENTS"
+                "objective_id": "ssh_login_accepted"
               }
             ],
             "constraints": {
               "correlation_rule": "EC.03-O"
-            },
-            "depends_on": [
-              "ssh_login_accepted"
-            ]
+            }
           }
         ]
       },
@@ -2215,7 +2030,6 @@
           {
             "objective_id": "identities",
             "expected_output": "ENTITIES",
-            "goal": "Find recognized objects by observed value and preserve each scope independently",
             "subjects": [
               {
                 "kind": "LITERAL",
@@ -2225,26 +2039,20 @@
             ],
             "constraints": {
               "entity_type": "Account"
-            },
-            "depends_on": []
+            }
           },
           {
             "objective_id": "ssh_login_accepted",
             "expected_output": "EVENTS",
-            "goal": "Retrieve SSH logins by each recognized account entity ID and retain host scope and event times to assess what evidence supports or limits a cross-host link without equating identities.",
             "subjects": [
               {
                 "kind": "OBJECTIVE",
-                "objective_id": "identities",
-                "result_type": "ENTITIES"
+                "objective_id": "identities"
               }
             ],
             "constraints": {
               "source_event_type": "ssh_login_accepted"
-            },
-            "depends_on": [
-              "identities"
-            ]
+            }
           }
         ]
       },
@@ -2285,7 +2093,6 @@
           {
             "objective_id": "ssh_login_accepted",
             "expected_output": "EVENTS",
-            "goal": "Retrieve ssh_login_accepted for the selected context",
             "subjects": [
               {
                 "kind": "LITERAL",
@@ -2295,13 +2102,11 @@
             ],
             "constraints": {
               "source_event_type": "ssh_login_accepted"
-            },
-            "depends_on": []
+            }
           },
           {
             "objective_id": "user_start",
             "expected_output": "EVENTS",
-            "goal": "Compare observed session start timing with SSH success without asserting a shared session",
             "subjects": [
               {
                 "kind": "LITERAL",
@@ -2311,8 +2116,7 @@
             ],
             "constraints": {
               "source_event_type": "user_start"
-            },
-            "depends_on": []
+            }
           }
         ]
       },
@@ -2353,23 +2157,19 @@
           {
             "objective_id": "ssh_login_accepted",
             "expected_output": "EVENTS",
-            "goal": "Retrieve ssh_login_accepted for the selected context",
             "subjects": [],
             "constraints": {
               "source_event_type": "ssh_login_accepted"
-            },
-            "depends_on": []
+            }
           },
           {
             "objective_id": "user_auth",
             "expected_output": "EVENTS",
-            "goal": "Distinguish Audit authentication failures from SSH success by source event type and status",
             "subjects": [],
             "constraints": {
               "source_event_type": "user_auth",
               "status_id": 2
-            },
-            "depends_on": []
+            }
           }
         ]
       },
@@ -2406,7 +2206,6 @@
           {
             "objective_id": "identities",
             "expected_output": "ENTITIES",
-            "goal": "Find recognized objects by observed value and preserve each scope independently",
             "subjects": [
               {
                 "kind": "LITERAL",
@@ -2416,26 +2215,20 @@
             ],
             "constraints": {
               "entity_type": "Account"
-            },
-            "depends_on": []
+            }
           },
           {
             "objective_id": "ssh_login_accepted",
             "expected_output": "EVENTS",
-            "goal": "Retrieve SSH logins by each recognized account entity ID in the selected window to check whether activity was observed in more than one distinct host scope, keeping each host identity separate.",
             "subjects": [
               {
                 "kind": "OBJECTIVE",
-                "objective_id": "identities",
-                "result_type": "ENTITIES"
+                "objective_id": "identities"
               }
             ],
             "constraints": {
               "source_event_type": "ssh_login_accepted"
-            },
-            "depends_on": [
-              "identities"
-            ]
+            }
           }
         ]
       },
@@ -2518,12 +2311,16 @@
         "objectives": [
           {
             "objective_id": "http",
-            "goal": "List all HTTP requests recording the observed IP within the authorized data.",
             "subjects": [
-              {"kind": "LITERAL", "value_type": "IP", "value": "172.19.131.174"}
+              {
+                "kind": "LITERAL",
+                "value_type": "IP",
+                "value": "172.19.131.174"
+              }
             ],
-            "constraints": {"source_event_type": "http_request"},
-            "depends_on": [],
+            "constraints": {
+              "source_event_type": "http_request"
+            },
             "expected_output": "EVENTS"
           }
         ]
@@ -2554,12 +2351,16 @@
         "objectives": [
           {
             "objective_id": "authentication",
-            "goal": "List authentication-class events recording the observed account name within the authorized data.",
             "subjects": [
-              {"kind": "LITERAL", "value_type": "USERNAME", "value": "jhall"}
+              {
+                "kind": "LITERAL",
+                "value_type": "USERNAME",
+                "value": "jhall"
+              }
             ],
-            "constraints": {"class_uid": 3002},
-            "depends_on": [],
+            "constraints": {
+              "class_uid": 3002
+            },
             "expected_output": "EVENTS"
           }
         ]

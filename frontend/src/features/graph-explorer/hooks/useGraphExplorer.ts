@@ -80,17 +80,6 @@ export function useGraphExplorer() {
     setCorrelation(null);
   }
 
-  function overview(filters: EventFilters = {}) {
-    if (!context) return;
-    return perform('GetSubgraph', async signal => {
-      const result = await getSubgraph({ filters }, context, signal);
-      if (!signal.aborted) replace(result);
-    });
-  }
-
-  const loadOverview = useEffectEvent(() => { void overview(); });
-  useEffect(() => { if (context && view === 'overview') loadOverview(); }, [context, view]);
-
   function find(query: SearchOperation) {
     if (!context) return;
     setSearch(null);
@@ -188,5 +177,5 @@ export function useGraphExplorer() {
 
   return { context, contextError, retryContext, search, graph, selected, setSelected, inspector, setInspector,
     correlation, busy, notice, find, addEvent, addEntity, expand, correlate, clear, remove,
-    view, changeView, coverage, revision, overview };
+    view, changeView, coverage, revision };
 }

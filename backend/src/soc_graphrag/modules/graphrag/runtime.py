@@ -11,8 +11,8 @@ from soc_graphrag.core.llm_config import LLMSettings
 from soc_graphrag.infrastructure.llm import GeminiClient
 from soc_graphrag.infrastructure.neo4j import open_driver
 from soc_graphrag.infrastructure.sqlite import SQLiteDatabase
-from soc_graphrag.modules.evidence_access.graph import GraphQueryService
-from soc_graphrag.modules.evidence_access.retrieval import EvidenceRetrievalService
+from soc_graphrag.modules.graph_retrieval.graph import GraphQueryService
+from soc_graphrag.modules.graph_retrieval.retrieval import EvidenceRetrievalService
 from soc_graphrag.modules.knowledge_graph.mapping_v21 import GraphMappingEngine
 from soc_graphrag.modules.knowledge_graph.runtime_sync_v21 import RuntimeSyncService
 from soc_graphrag.modules.knowledge_graph.synchronization.models import SyncError

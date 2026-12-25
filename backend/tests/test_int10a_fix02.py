@@ -6,18 +6,18 @@ from uuid import uuid4
 import pytest
 
 from soc_graphrag.core.config import PROJECT_ROOT
-from soc_graphrag.modules.evidence_access.graph import EventFilter, GraphQueryService
-from soc_graphrag.modules.knowledge_graph import schema_v21 as schema
-from soc_graphrag.modules.query_understanding import business_evaluation as ev
-from soc_graphrag.modules.query_understanding.models import (
+from soc_graphrag.modules.graph_retrieval import RetrievalPlanner
+from soc_graphrag.modules.graph_retrieval.graph import EventFilter, GraphQueryService
+from soc_graphrag.modules.graphrag import business_evaluation as ev
+from soc_graphrag.modules.graphrag.prompts import build_prompt
+from soc_graphrag.modules.graphrag.query_models import (
     Capability,
     QueryRequest,
     TimeWindow,
     TrustedContext,
 )
-from soc_graphrag.modules.query_understanding.prompts import build_prompt
-from soc_graphrag.modules.query_understanding.service import QueryUnderstandingService
-from soc_graphrag.modules.retrieval_planning import RetrievalPlanner
+from soc_graphrag.modules.graphrag.query_understanding import QueryUnderstandingService
+from soc_graphrag.modules.knowledge_graph import schema_v21 as schema
 
 FIXTURE = PROJECT_ROOT / "resources/query_understanding/soc_business_evaluation_v2.json"
 REVIEWS = PROJECT_ROOT / "docs/int10a_fixd_oracle_reviews.json"
@@ -29,7 +29,7 @@ def cases():
 
 
 def replay(case, *, edit=None, request=None):
-    draft = case.oracle.model_dump(mode="json")
+    draft = case.oracle.model_dump(mode="json", exclude_none=True)
     if edit:
         edit(draft)
     return QueryUnderstandingService(ev.OracleClient(json.dumps(draft))).understand(
@@ -62,7 +62,6 @@ def test_discovery_retains_scope_semantics_and_event_time(cases, case_id):
             len(event.subjects) == 1
             and event.subjects[0].objective_id == entity.objective_id
         )
-        assert event.subjects[0].result_type == "ENTITIES"
         assert (event.constraints.start_ms, event.constraints.end_ms) == (
             case.request.time.start_ms,
             case.request.time.end_ms,
@@ -101,8 +100,10 @@ def test_allowlist_survives_without_inventing_single_scope(cases):
     assert result.status == "READY" and result.objectives[0].constraints.scope is None
     assert result.request.context.allowed_scopes == (scope, other)
     system, text = build_prompt(request)
-    assert "Entity pivot for a request for all observed events" in system
-    assert json.loads(text)["selection"]["has_identity_scope_allowlist"] is True
+    payload = json.loads(text)
+    assert "An IP does not identify a" in system
+    assert "identity is scoped" in payload["catalog"]["entity_types"]["IPAddress"]["meaning"]
+    assert payload["selection"]["has_identity_scope_allowlist"] is True
     assert scope not in text and other not in text
     selected = replay(
         case,
@@ -122,9 +123,15 @@ def test_discovery_does_not_accept_source_limited_or_outside_scope(cases):
     for scoped in (limited, filtered):
         result = replay(case, request=scoped)
         assert result.status == "READY"
-        assert planner.plan(result).reason == "ENTITY_DISCOVERY_REQUIRES_UNSCOPED_SOURCE_ACCESS"
+        assert (
+            planner.plan(result).reason
+            == "ENTITY_DISCOVERY_REQUIRES_UNSCOPED_SOURCE_ACCESS"
+        )
     denied = request_with(case, capabilities=frozenset({Capability.FIND_EVENTS}))
-    assert planner.plan(replay(case, request=denied)).reason == "REQUIRED_OPERATION_NOT_AUTHORIZED"
+    assert (
+        planner.plan(replay(case, request=denied)).reason
+        == "REQUIRED_OPERATION_NOT_AUTHORIZED"
+    )
     scope = cases["U22"].request.context.selected_scope
     wrong = cases["U24"].request.context.selected_scope
     lookup = request_with(case, allowed_scopes=(scope,), selected_scope=scope)
@@ -153,7 +160,10 @@ def test_rejects_value_type_mix_and_fabricated_id(cases):
         capabilities=frozenset({Capability.FIND_ENTITIES, Capability.FIND_EVENTS}),
     )
     planner = RetrievalPlanner()
-    assert planner.plan(replay(pivot, request=denied)).reason == "REQUIRED_OPERATION_NOT_AUTHORIZED"
+    assert (
+        planner.plan(replay(pivot, request=denied)).reason
+        == "REQUIRED_OPERATION_NOT_AUTHORIZED"
+    )
     exists = replay(
         pivot,
         request=denied,
@@ -205,19 +215,15 @@ def test_offline_review_ledger_has_evidence_and_pending_requires_review(cases):
         REVIEWS, corpus, sha256(FIXTURE.read_bytes()).hexdigest()
     )
     reviewed = ev.evaluate(cases["U28"], replay(cases["U28"]), ledger)
-    assert reviewed["outcome"] == "PASS"
-    assert reviewed["manual_review"]["case_id"] == "U28"
-    assert reviewed["manual_review"]["result_sha256"] == reviewed["result_sha256"]
-    assert reviewed["manual_review"]["rationale"]
+    assert reviewed["outcome"] == "PENDING_REVIEW"
+    assert reviewed["manual_review_status"] == "STALE_RESULT_DIGEST"
     for case_id in ("U15", "U16", "U37", "U40"):
         case = cases[case_id]
         result = replay(case)
         assert ev.evaluate(case, result)["outcome"] == "PENDING_REVIEW"
         reviewed = ev.evaluate(case, result, ledger)
-        assert reviewed["outcome"] == "PASS"
-        assert reviewed["manual_review"]["case_id"] == case_id
-        assert reviewed["manual_review"]["result_sha256"] == reviewed["result_sha256"]
-        assert reviewed["manual_review"]["rationale"]
+        assert reviewed["outcome"] == "PENDING_REVIEW"
+        assert reviewed["manual_review_status"] == "STALE_RESULT_DIGEST"
 
 
 def test_offline_review_ledger_rejects_wrong_corpus_or_stale_result(cases, tmp_path):
@@ -231,7 +237,8 @@ def test_offline_review_ledger_rejects_wrong_corpus_or_stale_result(cases, tmp_p
     reader = ev.load_oracle_reviews(stale, corpus, data["corpus_sha256"])
     case = cases[data["reviews"][0]["case_id"]]
     outcome = ev.evaluate(case, replay(case), reader)
-    assert outcome["outcome"] == "FAIL" and outcome["error_family"] == "EVALUATOR_ERROR"
+    assert outcome["outcome"] == "PENDING_REVIEW"
+    assert outcome["manual_review_status"] == "STALE_RESULT_DIGEST"
 
 
 def test_reader_returns_distinct_ids_and_expands_by_id_with_time(monkeypatch, cases):

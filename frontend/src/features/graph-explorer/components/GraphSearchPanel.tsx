@@ -1,12 +1,12 @@
-import { Button, DatePicker, Input, Segmented, Select } from 'antd';
+import { Button, ConfigProvider, DatePicker, Input, Segmented, Select } from 'antd';
 import { Search } from 'lucide-react';
 import { useState } from 'react';
 import { entityTypes, type EntityType, type EventFilters, type ExplorerContext } from '../../../shared/api/explorer.api';
 import { eventTypeLabel } from '../../../shared/components/evidence/EventOverview';
 import type { SearchOperation } from '../hooks/useGraphExplorer';
 
-export function GraphSearchPanel({ context, busy, find, overview = false }: {
-  context: ExplorerContext; busy: boolean; find: (query: SearchOperation) => void; overview?: boolean;
+export function GraphSearchPanel({ context, busy, find }: {
+  context: ExplorerContext; busy: boolean; find: (query: SearchOperation) => void;
 }) {
   const [mode, setMode] = useState<'Event' | 'Entity'>('Event');
   const [filters, setFilters] = useState<EventFilters>({});
@@ -14,16 +14,14 @@ export function GraphSearchPanel({ context, busy, find, overview = false }: {
   const [entityType, setEntityType] = useState<EntityType>('IPAddress');
   const [value, setValue] = useState('');
 
-  return <form className="kg-search" onSubmit={event => {
+  return <ConfigProvider componentSize="small"><form className="kg-search" onSubmit={event => {
     event.preventDefault();
     if (busy) return;
     if (mode === 'Event') find({ operation: 'FindEvents', filters: { ...filters, scope }, limit: 25, offset: 0 });
     else find({ operation: 'FindEntities', entity_type: entityType, value: value.trim() || undefined, scope, limit: 25, offset: 0 });
   }}>
-    {!overview && <Segmented aria-label="Chế độ tìm kiếm" value={mode} onChange={setMode} options={['Event', 'Entity']} />}
+    <Segmented aria-label="Chế độ tìm kiếm" value={mode} onChange={setMode} options={['Event', 'Entity']} />
     <div className="kg-filters">
-      <label>Môi trường<Select aria-label="Môi trường" value={context.environment_id}
-        options={[{ label: context.environment_name, value: context.environment_id }]} /></label>
       {mode === 'Event' ? <>
         <label>Nguồn<Select aria-label="Nguồn" allowClear virtual={false} placeholder="Tất cả nguồn"
           value={filters.source_id} options={context.sources.map(source => ({ label: source.name, value: source.source_id }))}
@@ -42,12 +40,14 @@ export function GraphSearchPanel({ context, busy, find, overview = false }: {
         <label>Giá trị thực thể<Input value={value} maxLength={256} placeholder="Khớp chính xác"
           onChange={event => setValue(event.target.value)} /></label>
       </>}
-      <label>Verified scope<Select aria-label="Verified scope" allowClear virtual={false} placeholder="Tất cả scope"
-        value={scope} options={context.scopes.map(scope => ({ value: scope.token, label: scope.label }))}
-        onChange={setScope} /></label>
       <Button type="primary" htmlType="submit" icon={<Search size={15} />} loading={busy}>
-        {overview ? 'Áp dụng bộ lọc' : 'Tìm kiếm'}
+        Tìm kiếm
       </Button>
     </div>
-  </form>;
+    <details className="kg-search-advanced"><summary>Bộ lọc nâng cao{scope ? ' · Scope đang áp dụng' : ''}</summary>
+      <label>Verified Scope<Select aria-label="Verified scope" allowClear virtual={false} placeholder="Tất cả scope"
+        value={scope} options={context.scopes.map(scope => ({ value: scope.token, label: scope.label }))}
+        onChange={setScope} /></label>
+    </details>
+  </form></ConfigProvider>;
 }

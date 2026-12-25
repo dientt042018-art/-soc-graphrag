@@ -3,25 +3,8 @@ from uuid import uuid4
 import pytest
 from test_int10d_evidence_reasoning import ACCOUNT, CATALOG, IP, context, draft, row
 
-from soc_graphrag.modules.evidence_reasoning.models import (
-    Fact,
-    Hypothesis,
-    RetrievalStage,
-)
-from soc_graphrag.modules.evidence_reasoning.objective_builder import (
-    build,
-    plan_supplementary,
-)
-from soc_graphrag.modules.evidence_reasoning.playbooks import FACT_CATALOG, FACT_TASKS
-from soc_graphrag.modules.query_understanding.models import (
-    Capability,
-    Mode,
-    QueryRequest,
-)
-from soc_graphrag.modules.query_understanding.service import (
-    validate_investigation_objectives,
-)
-from soc_graphrag.modules.retrieval_execution.models import (
+from soc_graphrag.modules.graph_retrieval import RetrievalBudget, RetrievalPlanner
+from soc_graphrag.modules.graph_retrieval.models import (
     BudgetUsage,
     CorrelationSeedResult,
     EvidenceRef,
@@ -29,9 +12,26 @@ from soc_graphrag.modules.retrieval_execution.models import (
     InvestigationEvidenceSet,
     StepResult,
 )
-from soc_graphrag.modules.retrieval_planning import RetrievalBudget, RetrievalPlanner
+from soc_graphrag.modules.graphrag.query_models import (
+    Capability,
+    Mode,
+    QueryRequest,
+)
+from soc_graphrag.modules.graphrag.query_understanding import (
+    validate_investigation_objectives,
+)
+from soc_graphrag.modules.investigation.models import (
+    Fact,
+    Hypothesis,
+    RetrievalStage,
+)
+from soc_graphrag.modules.investigation.objective_builder import (
+    build,
+    plan_supplementary,
+)
+from soc_graphrag.modules.investigation.playbooks import FACT_CATALOG, FACT_TASKS
 
-AUTH_CHAIN = "H03_FAILURE_CHAIN"
+AUTH_CHAIN = "INDEPENDENT_AUTH_FAILURES_IN_SCOPED_WINDOW"
 SUCCESS = "LINKED_LATER_SUCCESS"
 FLOW = "EC01_MATCHING_FLOW"
 
@@ -51,7 +51,6 @@ def hypothesis(anchor, *facts, name="generated-alternative"):
         hypothesis_id=name,
         statement="A testable observation requiring evidence.",
         anchor_objective_id=anchor.objective_id,
-        activation_reason="REQUESTED",
         basis_evidence=(),
         facts=tuple(
             Fact(predicate=predicate, expected=expected)
@@ -141,7 +140,6 @@ def test_catalog_mapping_and_alternative_hypotheses_deduplicate_with_real_plan()
         FLOW: ("alert", "alert_flow"),
         "DISTINCT_HTTP_404_PATHS_IN_SCOPED_WINDOW": ("http_request",),
         "INDEPENDENT_AUTH_FAILURES_IN_SCOPED_WINDOW": ("user_auth",),
-        AUTH_CHAIN: ("user_auth",),
         SUCCESS: ("user_auth", "ssh_login_accepted"),
     }
     assert FACT_TASKS.keys() == FACT_CATALOG.keys()
@@ -441,8 +439,8 @@ def test_equivalent_completed_read_with_missing_attributes_is_a_limit_not_a_retr
 
 def test_evidence_planning_performs_no_execution_evaluation_or_llm_call(monkeypatch):
     from soc_graphrag.infrastructure.llm import GeminiClient
-    from soc_graphrag.modules.evidence_reasoning import evaluator
-    from soc_graphrag.modules.retrieval_execution import RetrievalExecutor
+    from soc_graphrag.modules.graph_retrieval import RetrievalExecutor
+    from soc_graphrag.modules.investigation import evaluator
 
     def unexpected(*args, **kwargs):
         pytest.fail("Planning invoked a side-effecting stage")
@@ -500,8 +498,8 @@ def test_different_time_in_another_objective_is_not_copied_or_silently_removed()
 
 
 def test_observed_basis_must_come_from_initial_anchor_result():
-    from soc_graphrag.modules.evidence_reasoning.models import StageEvidenceRef
-    from soc_graphrag.modules.retrieval_execution.models import ObjectiveResult
+    from soc_graphrag.modules.graph_retrieval.models import ObjectiveResult
+    from soc_graphrag.modules.investigation.models import StageEvidenceRef
 
     case = setup()
     query, anchor, _ = case
@@ -525,7 +523,6 @@ def test_observed_basis_must_come_from_initial_anchor_result():
         return Hypothesis.model_validate(
             original.model_dump()
             | {
-                "activation_reason": "OBSERVED",
                 "basis_evidence": (StageEvidenceRef(stage=1, kind="events", key=key),),
             }
         )

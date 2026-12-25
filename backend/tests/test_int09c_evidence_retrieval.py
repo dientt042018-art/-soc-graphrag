@@ -11,8 +11,8 @@ import pytest
 import test_int09b_graph_query as b
 import test_kg_int01c as c
 
-from soc_graphrag.modules.evidence_access import retrieval as r
-from soc_graphrag.modules.evidence_access.graph import EventFilter
+from soc_graphrag.modules.graph_retrieval import retrieval as r
+from soc_graphrag.modules.graph_retrieval.graph import EventFilter
 from soc_graphrag.modules.knowledge_graph import schema_v21 as schema
 
 case, engine, setup, graph = b.case, b.engine, b.setup, b.graph
@@ -106,6 +106,16 @@ def test_exact_aggregate_and_budget(service):
     assert not result.metadata['individual_evidence_listed'] and result.provenance == {}
     limit = service.retrieve(r.AggregateEvents(max_events=1))
     assert limit.status == 'UNAVAILABLE' and limit.data['aggregate'] is None and not limit.metadata['complete']
+
+
+def test_distinct_account_aggregate_uses_verified_relationships(service):
+    result = service.retrieve(r.AggregateEvents(
+        operation="COUNT_DISTINCT", field="entity_id", metric_role="HAS_ACCOUNT"
+    ))
+    assert result.status == "FOUND"
+    assert result.data["aggregate"]["count"] == 3
+    assert result.data["aggregate"]["metric_value"] == 1
+    assert result.metadata["complete"]
 
 
 def test_inspect_reads_normalized_and_exact_raw(service, graph):

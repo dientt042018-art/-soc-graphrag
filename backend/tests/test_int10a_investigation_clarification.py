@@ -1,4 +1,5 @@
 import json
+from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
@@ -10,14 +11,16 @@ from test_int10a_query_understanding import (
     request,
 )
 
-from soc_graphrag.modules.query_understanding.models import (
+from soc_graphrag.modules.graph_retrieval import RetrievalPlanner
+from soc_graphrag.modules.graphrag.query_models import (
     Capability,
     Mode,
+    QueryResult,
     State,
     TimeWindow,
 )
-from soc_graphrag.modules.query_understanding.service import QueryUnderstandingService
-from soc_graphrag.modules.retrieval_planning import RetrievalPlanner
+from soc_graphrag.modules.graphrag.query_understanding import QueryUnderstandingService
+from soc_graphrag.modules.investigation import InvestigationOrchestrator
 
 
 def clarification(reason):
@@ -45,6 +48,17 @@ def investigation(question, *, scoped=True, with_source=False, **override):
         )
     )
     return req.model_copy(update={"context": context})
+
+
+def recover_at_investigation_boundary(query: QueryResult, req):
+    evidence = SimpleNamespace(
+        context={
+            "target_id": str(req.context.graph_target_id),
+            "environment_id": str(req.context.environment_id),
+        }
+    )
+    orchestrator = InvestigationOrchestrator(lambda _: query, evidence)
+    return orchestrator._recover_seed(query, req)
 
 
 @pytest.mark.parametrize(
@@ -89,9 +103,11 @@ def test_grounded_investigation_survives_spurious_provider_clarification(
     req = req.model_copy(update={"time": TimeWindow(start_ms=1000, end_ms=2000)})
     client = FakeClient(clarification(reason))
     drafts = []
-    result = QueryUnderstandingService(client).understand(
+    understood = QueryUnderstandingService(client).understand(
         req, on_interpretation=drafts.append
     )
+    assert understood.status is State.NEEDS_CLARIFICATION
+    result = recover_at_investigation_boundary(understood, req)
     assert (
         result.status is State.READY
         and result.reason is None
@@ -154,16 +170,14 @@ def test_scope_injected_for_valid_provider_objective_and_hidden_from_prompt():
     req = investigation(
         "Điều tra dấu hiệu dò quét của IP 192.0.2.10.", with_source=True
     )
-    fake = FakeClient(
-        ready(objective(subjects=[literal("192.0.2.10", "IP")]))
-    )
+    fake = FakeClient(ready(objective(subjects=[literal("192.0.2.10", "IP")])))
     result = QueryUnderstandingService(fake).understand(req)
     system, payload, _ = fake.calls[0]
     assert (
         result.status is State.READY
         and result.objectives[0].constraints.scope == req.context.selected_scope
     )
-    assert "applied by backend" in system
+    assert "supplied mode, permissions and selection as authoritative" in system
     assert json.loads(payload)["selection"]["has_scope"] is True
     assert (
         req.context.selected_scope not in payload
@@ -176,9 +190,10 @@ def test_recovered_objective_does_not_bypass_capability():
         "Điều tra dấu hiệu dò quét của IP 192.0.2.10.",
         capabilities=frozenset({Capability.FIND_ENTITIES}),
     )
-    result = QueryUnderstandingService(
+    understood = QueryUnderstandingService(
         FakeClient(clarification("AMBIGUOUS_REQUEST"))
     ).understand(req)
+    result = recover_at_investigation_boundary(understood, req)
     assert result.status is State.READY
     assert RetrievalPlanner().plan(result).reason == "REQUIRED_OPERATION_NOT_AUTHORIZED"
 
@@ -198,9 +213,10 @@ def test_seed_uses_the_catalog_task_for_a_different_investigation_goal():
         scoped=False,
         with_source=True,
     )
-    result = QueryUnderstandingService(
+    understood = QueryUnderstandingService(
         FakeClient(clarification("AMBIGUOUS_REQUEST"))
     ).understand(req)
+    result = recover_at_investigation_boundary(understood, req)
     assert result.status is State.READY
     (seed,) = result.objectives
     assert seed.constraints.source_event_type == "http_request"
@@ -215,7 +231,8 @@ def test_scope_for_another_environment_does_not_trigger_recovery():
         allowed_scopes=(foreign,),
         selected_scope=foreign,
     )
-    result = QueryUnderstandingService(
+    understood = QueryUnderstandingService(
         FakeClient(clarification("SCOPE_REQUIRED"))
     ).understand(req)
+    result = recover_at_investigation_boundary(understood, req)
     assert result.status is State.NEEDS_CLARIFICATION and not result.objectives

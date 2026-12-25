@@ -10,7 +10,7 @@ from soc_graphrag.api.graph_explorer import create_app
 from soc_graphrag.core.config import PROJECT_ROOT, Settings
 from soc_graphrag.infrastructure.neo4j import open_driver
 from soc_graphrag.infrastructure.sqlite import SQLiteDatabase
-from soc_graphrag.modules.evidence_access.graph import GraphQueryService
+from soc_graphrag.modules.graph_retrieval.graph import GraphQueryService
 from soc_graphrag.modules.knowledge_graph.mapping_v21 import GraphMappingEngine
 from soc_graphrag.modules.knowledge_graph.projection import ProjectionStorageError
 from soc_graphrag.modules.knowledge_graph.runtime_sync_v21 import RuntimeSyncService

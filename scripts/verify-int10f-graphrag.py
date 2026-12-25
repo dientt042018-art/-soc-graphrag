@@ -11,8 +11,10 @@ from pathlib import Path
 from soc_graphrag.core.config import PROJECT_ROOT
 from soc_graphrag.core.llm_config import LLMSettings
 from soc_graphrag.infrastructure.llm import StructuredResponse
-from soc_graphrag.modules.graphrag import GraphRAGRequest, GraphRAGService, open_runtime
 from soc_graphrag.modules.graphrag.context import ContextError
+from soc_graphrag.modules.graphrag.models import GraphRAGRequest
+from soc_graphrag.modules.graphrag.runtime import open_runtime
+from soc_graphrag.modules.graphrag.service import GraphRAGService
 from soc_graphrag.modules.knowledge_graph.retrieval_rules_v21 import compare_flow
 from soc_graphrag.modules.knowledge_graph.retrieval_v21 import _event_view
 
@@ -31,15 +33,11 @@ def objective(identifier, event_type=None, *, output="EVENTS", subject=None, see
     )
     if seed:
         fields["correlation_rule"] = "EC.01"
-        refs.append(
-            {"kind": "OBJECTIVE", "objective_id": seed, "result_type": "EVENTS"}
-        )
+        refs.append({"kind": "OBJECTIVE", "objective_id": seed})
     return {
         "objective_id": identifier,
-        "goal": "Find requested evidence",
         "subjects": refs,
         "constraints": fields,
-        "depends_on": [seed] if seed else [],
         "expected_output": output,
     }
 
@@ -111,7 +109,6 @@ class MockClient:
                 [
                     {
                         "statement": "Cảnh báo có thể có luồng mạng tương quan.",
-                        "activation_reason": "OBSERVED",
                         "basis_evidence": [basis],
                         "facts": [
                             {"predicate": predicate, "expected": True}

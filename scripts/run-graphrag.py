@@ -7,10 +7,11 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from pydantic import ValidationError
-from soc_graphrag.modules.graphrag import GraphRAGRequest, open_runtime
+from soc_graphrag.modules.graph_retrieval import RetrievalBudget
 from soc_graphrag.modules.graphrag.context import ContextError
-from soc_graphrag.modules.query_understanding.models import Capability, Mode, TimeWindow
-from soc_graphrag.modules.retrieval_planning import RetrievalBudget
+from soc_graphrag.modules.graphrag.models import GraphRAGRequest
+from soc_graphrag.modules.graphrag.query_models import Capability, Mode, TimeWindow
+from soc_graphrag.modules.graphrag.runtime import open_runtime
 
 
 def main() -> int:

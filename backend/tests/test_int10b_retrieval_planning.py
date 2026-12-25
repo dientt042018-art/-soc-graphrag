@@ -12,7 +12,13 @@ from test_int10a_query_understanding import (
 )
 
 from soc_graphrag.core.config import PROJECT_ROOT
-from soc_graphrag.modules.evidence_access.retrieval import (
+from soc_graphrag.modules.graph_retrieval import (
+    PlanStatus,
+    RetrievalBudget,
+    RetrievalPlan,
+    RetrievalPlanner,
+)
+from soc_graphrag.modules.graph_retrieval.retrieval import (
     AggregateEvents,
     CorrelateEvent,
     ExpandEntity,
@@ -21,18 +27,12 @@ from soc_graphrag.modules.evidence_access.retrieval import (
     GetEvent,
     InspectEvidence,
 )
-from soc_graphrag.modules.query_understanding.business_evaluation import (
+from soc_graphrag.modules.graphrag.business_evaluation import (
     OracleClient,
     load_corpus,
 )
-from soc_graphrag.modules.query_understanding.models import Capability, Mode
-from soc_graphrag.modules.query_understanding.service import QueryUnderstandingService
-from soc_graphrag.modules.retrieval_planning import (
-    PlanStatus,
-    RetrievalBudget,
-    RetrievalPlan,
-    RetrievalPlanner,
-)
+from soc_graphrag.modules.graphrag.query_models import Capability, Mode
+from soc_graphrag.modules.graphrag.query_understanding import QueryUnderstandingService
 
 FIXTURE = PROJECT_ROOT / "resources/query_understanding/soc_business_evaluation_v2.json"
 PLANNER = RetrievalPlanner()
@@ -186,20 +186,20 @@ def test_correlation_requires_same_scope_at_both_endpoints(cases):
 
 def test_unprovable_correlation_type_and_source_are_blocked(cases):
     case = cases["U07"]
-    role_draft = case.oracle.model_dump(mode="json")
+    role_draft = case.oracle.model_dump(mode="json", exclude_none=True)
     role_draft["objectives"][1]["constraints"]["relationship_role"] = "SOURCE_IP"
     role_query = run(role_draft, case.request)
     assert (
         PLANNER.plan(role_query).reason
         == "CORRELATION_RELATIONSHIP_ROLE_FILTER_UNSUPPORTED"
     )
-    draft = case.oracle.model_dump(mode="json")
+    draft = case.oracle.model_dump(mode="json", exclude_none=True)
     draft["objectives"][0]["constraints"].clear()
     unknown_type = run(draft, case.request)
     assert PLANNER.plan(unknown_type).reason == "CORRELATION_SEED_TYPE_NOT_PROVEN"
     context = case.request.context.model_copy(update={"selected_source_id": uuid4()})
     constrained = run(
-        case.oracle.model_dump(mode="json"),
+        case.oracle.model_dump(mode="json", exclude_none=True),
         case.request.model_copy(update={"context": context}),
     )
     assert (
@@ -215,7 +215,7 @@ def test_correlation_wont_use_unrelated_identity_scope(cases):
         update={"allowed_scopes": (host,), "selected_scope": host}
     )
     result = run(
-        case.oracle.model_dump(mode="json"),
+        case.oracle.model_dump(mode="json", exclude_none=True),
         case.request.model_copy(update={"context": context}),
     )
     assert (
@@ -233,11 +233,15 @@ def test_scope_partitions_for_entities_and_single_aggregate_for_scope_union(case
     )
     context = case.request.context.model_copy(update={"allowed_scopes": scopes})
     request_ = case.request.model_copy(update={"context": context})
-    discovery = run(case.oracle.model_dump(mode="json"), request_)
+    discovery = run(
+        case.oracle.model_dump(mode="json", exclude_none=True), request_
+    )
     assert PLANNER.plan(discovery).plan.steps[0].parameters.scopes == scopes
     mixed = context.model_copy(update={"allowed_scopes": (*scopes, host_a)})
     mixed_request = case.request.model_copy(update={"context": mixed})
-    mixed_discovery = run(case.oracle.model_dump(mode="json"), mixed_request)
+    mixed_discovery = run(
+        case.oracle.model_dump(mode="json", exclude_none=True), mixed_request
+    )
     assert PLANNER.plan(mixed_discovery).plan.steps[0].parameters.scopes == scopes
     assert (
         RetrievalPlanner(RetrievalBudget(max_tool_calls=1)).plan(discovery).reason
@@ -252,7 +256,7 @@ def test_scope_partitions_for_entities_and_single_aggregate_for_scope_union(case
         update={"allowed_scopes": (host_a,), "selected_scope": host_a}
     )
     mismatch = run(
-        case.oracle.model_dump(mode="json"),
+        case.oracle.model_dump(mode="json", exclude_none=True),
         case.request.model_copy(update={"context": unrelated}),
     )
     assert (
@@ -277,7 +281,7 @@ def test_scope_from_another_environment_is_blocked(cases):
     case = cases["U22"]
     context = case.request.context.model_copy(update={"environment_id": uuid4()})
     candidate = run(
-        case.oracle.model_dump(mode="json"),
+        case.oracle.model_dump(mode="json", exclude_none=True),
         case.request.model_copy(update={"context": context}),
     )
     assert PLANNER.plan(candidate).reason == "UNVERIFIED_OR_FOREIGN_SCOPE"
@@ -328,25 +332,36 @@ def test_event_reference_uses_get_event_even_without_find_events_permission():
     assert detail.input_bindings[0].upstream_step_id == "seed"
 
 
-def test_planner_refuses_to_discard_an_unsupported_observed_hostname():
+def test_planner_preserves_observed_hostname_as_an_entity_filter():
     draft = ready(objective(subjects=[literal("node.example", "HOSTNAME")]))
     result = run(draft, request("Find events observing node.example."))
     assert result.status == "READY"
-    assert PLANNER.plan(result).reason == "LITERAL_TYPE_NOT_SUPPORTED_BY_OPERATION"
+    plan = PLANNER.plan(result).plan
+    condition, = plan.steps[0].parameters.filters.entity_filters
+    assert (condition.entity_type, condition.value, condition.role) == (
+        "Device", "node.example", None,
+    )
 
 
 def test_redundant_bound_entity_type_preserves_the_existing_operation():
     req = request("Find accounts and their events.")
     seed = objective("account", fields={"entity_type": "Account"}, expected="ENTITIES")
-    consumer = objective("activity", subjects=[reference("account", "ENTITIES")])
+    consumer = objective("activity", subjects=[reference("account")])
     baseline = PLANNER.plan(run(ready(seed, consumer), req))
     assert baseline.status is PlanStatus.READY
+    consumer["constraints"] = {}
     consumer["constraints"]["entity_type"] = "Account"
     assert PLANNER.plan(run(ready(seed, consumer), req)) == baseline
     consumer["constraints"]["entity_type"] = "Device"
-    assert PLANNER.plan(run(ready(seed, consumer), req)).reason == "ENTITY_SEED_TYPE_MISMATCH"
+    assert (
+        PLANNER.plan(run(ready(seed, consumer), req)).reason
+        == "ENTITY_SEED_TYPE_MISMATCH"
+    )
     consumer["subjects"] = []
-    assert PLANNER.plan(run(ready(seed, consumer), req)).reason == "EVENT_ENTITY_TYPE_FILTER_UNSUPPORTED"
+    assert (
+        PLANNER.plan(run(ready(seed, consumer), req)).reason
+        == "EVENT_ENTITY_TYPE_FILTER_UNSUPPORTED"
+    )
 
 
 def test_distinct_typed_dependencies_still_require_single_binding():
@@ -357,19 +372,17 @@ def test_distinct_typed_dependencies_still_require_single_binding():
             objective("detail", subjects=[reference("dns"), reference("alerts")]),
         )
     )
-    assert result.status == "READY"
-    assert result.objectives[-1].depends_on == ("dns", "alerts")
-    assert PLANNER.plan(result).reason == "DEPENDENCY_REQUIRES_SINGLE_TYPED_REFERENCE"
+    assert result.status == "INVALID_OUTPUT"
+    assert result.reason == "DEPENDENCY_REQUIRES_SINGLE_TYPED_REFERENCE"
 
 
 def test_exact_aggregate_never_sums_over_multiple_bound_entities(cases):
     case = cases["U37"]
-    draft = case.oracle.model_dump(mode="json")
+    draft = case.oracle.model_dump(mode="json", exclude_none=True)
     draft["objectives"][1]["expected_output"] = "COUNT"
     result = run(draft, case.request)
-    assert (
-        PLANNER.plan(result).reason == "EXACT_AGGREGATION_OVERLAPPING_SEEDS_UNSUPPORTED"
-    )
+    assert result.status == "UNSUPPORTED"
+    assert result.reason == "UNSUPPORTED_CAPABILITY"
     grouped = plan(cases["U10"]).steps[0].parameters
     assert grouped.group_by == "source_event_type" and grouped.max_events == 1000
 

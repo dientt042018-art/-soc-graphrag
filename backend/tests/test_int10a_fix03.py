@@ -12,10 +12,10 @@ from test_int10a_query_understanding import (
 )
 
 from soc_graphrag.core.config import PROJECT_ROOT
-from soc_graphrag.modules.query_understanding import business_evaluation as ev
-from soc_graphrag.modules.query_understanding.models import TimeWindow
-from soc_graphrag.modules.query_understanding.prompts import SYSTEM
-from soc_graphrag.modules.query_understanding.service import QueryUnderstandingService
+from soc_graphrag.modules.graphrag import business_evaluation as ev
+from soc_graphrag.modules.graphrag.prompts import SYSTEM
+from soc_graphrag.modules.graphrag.query_models import TimeWindow
+from soc_graphrag.modules.graphrag.query_understanding import QueryUnderstandingService
 
 RESOURCES = PROJECT_ROOT / "resources/query_understanding"
 
@@ -26,13 +26,12 @@ def cases():
     return {case.case_id: case for case in corpus.cases}
 
 
-def test_prompt_contract_and_independent_examples(cases):
-    assert "Source and scope are optional filters" in SYSTEM
-    assert "search all authorized data" in SYSTEM
-    assert "Searchable seed sets need no analyst-supplied record ID" in SYSTEM
-    assert 'ask SEED_REQUIRED' in SYSTEM
-    assert "Do not copy it to independent objectives" in SYSTEM
-    assert "198.51.100.40" in SYSTEM
+def test_prompt_contract_and_no_corpus_examples(cases):
+    assert "Source, scope and time are optional" in SYSTEM
+    assert "INVESTIGATION may start with evidence for a" in SYSTEM
+    assert "A searchable seed set needs no ID" in SYSTEM
+    assert "Independent branches do" in SYSTEM and "not reference each other" in SYSTEM
+    assert "Use short IDs o1, o2" in SYSTEM and "references the prior ID verbatim" in SYSTEM
     technical = json.loads((RESOURCES / "evaluation.json").read_bytes())["cases"]
     questions = [c["question"] for c in technical] + [
         case.request.question for case in cases.values()
@@ -72,7 +71,7 @@ def test_dns_count_respects_missing_or_one_sided_trusted_bounds(bounded):
     assert result.objectives[0].constraints.source_id == sid
     _, text, _ = client.calls[0]
     sent = json.loads(text)
-    assert sent["trusted_bounds"] == (query.time.model_dump() if bounded else None)
+    assert "trusted_bounds" not in sent
     assert sent["selection"]["has_source"] and str(sid) not in text
 
 
@@ -88,7 +87,6 @@ def test_evidence_question_uses_a_searchable_seed_and_preserves_scope():
     matching = objective(
         "grounds",
         fields={"correlation_rule": "EC.02"},
-        depends=["dns"],
         subjects=[reference("dns")],
         expected="CORRELATIONS",
     )
@@ -100,7 +98,6 @@ def test_evidence_question_uses_a_searchable_seed_and_preserves_scope():
         c = item.constraints
         assert (c.scope, c.start_ms, c.end_ms) == (scope, 1000, 2000)
     correlation = result.objectives[0]
-    assert correlation.subjects[0].result_type == "EVENTS"
     assert correlation.subjects[0].objective_id == "dns"
 
 

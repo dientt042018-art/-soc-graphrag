@@ -1,15 +1,21 @@
 import json
 
 import pytest
-from test_int10e_response_generation import Client, fixture, service, with_execution
+from test_int10e_response_generation import (
+    Client,
+    fixture,
+    generate_response,
+    response_context,
+    service,
+    with_execution,
+)
 
-from soc_graphrag.modules.query_understanding.models import Output
-from soc_graphrag.modules.response_generation.context_builder import build_context
-from soc_graphrag.modules.retrieval_execution.models import (
+from soc_graphrag.modules.graph_retrieval.models import (
     EvidenceRef,
     ExecutionStatus,
     InvestigationEvidenceSet,
 )
+from soc_graphrag.modules.graphrag.query_models import Output
 
 
 def web_fixture(partial=False):
@@ -61,11 +67,11 @@ def reply(**changes):
 
 def test_inline_citation_bound_is_enforced_locally():
     reasoning = web_fixture()
-    context = build_context(reasoning)
+    context = response_context(reasoning)
     assert context.truncated and len(context.citations) == 48
     overflowing = " ".join(f"[E{n}]" for n in range(1, 18))
     client = Client(reply(answer=overflowing))
-    response = service(client).generate(reasoning)
+    response = generate_response(service(client), reasoning)
     diagnostic = response.generation.validation
     assert response.fallback_reason == "OUTPUT_LIMIT"
     assert (diagnostic.stage, diagnostic.issue, diagnostic.field) == (
@@ -77,7 +83,7 @@ def test_inline_citation_bound_is_enforced_locally():
     schema = client.calls[0][2]["properties"]
     assert schema == {"answer": {"type": "string"}}
     # The same truncated input succeeds when the response conforms to the unchanged validator.
-    assert service(Client(reply())).generate(reasoning).status == "GENERATED"
+    assert generate_response(service(Client(reply())), reasoning).status == "GENERATED"
     assert len(client.calls) == 1
 
 
@@ -103,7 +109,7 @@ def test_gemini_sdk_passes_bounds_to_http_and_oversize_answer_still_fails_locall
             },
         )
 
-    response = service(gemini(handler)).generate(web_fixture())
+    response = generate_response(service(gemini(handler)), web_fixture())
     assert (
         response.status == "FALLBACK"
         and response.generation.validation.issue == "STRING_TOO_LONG"
@@ -133,7 +139,7 @@ def test_gemini_sdk_passes_bounds_to_http_and_oversize_answer_still_fails_locall
     ],
 )
 def test_safe_diagnostic(output, category, issue, field):
-    response = service(Client(output)).generate(web_fixture())
+    response = generate_response(service(Client(output)), web_fixture())
     detail = response.generation.validation
     assert (detail.stage, detail.issue, detail.field) == (category, issue, field)
     assert "fixture-private" not in detail.model_dump_json()
@@ -144,7 +150,9 @@ def test_backend_http_list_uses_distinct_events_and_local_citations_on_fallback(
     partial,
 ):
     client = Client(reply(answer="HTTP [E999]"))
-    response = service(client, max_input_bytes=2200).generate(web_fixture(partial))
+    response = generate_response(
+        service(client, max_input_bytes=2200), web_fixture(partial)
+    )
     listing = response.http_activities
     assert response.status == "FALLBACK" and listing.observed_events == 72
     assert response.coverage[0].exact_count is None

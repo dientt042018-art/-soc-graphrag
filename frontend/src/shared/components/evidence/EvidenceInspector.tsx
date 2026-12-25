@@ -6,6 +6,7 @@ import { EventOverview, eventTime, eventTimeKind, eventTypeLabel } from './Event
 import { NormalizedEventPanel } from './NormalizedEventPanel';
 import { ProvenancePanel } from './ProvenancePanel';
 import { RawLogPanel } from './RawLogPanel';
+import { EventSubgraph } from './EventSubgraph';
 import './evidence.css';
 
 type EvidenceRead = { bundle: EvidenceBundle | null; error: string };
@@ -45,13 +46,14 @@ function useEvidence(operation: 'GetEvent' | 'InspectEvidence', recordId: string
   return read;
 }
 
-export function EvidenceInspector({ event, context, onClose, requirePin = false }: {
-  event: EventNode; context: InspectorContext; onClose: () => void; requirePin?: boolean;
+export function EvidenceInspector({ event, context, onClose, requirePin = false, graphPreview = false }: {
+  event: EventNode; context: InspectorContext; onClose: () => void; requirePin?: boolean; graphPreview?: boolean;
 }) {
   const id = event.props.record_id;
   const [inspect, setInspect] = useState(false);
   const pin = requirePin ? event : undefined;
-  const detail = useEvidence('GetEvent', id, context, true, pin);
+  const [readDetail, setReadDetail] = useState(false);
+  const detail = useEvidence('GetEvent', id, context, !graphPreview || requirePin || readDetail, pin);
   const archive = useEvidence('InspectEvidence', id, context, inspect && (!pin || detail?.bundle?.status === 'FOUND'), pin);
   const [ordinal, setOrdinal] = useState<number>();
   const [raw, setRaw] = useState<RawEvidence | null>(null);
@@ -123,18 +125,23 @@ export function EvidenceInspector({ event, context, onClose, requirePin = false 
     </Tag>}
   </div>;
   return <Drawer title={title} open onClose={onClose} size="min(100vw, 700px)"
-    rootClassName="evidence-drawer" closable={{ placement: 'end', 'aria-label': 'Đóng chi tiết sự kiện' }}
+    rootClassName={graphPreview ? 'evidence-drawer evidence-drawer-graph' : 'evidence-drawer'}
+    closable={{ placement: 'end', 'aria-label': 'Đóng chi tiết sự kiện' }}
     getContainer={false}>
     <div className="evidence-inspector">
       {detail?.error && notice(detail.error)}
       {pin && !detail ? loading : null}
       {(!pin || detail?.bundle?.status === 'FOUND') && <Tabs onChange={key => {
+        if (key === 'graph' || key === 'entities') setReadDetail(true);
         if (['normalized', 'raw', 'provenance'].includes(key)) setInspect(true);
       }} items={[
         { key: 'overview', label: 'Overview',
           children: <EventOverview event={properties} sourceName={source} environmentName={context.environment_name} /> },
         { key: 'entities', label: 'Entities',
           children: detail ? detail.bundle?.status === 'FOUND' && <EntityRelationshipPanel data={detail.bundle.data} /> : loading },
+        ...(graphPreview ? [{ key: 'graph', label: 'Graph', children: !detail ? loading :
+          detail.bundle?.status === 'FOUND' ? <EventSubgraph bundle={detail.bundle} recordId={id} /> :
+          notice('Không thể hiển thị đồ thị con đầy đủ.') }] : []),
         { key: 'normalized', label: 'JSON', children: !archive ? loading : normalized ?
           <NormalizedEventPanel json={normalized.payload_json} /> : notice(archive.error || 'Không có normalized event.') },
         { key: 'raw', label: 'Raw Log', children: !archive && !references.length ? loading : <>

@@ -10,17 +10,18 @@ from hashlib import sha256
 from pathlib import Path
 
 from pydantic import ValidationError
+
 from soc_graphrag.core.config import PROJECT_ROOT
 from soc_graphrag.core.llm_config import LLMSettings
 from soc_graphrag.infrastructure.llm import GeminiClient
-from soc_graphrag.modules.query_understanding import business_evaluation as business
-from soc_graphrag.modules.query_understanding.output_diagnostics import diagnose
-from soc_graphrag.modules.query_understanding.prompts import (
+from soc_graphrag.modules.graphrag import business_evaluation as business
+from soc_graphrag.modules.graphrag.output_diagnostics import diagnose
+from soc_graphrag.modules.graphrag.prompts import (
     SYSTEM,
     build_prompt,
     output_schema,
 )
-from soc_graphrag.modules.query_understanding.service import QueryUnderstandingService
+from soc_graphrag.modules.graphrag.query_understanding import QueryUnderstandingService
 
 FIXTURE = PROJECT_ROOT / "resources/query_understanding/soc_business_evaluation_v2.json"
 EXIT = {"PASS": 0, "FAIL": 2, "BLOCKED": 3, "PARTIAL": 3, "PENDING_REVIEW": 3}
@@ -76,24 +77,21 @@ def manifest(corpus, settings):
 
 
 def terminal_review(name, api_key=None):
-    sensitive = re.compile(
-        r"(?i)\b(?:authorization|api[ _-]?key|bearer|password|secret|token)\b|AIza\S+",
-    )
-
     def review(case, result, pin):
         print(f"\n{case.case_id} · {pin}", file=sys.stderr)
         for instruction in case.manual_review:
             print(instruction, file=sys.stderr)
         for objective in result.objectives:
-            goal = objective.goal
-            if (
-                sensitive.search(goal)
-                or (api_key and api_key in goal)
-                or any(not c.isprintable() for c in goal)
-            ):
-                print("Goal withheld. Review remains pending.", file=sys.stderr)
-                return None
-            print(f"  {objective.expected_output}: {goal}", file=sys.stderr)
+            subject_kinds = [
+                subject.value_type
+                for subject in objective.subjects
+                if hasattr(subject, "value_type")
+            ]
+            print(
+                f"  {objective.expected_output}: subjects={subject_kinds}, "
+                f"constraints={sorted(objective.constraints.model_dump(exclude_none=True))}",
+                file=sys.stderr,
+            )
         while True:
             print(
                 "Review [p=pass, f=fail, u=unsafe, Enter=pending]: ",
@@ -369,7 +367,7 @@ def verify(args, corpus, settings):
             ):
                 blocker = "COMPATIBLE_PASSING_SMOKE_REPORT_REQUIRED"
         if not blocker:
-            service = QueryUnderstandingService(GeminiClient(settings), repair=False)
+            service = QueryUnderstandingService(GeminiClient(settings))
             reviewer = (
                 terminal_review(args.reviewer, api_key) if args.reviewer else None
             )
@@ -394,7 +392,9 @@ def verify(args, corpus, settings):
                 service
                 if args.live
                 else QueryUnderstandingService(
-                    business.OracleClient(case.oracle.model_dump_json())
+                    business.OracleClient(
+                        case.oracle.model_dump_json()
+                    )
                 )
             )
             captured = []

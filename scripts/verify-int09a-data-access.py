@@ -9,7 +9,7 @@ from uuid import UUID
 
 from soc_graphrag.core.config import Settings
 from soc_graphrag.infrastructure.sqlite import SQLiteDatabase
-from soc_graphrag.modules.evidence_access.storage import EvidenceDataAccess
+from soc_graphrag.modules.graph_retrieval.storage import EvidenceDataAccess
 
 
 def require(condition: bool, message: str) -> None:

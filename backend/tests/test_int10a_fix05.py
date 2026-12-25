@@ -5,10 +5,10 @@ from test_int10a_fix04 import cases as cases
 from test_int10a_fix04 import replay
 
 from soc_graphrag.core.config import PROJECT_ROOT
-from soc_graphrag.modules.query_understanding.business_evaluation import (
+from soc_graphrag.modules.graphrag.business_evaluation import (
     UNIQUE_CLASS_EVENT_TYPES,
 )
-from soc_graphrag.modules.query_understanding.prompts import SYSTEM
+from soc_graphrag.modules.graphrag.prompts import SYSTEM
 
 MATCH_CRITERIA = ("C04", "C05", "C06", "C07")
 
@@ -168,14 +168,13 @@ def test_equivalent_event_selector_never_excuses_a_false_dependency(cases):
         seed["depends_on"] = [counterpart["objective_id"]]
 
     scored, info = replay(cases["U19"], mutate)
-    assert scored["reason"] == "DEPENDENCY_SUBJECT_MISMATCH"
-    assert info["comparison_unavailable"] == "VALIDATOR_REJECTED"
+    assert scored["reason"] == "INVALID_STRUCTURE"
+    assert info["comparison_unavailable"] == "DRAFT_NOT_PARSED"
 
 
 def test_prompt_prescribes_exact_subtypes_and_independent_filters(cases):
-    assert "Choose exact source_event_type for a specific subtype" in SYSTEM
-    assert "Independent branches do not inherit each other's literals or filters" in SYSTEM
-    assert "Do not copy it to independent objectives" in SYSTEM
+    assert "exact source_event_type" in SYSTEM
+    assert "inherit each other's filters" in SYSTEM and "not reference each other" in SYSTEM
     technical = PROJECT_ROOT / "resources/query_understanding/evaluation.json"
     questions = [c.request.question for c in cases.values()]
     questions.extend(c["question"] for c in json.loads(technical.read_bytes())["cases"])

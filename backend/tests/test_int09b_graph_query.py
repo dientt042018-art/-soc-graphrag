@@ -8,7 +8,7 @@ from uuid import uuid4
 import pytest
 import test_kg_int01c as fixture
 
-from soc_graphrag.modules.evidence_access.graph import (
+from soc_graphrag.modules.graph_retrieval.graph import (
     EventFilter,
     GraphQueryLimit,
     GraphQueryService,
@@ -130,7 +130,7 @@ def test_budget_no_partial_count(graph):
 
 @pytest.mark.parametrize('kwargs', [
     {'group_by': 'class_uid) DELETE e'}, {'role': 'HAS_ACCOUNT'}, {'entity_id': 'bad'},
-    {'max_events': 0}, {'max_events': 1001}, {'max_events': True},
+    {'max_events': 0}, {'max_events': 10_001}, {'max_events': True},
     {'filters': EventFilter(class_uid=True)}, {'filters': EventFilter(source_event_type='unsupported')},
     {'filters': EventFilter(start_ms=10, end_ms=9)},
     {'filters': EventFilter(scope='unknown')}, {'filters': EventFilter(source_id='not-a-uuid')},

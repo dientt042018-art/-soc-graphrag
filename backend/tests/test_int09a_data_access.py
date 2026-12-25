@@ -20,8 +20,8 @@ from soc_graphrag.modules.acquisition.contracts import (
     serialize_envelope,
     validate_external_message,
 )
-from soc_graphrag.modules.evidence_access import storage
-from soc_graphrag.modules.evidence_access.storage import (
+from soc_graphrag.modules.graph_retrieval import storage
+from soc_graphrag.modules.graph_retrieval.storage import (
     EvidenceDataAccess,
     EvidenceIntegrityError,
     EvidenceReadLimit,

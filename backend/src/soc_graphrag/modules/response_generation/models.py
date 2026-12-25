@@ -2,13 +2,13 @@ from typing import Literal
 
 from pydantic import Field, JsonValue
 
-from soc_graphrag.modules.evidence_reasoning.models import (
+from soc_graphrag.modules.graph_retrieval.models import ExecutionStatus, Existence
+from soc_graphrag.modules.graphrag.query_models import Mode, Model, Output
+from soc_graphrag.modules.investigation.models import (
     Assessment,
     Hypothesis,
     StageEvidenceRef,
 )
-from soc_graphrag.modules.query_understanding.models import Mode, Model, Output
-from soc_graphrag.modules.retrieval_execution.models import ExecutionStatus, Existence
 
 ANSWER_CHARS = 2400
 FINDING_CHARS = 600

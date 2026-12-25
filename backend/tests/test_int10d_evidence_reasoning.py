@@ -9,44 +9,57 @@ from test_int09c_evidence_retrieval import graph as graph
 from test_int09c_evidence_retrieval import service as service
 from test_int09c_evidence_retrieval import setup as setup
 from test_int09c_evidence_retrieval import valid_report as valid_report
+from test_int10f_graphrag_integration import Mock, answer, pipeline
+from test_int10f_graphrag_integration import catalog as catalog
+from test_int10f_graphrag_integration import request as graph_request
 
 from soc_graphrag.core.config import PROJECT_ROOT
-from soc_graphrag.modules.evidence_access.retrieval import GetEvent
-from soc_graphrag.modules.evidence_reasoning import (
-    InvestigationOrchestrator,
-    load_catalog,
+from soc_graphrag.modules.graph_retrieval import RetrievalBudget, RetrievalPlanner
+from soc_graphrag.modules.graph_retrieval.models import (
+    BudgetUsage,
+    ExecutionResult,
+    ExecutionStatus,
+    InvestigationEvidenceSet,
 )
-from soc_graphrag.modules.evidence_reasoning.evaluator import Event, evaluate
-from soc_graphrag.modules.evidence_reasoning.models import (
-    Fact,
-    Hypothesis,
-    StageEvidenceRef,
-)
-from soc_graphrag.modules.evidence_reasoning.objective_builder import build
-from soc_graphrag.modules.evidence_reasoning.selector import (
-    observed,
-    requested,
-    select_playbook,
-)
-from soc_graphrag.modules.query_understanding.models import (
+from soc_graphrag.modules.graph_retrieval.retrieval import GetEvent
+from soc_graphrag.modules.graphrag.query_models import (
     Constraints,
     LiteralSubject,
     Mode,
     Objective,
     Output,
     QueryRequest,
+    QueryResult,
+    State,
     TimeWindow,
     TrustedContext,
 )
-from soc_graphrag.modules.query_understanding.service import (
+from soc_graphrag.modules.graphrag.query_understanding import (
     validate_investigation_objectives,
 )
-from soc_graphrag.modules.query_understanding.validator import ObjectiveError
-from soc_graphrag.modules.retrieval_planning import RetrievalBudget, RetrievalPlanner
+from soc_graphrag.modules.graphrag.validator import ObjectiveError
+from soc_graphrag.modules.investigation import (
+    InvestigationOrchestrator,
+    load_catalog,
+)
+from soc_graphrag.modules.investigation import service as investigation_service
+from soc_graphrag.modules.investigation.evaluator import Event, evaluate
+from soc_graphrag.modules.investigation.models import (
+    Fact,
+    Hypothesis,
+    RetrievalStage,
+    StageEvidenceRef,
+)
+from soc_graphrag.modules.investigation.objective_builder import build
+from soc_graphrag.modules.investigation.playbooks import (
+    AmbiguousPlaybookAnchor,
+    select_playbook,
+)
 
 IP = LiteralSubject(kind="LITERAL", value_type="IP", value="192.0.2.10")
 ACCOUNT = LiteralSubject(kind="LITERAL", value_type="USERNAME", value="analyst")
 CATALOG = load_catalog()
+BASIS = (StageEvidenceRef(kind="events", key="basis-event", stage=1),)
 
 
 def test_default_catalog():
@@ -54,6 +67,11 @@ def test_default_catalog():
     assert CATALOG.hypothesis("H01").signature_ids == ("2024364",)
     assert CATALOG.hypothesis("H02").minimum == 10
     assert CATALOG.hypothesis("H03").minimum == 5
+
+
+def test_catalog_keywords_remain_available_to_investigation_seed():
+    assert CATALOG.hypothesis("H01").keywords
+    assert CATALOG.hypothesis("H04").keywords
 
 
 @pytest.mark.parametrize(
@@ -75,6 +93,30 @@ def test_invalid_catalog(tmp_path, invalid):
         load_catalog(tmp_path)
 
 
+@pytest.mark.parametrize("invalid_document", ["missing", "empty", "invalid_utf8"])
+def test_catalog_rejects_invalid_document_dependency(tmp_path, invalid_document):
+    root = PROJECT_ROOT / "resources/investigation_playbooks"
+    (tmp_path / "hypotheses.json").write_bytes((root / "hypotheses.json").read_bytes())
+    for name in ("network_web.md", "account_authentication.md"):
+        if name == "network_web.md" and invalid_document == "missing":
+            continue
+        content = (root / name).read_bytes()
+        if name == "network_web.md" and invalid_document == "empty":
+            content = b"  \n"
+        elif name == "network_web.md" and invalid_document == "invalid_utf8":
+            content = b"\xff"
+        (tmp_path / name).write_bytes(content)
+    expected = (
+        OSError
+        if invalid_document == "missing"
+        else ValueError
+        if invalid_document == "empty"
+        else UnicodeError
+    )
+    with pytest.raises(expected):
+        load_catalog(tmp_path)
+
+
 def context(**overrides):
     return TrustedContext.model_validate(
         dict(
@@ -90,10 +132,8 @@ def context(**overrides):
 def draft(event_type, subject=IP):
     return Objective(
         objective_id="seed",
-        goal="Find target evidence",
         subjects=(subject,),
         constraints=Constraints(source_event_type=event_type),
-        depends_on=(),
         expected_output=Output.EVENTS,
     )
 
@@ -121,6 +161,151 @@ def test_builder_preserves_constraints_and_deduplicates():
     assert result.objectives[-1].constraints == Constraints(
         source_event_type="http_request", source_id=source, start_ms=100, end_ms=200
     )
+
+
+def test_playbook_anchor_requires_one_unique_objective_and_ignores_order():
+    req = QueryRequest(
+        question=f"Investigate {IP.value}", context=context(selected_source_id=uuid4())
+    )
+    first = draft("alert")
+    second = first.model_copy(
+        update={
+            "objective_id": "second",
+            "constraints": Constraints(source_event_type="flow"),
+        }
+    )
+    query = validate_investigation_objectives(req, (first, second))
+    reversed_query = query.model_copy(
+        update={"objectives": tuple(reversed(query.objectives))}
+    )
+    with pytest.raises(AmbiguousPlaybookAnchor):
+        select_playbook(CATALOG, query)
+    with pytest.raises(AmbiguousPlaybookAnchor):
+        select_playbook(CATALOG, reversed_query)
+
+
+def test_playbook_anchor_uses_only_unique_eligible_candidate():
+    req = QueryRequest(
+        question=f"Investigate {IP.value}", context=context(selected_source_id=uuid4())
+    )
+    alert = draft("alert")
+    unrelated = Objective(
+        objective_id="account",
+        subjects=(),
+        constraints=Constraints(source_event_type="user_auth"),
+        expected_output=Output.EVENTS,
+    )
+    query = validate_investigation_objectives(req, (unrelated, alert))
+    selected = select_playbook(CATALOG, query)
+    assert selected is not None
+    assert selected[2].objective_id == "seed"
+
+
+def test_playbook_anchor_with_no_literal_subject_is_not_applicable():
+    req = QueryRequest(question="Find alerts", context=context())
+    objective = Objective(
+        objective_id="alerts",
+        subjects=(),
+        constraints=Constraints(source_event_type="alert"),
+        expected_output=Output.EVENTS,
+    )
+    query = validate_investigation_objectives(req, (objective,))
+    assert select_playbook(CATALOG, query) is None
+
+
+def _run_without_catalog(monkeypatch, retrieval_status, *, catalog_error):
+    request = QueryRequest(question=f"Investigate {IP.value}", context=context())
+    query = validate_investigation_objectives(request, (draft("alert"),))
+
+    def unavailable():
+        raise catalog_error
+
+    monkeypatch.setattr(investigation_service, "load_catalog", unavailable)
+    evidence = SimpleNamespace(
+        context={
+            "target_id": str(request.context.graph_target_id),
+            "environment_id": str(request.context.environment_id),
+        }
+    )
+    generated = []
+
+    def generate(*args, **kwargs):
+        generated.append((args, kwargs))
+        pytest.fail("Catalog fallback must not generate hypotheses")
+
+    orchestrator = InvestigationOrchestrator(
+        lambda _: query, evidence, generate_hypotheses=generate
+    )
+    captured = []
+    execution = ExecutionResult(
+        status=retrieval_status,
+        mode=Mode.INVESTIGATION,
+        environment_id=str(request.context.environment_id),
+        graph_target_id=str(request.context.graph_target_id),
+        evidence_set=InvestigationEvidenceSet(),
+        budget=BudgetUsage(tool_calls=1, max_tool_calls=100),
+    )
+
+    def retrieve(number, planned, budget):
+        captured.append(planned)
+        return RetrievalStage(number=number, execution=execution)
+
+    monkeypatch.setattr(orchestrator, "_retrieve", retrieve)
+    result = orchestrator.run(request)
+    return result, captured, generated
+
+
+@pytest.mark.parametrize(
+    ("catalog_error", "diagnostic"),
+    [
+        (FileNotFoundError("missing"), "PLAYBOOK_CATALOG_UNAVAILABLE"),
+        (ValueError("invalid JSON or policy"), "PLAYBOOK_CATALOG_INVALID"),
+        (UnicodeError("invalid document encoding"), "PLAYBOOK_CATALOG_INVALID"),
+        (RecursionError("invalid nested JSON"), "PLAYBOOK_CATALOG_INVALID"),
+    ],
+)
+@pytest.mark.parametrize(
+    ("retrieval_status", "expected_status"),
+    [
+        (ExecutionStatus.COMPLETE, "PARTIAL"),
+        (ExecutionStatus.PARTIAL, "PARTIAL"),
+        (ExecutionStatus.FAILED, "FAILED"),
+        (ExecutionStatus.BLOCKED, "BLOCKED"),
+    ],
+)
+def test_catalog_unavailable_retrieves_initial_query_but_marks_investigation_incomplete(
+    monkeypatch, catalog_error, diagnostic, retrieval_status, expected_status
+):
+    result, captured, generated = _run_without_catalog(
+        monkeypatch, retrieval_status, catalog_error=catalog_error
+    )
+    assert result.status == expected_status
+    assert result.diagnostics == (diagnostic,)
+    assert len(captured) == 1 and captured[0].objectives == result.query.objectives
+    assert not result.hypotheses and not result.assessments and not generated
+
+
+def test_invalid_query_does_not_retrieve_when_catalog_is_unavailable(monkeypatch):
+    request = QueryRequest(question=f"Investigate {IP.value}", context=context())
+    query = QueryResult(
+        request=request,
+        mode=Mode.INVESTIGATION,
+        status=State.NEEDS_CLARIFICATION,
+        reason="AMBIGUOUS_REQUEST",
+    )
+    monkeypatch.setattr(
+        investigation_service,
+        "load_catalog",
+        lambda: (_ for _ in ()).throw(FileNotFoundError("missing")),
+    )
+    evidence = SimpleNamespace(context={"target_id": "t", "environment_id": "e"})
+    orchestrator = InvestigationOrchestrator(lambda _: query, evidence)
+    calls = []
+    monkeypatch.setattr(orchestrator, "_retrieve", lambda *args: calls.append(args))
+    result = orchestrator.run(request)
+    assert result.status == "BLOCKED"
+    assert result.diagnostics == ("AMBIGUOUS_REQUEST",)
+    assert not calls
 
 
 def test_builder_blocks_unavailable_correlation_and_respects_plan_bound():
@@ -162,19 +347,6 @@ def test_internal_validation_requires_investigation_mode():
     )
     with pytest.raises(ObjectiveError, match="INVESTIGATION_MODE_REQUIRED"):
         validate_investigation_objectives(req, (draft("alert"),))
-
-
-@pytest.mark.parametrize(
-    ("pb", "question", "wanted"),
-    [
-        (0, "Investigate scanning", ("H01",)),
-        (0, "Investigate path probing", ("H02",)),
-        (1, "Check dò mật khẩu and failure then success", ("H03", "H04")),
-        (1, "Review activity", ()),
-    ],
-)
-def test_activation_from_requests(pb, question, wanted):
-    assert requested(CATALOG, CATALOG.playbooks[pb], question) == wanted
 
 
 def row(index, event_type, **overrides):
@@ -222,8 +394,7 @@ def assess(hid, events=(), *, complete=True, correlations=()):
         hypothesis_id="hypothesis-fixture",
         statement="Verify observed activity.",
         anchor_objective_id="seed",
-        activation_reason="REQUESTED",
-        basis_evidence=(),
+        basis_evidence=BASIS,
         facts=CATALOG.hypothesis(hid).facts,
     )
     return evaluate(
@@ -306,29 +477,23 @@ def test_h04_requires_linked_later_success(time, source, wanted):
     assert assess("H04", events).status == wanted
 
 
+def test_h03_and_h04_use_the_same_auth_failure_check():
+    failures = [row(i, "user_auth") for i in range(1, 6)]
+    h03 = assess("H03", failures)
+    h04 = assess("H04", failures)
+    assert h03.conditions[0] == h04.conditions[0]
+    assert h03.conditions[0].requirement == "INDEPENDENT_AUTH_FAILURES_IN_SCOPED_WINDOW"
+
+
 @pytest.mark.parametrize("hid", ["H01", "H02", "H03", "H04"])
 def test_incomplete_retrieval_never_establishes_absence(hid):
     assert assess(hid, complete=False).status == "INSUFFICIENT_EVIDENCE"
     assert assess(hid, complete=True).status == "CONTRADICTED"
 
 
-def test_observed_activation():
-    p = CATALOG.playbooks[0]
-    records = [
-        row(1, "alert", analytic_uid="2024364"),
-        row(2, "http_request"),
-        row(3, "http_request", request_path="/page/2"),
-        row(4, "http_request"),
-        row(5, "alert", analytic_uid="12345"),
-    ]
-    assert observed(CATALOG, p, records, h03=None) == {
-        "H01": (records[0].ref,),
-        "H02": (records[1].ref, records[3].ref),
-    }
-    assert observed(CATALOG, CATALOG.playbooks[1], (), h03=None) == {}
-
-
-def test_real_executor_query_and_investigation_without_hypothesis(service, graph):
+def test_real_executor_query_and_investigation_without_hypothesis(
+    service, graph, catalog
+):
     props = service.retrieve(GetEvent(sorted(graph[4])[0])).data["events"][0]["props"]
     subject = LiteralSubject(
         kind="LITERAL", value_type="USERNAME", value=props["account_label"]
@@ -356,21 +521,26 @@ def test_real_executor_query_and_investigation_without_hypothesis(service, graph
     )
     original = validate_investigation_objectives(req, (auth,))
     query = original.model_copy(update={"mode": Mode.QUERY, "request": request})
-    # Drive QUERY through the same production interpretation boundary.
-    from soc_graphrag.modules.query_understanding.business_evaluation import (
-        OracleClient,
-    )
-    from soc_graphrag.modules.query_understanding.models import Interpretation
-    from soc_graphrag.modules.query_understanding.service import (
-        QueryUnderstandingService,
-    )
+    from soc_graphrag.modules.graphrag.query_models import Interpretation
 
-    client = OracleClient(
-        Interpretation(status="READY", objectives=(auth,)).model_dump_json()
+    client = Mock(
+        Interpretation(status="READY", objectives=(auth,)).model_dump(
+            mode="json"
+        ),
+        answer(),
     )
-    output = InvestigationOrchestrator(
-        QueryUnderstandingService(client).understand, service
-    ).run(request)
+    output = (
+        pipeline(catalog, service, client)
+        .run(
+            graph_request(
+                catalog,
+                question=request.question,
+                allow_all_sources=True,
+                allowed_sources=(),
+            )
+        )
+        .reasoning
+    )
     assert output.stages[0].execution.evidence_set.events.keys() == graph[4]
     assert (
         output.playbook is None
@@ -386,7 +556,10 @@ def test_real_executor_query_and_investigation_without_hypothesis(service, graph
         ("H01", ("APPROVED_ALERT_SIGNATURE", "EC01_MATCHING_FLOW")),
         ("H02", ("DISTINCT_HTTP_404_PATHS_IN_SCOPED_WINDOW",)),
         ("H03", ("INDEPENDENT_AUTH_FAILURES_IN_SCOPED_WINDOW",)),
-        ("H04", ("H03_FAILURE_CHAIN", "LINKED_LATER_SUCCESS")),
+        (
+            "H04",
+            ("INDEPENDENT_AUTH_FAILURES_IN_SCOPED_WINDOW", "LINKED_LATER_SUCCESS"),
+        ),
     ],
 )
 def test_template_facts_match_assessment_conditions(identifier, codes):
@@ -400,37 +573,22 @@ def test_template_facts_match_assessment_conditions(identifier, codes):
     assert set(template.model_dump()).isdisjoint({"facts", "statement"})
 
 
-def test_hypothesis_accepts_a_future_identifier_but_requires_observed_basis():
-    data = {
-        "hypothesis_id": "future-auth-case",
-        "statement": "Có đủ lần xác thực thất bại độc lập để kiểm chứng.",
-        "anchor_objective_id": "auth",
-        "activation_reason": "OBSERVED",
-        "basis_evidence": (),
-        "facts": CATALOG.hypothesis("H03").facts,
-    }
-    with pytest.raises(ValueError, match="requires evidence"):
-        Hypothesis.model_validate(data)
-    requested_case = Hypothesis.model_validate(
-        data | {"activation_reason": "REQUESTED"}
-    )
-    assert requested_case.hypothesis_id == "future-auth-case"
+def test_assessment_keeps_public_activation_value():
+    result = assess("H03")
+    assert result.activation_reason == "OBSERVED"
 
 
-@pytest.mark.parametrize("explicit", [False, True])
 @pytest.mark.parametrize("failed", [False, True])
-def test_initial_failure_skips_generation_even_for_explicit_requests(
-    monkeypatch, explicit, failed
-):
-    from soc_graphrag.modules.evidence_reasoning.models import RetrievalStage
-    from soc_graphrag.modules.retrieval_execution.models import (
+def test_initial_failure_skips_generation(monkeypatch, failed):
+    from soc_graphrag.modules.graph_retrieval.models import (
         BudgetUsage,
         ExecutionResult,
         InvestigationEvidenceSet,
     )
+    from soc_graphrag.modules.investigation.models import RetrievalStage
 
     req = QueryRequest(
-        question=f"{'Investigate scanning' if explicit else 'Investigate activity'} for {IP.value}",
+        question=f"Investigate activity for {IP.value}",
         context=context(),
     )
     orchestrator = InvestigationOrchestrator(
@@ -490,13 +648,14 @@ def test_auth_alternatives_share_a_witness_and_ach_comparisons(
         ),
         complete={"user_auth", "ssh_login_accepted"} if complete else set(),
     )
-    facts = (Fact(predicate="H03_FAILURE_CHAIN", expected=True),)
+    facts = (
+        Fact(predicate="INDEPENDENT_AUTH_FAILURES_IN_SCOPED_WINDOW", expected=True),
+    )
     h = tuple(
         Hypothesis(
             hypothesis_id=f"hypothesis-{i}",
             statement="Verify a linked success.",
             anchor_objective_id="seed",
-            activation_reason="REQUESTED",
             basis_evidence=(),
             facts=(*facts, Fact(predicate="LINKED_LATER_SUCCESS", expected=want)),
         )
@@ -532,7 +691,7 @@ def test_two_stage_budget_and_conflict(monkeypatch, budget, conflict, wanted):
     from test_int10d_hypothesis_generation import Mock, reply, service
     from test_int10d_hypothesis_generation import draft as llm_draft
 
-    from soc_graphrag.modules.retrieval_execution.models import ObjectiveResult
+    from soc_graphrag.modules.graph_retrieval.models import ObjectiveResult
 
     case = network()
     query, anchor, _ = case
@@ -551,8 +710,8 @@ def test_two_stage_budget_and_conflict(monkeypatch, budget, conflict, wanted):
     )
     calls = []
 
-    def retrieve(number, planned, planner, diagnostics=()):
-        calls.append(planner.budget.max_tool_calls)
+    def retrieve(number, planned, stage_budget, diagnostics=()):
+        calls.append(stage_budget.max_tool_calls)
         event = seeded_alert(case)
         e = (
             event._replace(props=event.props | {"analytic_name": "changed"})
@@ -636,9 +795,12 @@ def test_missing_auth_attributes_do_not_confirm_negative(missing):
         hypothesis_id="hypothesis-1",
         statement="Test absence of a failure sequence.",
         anchor_objective_id="seed",
-        activation_reason="REQUESTED",
         basis_evidence=(),
-        facts=(Fact(predicate="H03_FAILURE_CHAIN", expected=False),),
+        facts=(
+            Fact(
+                predicate="INDEPENDENT_AUTH_FAILURES_IN_SCOPED_WINDOW", expected=False
+            ),
+        ),
     )
     (result,) = evaluate(CATALOG, (h,), inv, ACCOUNT)
     assert (
@@ -660,7 +822,6 @@ def test_complete_ec01_unmatched_can_support_negative_without_fabricating_citati
         hypothesis_id="hypothesis-1",
         statement="Test whether alerts lack a matched flow.",
         anchor_objective_id="seed",
-        activation_reason="REQUESTED",
         basis_evidence=(),
         facts=(Fact(predicate="EC01_MATCHING_FLOW", expected=False),),
     )

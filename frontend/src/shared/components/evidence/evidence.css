@@ -33,6 +33,14 @@
 .evidence-inspector .ant-tabs-tab:not(.ant-tabs-tab-active) { color: var(--evidence-secondary); }
 .evidence-inspector .ant-tabs-nav::before { border-bottom-color: var(--color-border); }
 .evidence-inspector .ant-alert, .evidence-inspector .ant-table-wrapper { margin-bottom: 12px; }
+.evidence-drawer-graph .ant-drawer-body { container: event-details / size; }
+.evidence-event-graph { position: relative; height: max(140px, calc(100cqh - 96px)); background: #0a101b; border: 1px solid #263449; border-radius: 8px; }
+.evidence-event-graph .kg-canvas { position: absolute; inset: 0; touch-action: none; }
+.evidence-event-graph-controls { position: absolute; inset-inline-end: 8px; bottom: 8px; }
+.evidence-event-graph-legend { display: flex; flex-wrap: wrap; gap: 8px 14px; padding-block: 8px; color: var(--evidence-secondary); font-size: 12px; }
+.evidence-event-graph-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.evidence-event-graph-legend i { width: 12px; height: 12px; border-radius: 50%; border: 1px solid; }
+.evidence-event-graph-legend i.entity { border-radius: 3px; border-color: #10b981; }
 .evidence-surface, .evidence-details, .evidence-empty {
   padding: 12px 14px;
   border: 1px solid var(--color-border);

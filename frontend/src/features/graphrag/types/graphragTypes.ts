@@ -27,7 +27,7 @@ export type WorkspaceResult = {
   metrics: Record<string, number | null>;
   interpretation: {
     status: string | null; reason: string | null; clarification: string | null;
-    provider_error: string | null; objectives: { objective_id: string; goal: string; expected_output: string }[];
+    provider_error: string | null; objectives: { objective_id: string; expected_output: string }[];
   } | null;
   stages: {
     number: number; status: string | null; diagnostics: string[];

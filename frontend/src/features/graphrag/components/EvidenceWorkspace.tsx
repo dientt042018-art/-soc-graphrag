@@ -1,4 +1,4 @@
-import { Alert, Button, Card, Empty, Tabs } from 'antd';
+import { Alert, Button, Drawer, Empty, Tabs } from 'antd';
 import { useMemo, useRef, useState } from 'react';
 import type { EventNode } from '../../../shared/api/explorer.api';
 import { EvidenceInspector } from '../../../shared/components/evidence/EvidenceInspector';
@@ -9,14 +9,13 @@ import type { GraphCanvasNode, GraphControls, GraphSelection } from '../../../sh
 import { useAppTheme } from '../../../shared/hooks/useAppTheme';
 import { refKey, textField, type Environment, type EvidenceRef, type WorkspaceResult } from '../types/graphragTypes';
 import { EvidenceList } from './EvidenceList';
-import { ExecutionDetails } from './ExecutionDetails';
 
-export function EvidenceWorkspace({ result, environment, picked, select, tab, setTab, collapsed, setCollapsed }: {
-  result: WorkspaceResult; environment: Environment; picked: EvidenceRef | null; select: (ref: EvidenceRef) => void;
-  tab: string; setTab: (tab: string) => void; collapsed: boolean; setCollapsed: (value: boolean) => void;
+export function EvidenceWorkspace({ result, environment, picked, select, close }: {
+  result: WorkspaceResult; environment: Environment; picked: EvidenceRef; select: (ref: EvidenceRef) => void; close: () => void;
 }) {
   const { mode } = useAppTheme();
   const [inspecting, setInspecting] = useState(false);
+  const [tab, setTab] = useState('list');
   const controls = useRef<GraphControls>(null);
   const trigger = useRef<HTMLElement>(null);
   const nodes = useMemo<GraphCanvasNode[]>(() => [
@@ -52,22 +51,19 @@ export function EvidenceWorkspace({ result, environment, picked, select, tab, se
     }
   }
 
-  return <Card className="rag-workspace" size="small" title="Evidence Workspace"
-    extra={<Button type="text" size="small" aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}>
-      {collapsed ? 'Mở rộng' : 'Thu gọn'}
-    </Button>}>
-    {!collapsed && <>
+  return <Drawer rootClassName="rag-workspace" title="Bằng chứng" open onClose={close} size="min(100vw, 700px)"
+    keyboard={!inspecting}>
       {result.evidence_limited && <Alert type="warning" title="Danh sách hiển thị đã chạm giới hạn." />}
       {picked && <div className="rag-actions">
         {highlight && tab !== 'graph' && <Button size="small" onClick={() => setTab('graph')}>Xem trên đồ thị</Button>}
         {event && pinned && context && <Button size="small" onClick={click => {
           trigger.current = click.currentTarget;
           setInspecting(true);
-        }}>Mở Evidence Inspector</Button>}
-        {!selection && <span className="rag-muted">Evidence Unavailable</span>}
+        }}>Xem chi tiết sự kiện</Button>}
+        {!selection && <span className="rag-muted">Bằng chứng này không có trong kết quả hiển thị.</span>}
       </div>}
       <Tabs activeKey={tab} onChange={setTab} items={[
-        { key: 'graph', label: 'Evidence Graph', children: !nodes.length ?
+        { key: 'graph', label: 'Đồ thị', children: !nodes.length ?
           <Empty description="Lượt này không có node hoặc cạnh trong tập bằng chứng." /> : <>
             <div className="rag-actions">
               <Button size="small" onClick={() => controls.current?.zoom(1.25)}>Phóng to</Button>
@@ -79,14 +75,12 @@ export function EvidenceWorkspace({ result, environment, picked, select, tab, se
               selected={highlight} onSelect={chooseGraph} mode={mode} controls={controls} layout="entity" labels revision={0} />}</div>
             <GraphLegend />
           </> },
-        { key: 'list', label: 'Evidence List', children: <EvidenceList result={result} selected={picked}
+        { key: 'list', label: 'Danh sách', children: <EvidenceList result={result} selected={picked}
           select={select} environment={environment} /> },
-        { key: 'details', label: 'Execution Details', children: <ExecutionDetails result={result} /> },
       ]} />
-    </>}
     {inspecting && event && pinned && context && <EvidenceInspector event={event} context={context} requirePin onClose={() => {
       setInspecting(false);
       requestAnimationFrame(() => { trigger.current?.focus(); });
     }} />}
-  </Card>;
+  </Drawer>;
 }

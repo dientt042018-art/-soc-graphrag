@@ -1,11 +1,10 @@
-import { Activity, Database, GitBranch, LayoutDashboard, Network, ScanSearch, Shield, type LucideIcon } from 'lucide-react';
+import { Database, GitBranch, LayoutDashboard, Network, ScanSearch, Shield, type LucideIcon } from 'lucide-react';
 import { NavLink } from 'react-router';
 import { paths } from '../app/routes';
 
 const navigation: { label: string; links: { to: string; title: string; icon: LucideIcon }[] }[] = [
   { label: 'Workspace', links: [
     { to: paths.dashboard, title: 'Dashboard', icon: LayoutDashboard },
-    { to: paths.events, title: 'Events', icon: Activity },
     { to: paths.graph, title: 'Graph Explorer', icon: Network },
     { to: paths.graphrag, title: 'GraphRAG', icon: ScanSearch },
   ] },

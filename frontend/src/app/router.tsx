@@ -3,7 +3,6 @@ import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router';
 import { DashboardPage } from '../features/dashboard/DashboardPage';
 import { DataPipelinePage } from '../features/data-pipeline/DataPipelinePage';
 import { DataSourcesPage } from '../features/data-sources/DataSourcesPage';
-import { EventsPage } from '../features/events/EventsPage';
 import { SystemStatusPage } from '../features/system-status/SystemStatusPage';
 import { MainLayout } from '../layouts/MainLayout';
 import { paths } from './routes';
@@ -27,7 +26,6 @@ export function AppRouter() {
         <Route element={<MainLayout />}>
           <Route index element={<Navigate to={paths.dashboard} replace />} />
           <Route path={paths.dashboard} element={<DashboardPage />} />
-          <Route path={paths.events} element={<EventsPage />} />
           <Route path={paths.graph} element={
             <Suspense fallback={<p role="status">Đang tải Graph Explorer…</p>}><GraphExplorerPage /></Suspense>
           } />

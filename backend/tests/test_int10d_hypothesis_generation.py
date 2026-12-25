@@ -11,20 +11,14 @@ from soc_graphrag.infrastructure.llm import (
     StructuredResponse,
     TokenUsage,
 )
-from soc_graphrag.modules.evidence_reasoning.hypothesis_generation import (
-    HypothesisGenerationService,
+from soc_graphrag.modules.graph_retrieval.models import (
+    BudgetUsage,
+    EvidenceRef,
+    ExecutionResult,
+    InvestigationEvidenceSet,
+    ObjectiveResult,
 )
-from soc_graphrag.modules.evidence_reasoning.hypothesis_prompts import (
-    SYSTEM_PROMPT,
-    request_bytes,
-)
-from soc_graphrag.modules.evidence_reasoning.models import (
-    ReasoningResult,
-    RetrievalStage,
-    StageEvidenceRef,
-)
-from soc_graphrag.modules.evidence_reasoning.playbooks import FACT_CATALOG
-from soc_graphrag.modules.query_understanding.models import (
+from soc_graphrag.modules.graphrag.query_models import (
     Constraints,
     LiteralSubject,
     Mode,
@@ -33,16 +27,22 @@ from soc_graphrag.modules.query_understanding.models import (
     QueryResult,
     TrustedContext,
 )
-from soc_graphrag.modules.response_generation.context_builder import build_context
-from soc_graphrag.modules.retrieval_execution.models import (
-    BudgetUsage,
-    EvidenceRef,
-    ExecutionResult,
-    InvestigationEvidenceSet,
-    ObjectiveResult,
+from soc_graphrag.modules.investigation.hypothesis_generation import (
+    HypothesisGenerationService,
 )
+from soc_graphrag.modules.investigation.hypothesis_prompts import (
+    SYSTEM_PROMPT,
+    request_bytes,
+)
+from soc_graphrag.modules.investigation.models import (
+    ReasoningResult,
+    RetrievalStage,
+    StageEvidenceRef,
+)
+from soc_graphrag.modules.investigation.playbooks import FACT_CATALOG
+from soc_graphrag.modules.response_generation.context_builder import build_context
 
-CHAIN = "H03_FAILURE_CHAIN"
+CHAIN = "INDEPENDENT_AUTH_FAILURES_IN_SCOPED_WINDOW"
 SUCCESS = "LINKED_LATER_SUCCESS"
 
 
@@ -56,7 +56,6 @@ def case(
     )
     objective = Objective(
         objective_id="internal-auth-anchor",
-        goal="private provider objective text",
         subjects=(subject,),
         constraints=Constraints(source_event_type="user_auth"),
         expected_output="EVENTS",
@@ -134,10 +133,9 @@ def case(
     )
 
 
-def draft(*facts, basis=("E1",), reason="OBSERVED"):
+def draft(*facts, basis=("E1",)):
     return {
         "statement": "Có thể có một chuỗi xác thực thất bại cần kiểm chứng.",
-        "activation_reason": reason,
         "basis_evidence": list(basis),
         "facts": [
             {"predicate": predicate, "expected": value} for predicate, value in facts
@@ -198,14 +196,18 @@ def test_alternative_hypotheses_keep_bool_and_resolve_only_initial_aliases():
     assert reasoning.model_dump_json() == before
     system, wire, schema = mock.calls[0]
     assert system == SYSTEM_PROMPT
+    hypothesis_schema = schema["properties"]["hypotheses"]["items"]["properties"]
+    assert "activation_reason" not in hypothesis_schema
+    assert hypothesis_schema["basis_evidence"]["minItems"] == 1
+    assert "REQUESTED" not in SYSTEM_PROMPT
     payload = json.loads(wire)
     assert payload["objective_context"] == {
         "question": reasoning.query.request.question,
         "expected_output": "EVENTS",
         "criteria": {"event_type": "user_auth"},
         "subject": {"type": "USERNAME"},
-        "explicitly_requested": False,
     }
+    assert "explicitly_requested" not in wire
     assert set(payload["initial_evidence"]) == {"E1", "E2"}
     assert payload["coverage"]["retrieved_evidence"] == {"events": 2, "normalized": 1}
     assert payload["coverage"]["cloud_evidence"] == {"events": 2}
@@ -239,14 +241,14 @@ def test_alternative_hypotheses_keep_bool_and_resolve_only_initial_aliases():
     [
         (reply(draft(("UNKNOWN", True))), "INVALID_STRUCTURE"),
         (reply(draft((CHAIN, "true"))), "INVALID_STRUCTURE"),
+        (
+            reply(draft((CHAIN, True)) | {"activation_reason": "OBSERVED"}),
+            "INVALID_STRUCTURE",
+        ),
         (reply(draft()), "INVALID_STRUCTURE"),
         (reply(draft((CHAIN, True), basis=("E3",))), "UNKNOWN_BASIS"),
         (reply(draft((CHAIN, True), basis=("internal-event-1",))), "UNKNOWN_BASIS"),
-        (reply(draft((CHAIN, True), basis=())), "MISSING_OBSERVED_BASIS"),
-        (
-            reply(draft((CHAIN, True), reason="REQUESTED", basis=())),
-            "UNVERIFIED_REQUESTED_BASIS",
-        ),
+        (reply(draft((CHAIN, True), basis=())), "MISSING_BASIS_EVIDENCE"),
         (reply(draft((CHAIN, True), (CHAIN, False))), "CONTRADICTORY_FACTS"),
         (reply(draft(("EC01_MATCHING_FLOW", True))), "INAPPLICABLE_FACT"),
         ('{"hypotheses":{}', "INVALID_STRUCTURE"),
@@ -264,11 +266,15 @@ def test_invalid_model_outputs_fail_closed_without_retry(output, issue):
     assert len(mock.calls) == result.calls == 1
 
 
-def test_positive_requested_hypothesis_may_have_no_basis_and_empty_is_success():
-    explicit = Mock(reply(draft((CHAIN, True), reason="REQUESTED", basis=())))
-    result = service(explicit).generate(*case(), explicitly_requested=True)
-    assert result.status == "GENERATED" and result.hypotheses[0].basis_evidence == ()
-    assert json.loads(explicit.calls[0][1])["objective_context"]["explicitly_requested"]
+def test_hypotheses_require_initial_evidence_and_empty_is_success():
+    ungrounded = Mock(reply(draft((CHAIN, True), basis=())))
+    result = service(ungrounded).generate(*case())
+    assert (result.status, result.diagnostic, result.hypotheses) == (
+        "INVALID_OUTPUT",
+        "MISSING_BASIS_EVIDENCE",
+        (),
+    )
+    assert len(ungrounded.calls) == 1
     empty = service(Mock(reply())).generate(*case())
     assert empty.status == "GENERATED" and empty.hypotheses == ()
 
@@ -428,14 +434,12 @@ def test_ip_catalog_supports_fact_combination_outside_r1_templates():
     proposed = draft(
         ("APPROVED_ALERT_SIGNATURE", True),
         ("DISTINCT_HTTP_404_PATHS_IN_SCOPED_WINDOW", True),
-        reason="REQUESTED",
-        basis=(),
     )
     proposed["statement"] = (
         "Có thể quan sát được cảnh báo mang chữ ký đã duyệt và nhiều yêu cầu HTTP 404."
     )
     mock = Mock(reply(proposed))
-    result = service(mock).generate(scoped, objective, ip, explicitly_requested=True)
+    result = service(mock).generate(scoped, objective, ip)
     assert result.status == "GENERATED"
     assert len(result.hypotheses) == 1 and len(result.hypotheses[0].facts) == 2
     payload = json.loads(mock.calls[0][1])

@@ -30,9 +30,7 @@ export function EvidenceList({ result, selected, select, environment }: {
     return <li key={id} data-selected={selected !== null && refKey(selected) === id}>
       <Button type="text" onClick={() => select(item.reference)}>
         <span className="rag-ref-label">{code && <Tag>{code}</Tag>}{label(item)}</span>
-        <small>Stage {item.reference.stage} · {item.reference.kind}</small>
       </Button>
-      {selected && refKey(selected) === id && <details><summary>Evidence reference</summary><code>{item.reference.key}</code></details>}
     </li>;
   })}</ul>;
 }
