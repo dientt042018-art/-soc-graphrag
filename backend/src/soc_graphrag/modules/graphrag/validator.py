@@ -54,7 +54,7 @@ _GRAPH_ID = re.compile(
 )
 _RELATIVE_TIME = re.compile(
     r"\b(today|yesterday|recent(?:ly)?|last\s+(?:\d+\s+)?(?:hour|day|week|month)s?|"
-    r"hôm nay|hôm qua|gần đây|\d+\s+(?:phút|giờ|ngày)\s+qua)\b",
+    r"hôm nay|hôm qua|tối qua|gần đây|đầu\s+ca\s+trực|\d+\s+(?:phút|giờ|ngày)\s+qua)\b",
     re.IGNORECASE,
 )
 

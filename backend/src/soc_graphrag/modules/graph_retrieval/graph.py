@@ -300,12 +300,19 @@ class GraphQueryService(RuntimeEvidenceReader):
             s.require(item.role is None or (isinstance(item.role, str)
                       and item.entity_type in s.RELATIONSHIP_TARGETS.get(item.role, ())),
                       "relationship role does not match entity type")
+            # Event authorization is already applied by _FILTER. Account identity
+            # belongs to the Event's account observation scope, not its host scope.
+            identity_scope = (
+                " AND n.identity_scope=e.account_observation_scope"
+                if item.entity_type == "Account"
+                else " AND ($scope IS NULL OR n.identity_scope=$scope)"
+                     " AND (size($scopes)=0 OR n.identity_scope IN $scopes)"
+            )
             query += (
                 " AND EXISTS { MATCH (e)-[link]->(n:Entity) WHERE " + self.entity_scope
                 + f" AND n.entity_type=$entity_type_{index} AND n.identity_value=$entity_value_{index}"
                 + f" AND ($entity_role_{index} IS NULL OR type(link)=$entity_role_{index})"
-                " AND ($scope IS NULL OR n.identity_scope=$scope)"
-                " AND (size($scopes)=0 OR n.identity_scope IN $scopes) }"
+                + identity_scope + " }"
             )
             params.update({f"entity_type_{index}": item.entity_type,
                            f"entity_value_{index}": item.value, f"entity_role_{index}": item.role})
@@ -433,9 +440,17 @@ class GraphQueryService(RuntimeEvidenceReader):
                                   "Event does not satisfy property filters")
                         if metric_role is not None or group_role is not None:
                             snapshot = self._verified_record(row)
-                            entities = {n["props"]["entity_id"]: n["props"] for n in snapshot.entities
-                                        if (filters.scope is None or n["props"]["identity_scope"] == filters.scope)
-                                        and (not filters.scopes or n["props"]["identity_scope"] in filters.scopes)}
+                            entities = {
+                                entity["entity_id"]: entity
+                                for entity in (node["props"] for node in snapshot.entities)
+                                if (
+                                    entity["identity_scope"] == props.get("account_observation_scope")
+                                    if entity["entity_type"] == "Account"
+                                    else
+                                    (filters.scope is None or entity["identity_scope"] == filters.scope)
+                                    and (not filters.scopes or entity["identity_scope"] in filters.scopes)
+                                )
+                            }
                             links = defaultdict(list)
                             for edge in snapshot.relationships:
                                 if edge["entity_id"] in entities:

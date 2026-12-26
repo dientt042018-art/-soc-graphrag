@@ -396,6 +396,29 @@ def test_time_requires_grounding_and_timezone():
         TimeWindow(start_ms=20, end_ms=10)
 
 
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Có cảnh báo từ tối qua đến giờ không?",
+        "Đã có bao nhiêu cảnh báo từ đầu ca trực?",
+    ],
+)
+def test_relative_time_requires_an_anchor_and_preserves_trusted_bounds(question):
+    req = request(question)
+    reply = ready(objective(fields={"source_event_type": "alert"}))
+    assert run(reply, req).reason == "TIME_REQUIRED"
+
+    window = TimeWindow(start_ms=1000, end_ms=2000)
+    client = FakeClient(reply)
+    trusted = req.model_copy(update={"time": window})
+    result = QueryUnderstandingService(client).understand(trusted)
+
+    assert json.loads(client.calls[0][1])["selection"]["time"] == window.model_dump()
+    assert result.status is State.READY
+    assert result.objectives[0].constraints.start_ms == window.start_ms
+    assert result.objectives[0].constraints.end_ms == window.end_ms
+
+
 def test_explicit_text_start_is_preserved_with_end_only_ui_filter():
     stamp = int(datetime(2026, 1, 1, tzinfo=UTC).timestamp() * 1000)
     end = stamp + 60_000
@@ -610,6 +633,21 @@ def test_schema_complexity_removed_at_provider_boundary_only():
     too_many = ready(*(objective(str_id) for str_id in [f"a{i}" for i in range(9)]))
     assert run(too_many).reason == "INVALID_STRUCTURE"
     assert run(ready(objective(fields={"status_id": -1}))).reason == "INVALID_STRUCTURE"
+
+
+def test_subject_shape_derives_internal_kind_and_preserves_dependency():
+    schema = output_schema()
+    for shape in ("LiteralSubject", "ObjectiveSubject"):
+        assert "kind" not in schema["$defs"][shape]["properties"]
+    seed = objective("seed", subjects=[{"value": "dana", "value_type": "USERNAME"}])
+    detail = objective("detail") | {"subjects": [{"objective_id": "seed"}]}
+    result = run(ready(seed, detail), request("Find dana and show event details."))
+    assert result.status is State.READY
+    assert result.objectives[0].subjects[0].kind == "LITERAL"
+    assert result.objectives[1].subjects[0].kind == "OBJECTIVE"
+    assert result.execution_order == ("seed", "detail")
+    detail["subjects"][0]["value"] = "dana"
+    assert run(ready(seed, detail), request("Find dana.")).reason == "INVALID_STRUCTURE"
 
 
 def test_minimal_beta_sdk_probe_serializes_like_rest_and_extracts_model_output():

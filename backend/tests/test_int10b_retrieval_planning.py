@@ -343,6 +343,27 @@ def test_planner_preserves_observed_hostname_as_an_entity_filter():
     )
 
 
+def test_observed_username_needs_neither_time_nor_physical_role():
+    req = request("Find authentication events recording account dana.")
+    subject = literal("dana", "USERNAME")
+    draft = objective(fields={"class_uid": 3002}, subjects=[subject])
+    planned = PLANNER.plan(run(ready(draft), req))
+    assert planned.status is PlanStatus.READY
+    filters = planned.plan.steps[0].parameters.filters
+    assert filters.observed_account == "dana"
+    assert filters.class_uid == 3002 and filters.source_event_type is None
+    assert filters.start_ms is None and filters.end_ms is None
+    assert not filters.entity_filters
+
+    qualified = subject | {"relationship_role": "ACTOR_ACCOUNT"}
+    draft = objective(fields={"class_uid": 3002}, subjects=[qualified])
+    actor_plan = PLANNER.plan(run(ready(draft), request("Find events with dana as actor.")))
+    assert actor_plan.status is PlanStatus.READY
+    actor_filter = actor_plan.plan.steps[0].parameters.filters
+    assert actor_filter.observed_account is None
+    assert actor_filter.entity_filters[0].role == "ACTOR_ACCOUNT"
+
+
 def test_redundant_bound_entity_type_preserves_the_existing_operation():
     req = request("Find accounts and their events.")
     seed = objective("account", fields={"entity_type": "Account"}, expected="ENTITIES")
@@ -385,6 +406,7 @@ def test_exact_aggregate_never_sums_over_multiple_bound_entities(cases):
     assert result.reason == "UNSUPPORTED_CAPABILITY"
     grouped = plan(cases["U10"]).steps[0].parameters
     assert grouped.group_by == "source_event_type" and grouped.max_events == 1000
+    assert grouped.filters.class_uid is None and grouped.filters.source_event_type is None
 
 
 def test_invalid_ready_result_order_normalization_and_plan_tampering(cases):

@@ -9,6 +9,7 @@ import pytest
 import test_kg_int01c as fixture
 
 from soc_graphrag.modules.graph_retrieval.graph import (
+    EventEntityFilter,
     EventFilter,
     GraphQueryLimit,
     GraphQueryService,
@@ -117,6 +118,36 @@ def test_source_scope_observed_filters_and_parity(graph):
     assert q.aggregate_events(filters=f)['count'] == len(q.events(source_id=source, observed_account='jhall', scope=scope)['items']) == 2
     assert q.aggregate_events(filters=EventFilter(source_id=str(uuid4())))['count'] == 0
     assert q.aggregate_events(filters=EventFilter(scope=scope, observed_account='no-match'))['count'] == 0
+
+
+def test_account_entity_filter_keeps_event_authority_and_exact_role(graph):
+    q, _, _, aid, _, _, _ = graph
+    event = q.expand_entity(aid)['items'][0]['props']
+    filters = EventFilter(
+        source_ids=(event['source_id'],),
+        scopes=(event['host_scope'],),
+        entity_filters=(EventEntityFilter('Account', 'jhall', 'HAS_ACCOUNT'),),
+    )
+    query, params = q._selection(filters, None, None, extended=True)
+    assert 'e.source_id IN $source_ids' in query
+    assert 'scope IN [e.sensor_scope,e.host_scope,e.account_observation_scope]' in query
+    assert 'e.environment_id=$env' in query and 'n.environment_id=$env' in query
+    assert 'n.identity_scope=e.account_observation_scope' in query
+    assert 'n.identity_scope IN $scopes' not in query
+    assert 'type(link)=$entity_role_0' in query
+    assert params['entity_role_0'] == 'HAS_ACCOUNT'
+
+
+def test_account_group_uses_identity_scope_inside_selected_host(graph):
+    q, _, _, aid, _, _, _ = graph
+    event = q.expand_entity(aid)['items'][0]['props']
+    aggregate = q.aggregate_events(
+        filters=EventFilter(scope=event['host_scope']),
+        group_by='entity_id',
+        group_role='HAS_ACCOUNT',
+        group_entity_type='Account',
+    )
+    assert aggregate['groups'] == [{'value': aid, 'count': 2, 'metric_value': 2}]
 
 
 def test_budget_no_partial_count(graph):

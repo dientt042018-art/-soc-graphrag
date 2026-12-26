@@ -158,7 +158,7 @@ class QueryRequest(Model):
 
 
 class LiteralSubject(Model):
-    kind: Literal["LITERAL"]
+    kind: Literal["LITERAL"] = "LITERAL"
     value_type: Literal[
         "IP", "USERNAME", "HOSTNAME", "EVENT_ID", "ENTITY_ID", "DOMAIN", "URL"
     ]
@@ -177,7 +177,7 @@ class LiteralSubject(Model):
 
 
 class ObjectiveSubject(Model):
-    kind: Literal["OBJECTIVE"]
+    kind: Literal["OBJECTIVE"] = "OBJECTIVE"
     objective_id: ObjectiveID
     source_role: RelationshipRole | None = None
     relationship_role: RelationshipRole | None = None
