@@ -1,12 +1,12 @@
 """Exercise the public experimental Workspace path with fixed model outputs."""
 import json
+from functools import partial as bind
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 from soc_graphrag.core.config import Settings
-from soc_graphrag.experimental_graphrag.graph_retrieval import Retrieval
 from soc_graphrag.infrastructure.llm import (
     ErrorCode,
     LLMError,
@@ -14,6 +14,7 @@ from soc_graphrag.infrastructure.llm import (
     TokenUsage,
 )
 from soc_graphrag.main import create_app
+from soc_graphrag.modules.graphrag.graph_retrieval import Retrieval
 
 ROOT = Path("data")
 CASES = {row["case_id"]: row for row in json.loads(
@@ -31,10 +32,20 @@ class FixedClient:
         return StructuredResponse(json.dumps({"requests": reply}), TokenUsage())
 
 
-def run(api, case, arm, *replies):
-    request = {**CASES[case]["workspace_request"], "experimental": arm}
-    with patch("soc_graphrag.experimental_graphrag.workspace.GeminiClient", return_value=FixedClient(*replies)):
+def run(api, case, arm, *replies, overrides=None):
+    request = {**CASES[case]["workspace_request"], "experimental": arm, **(overrides or {})}
+    from soc_graphrag.api.graphrag import service_factory
+    from soc_graphrag.modules.graphrag.workspace import workspace
+
+    app.dependency_overrides[service_factory] = lambda: (
+        lambda runtime: bind(workspace, runtime, client=FixedClient(*replies))
+    )
+    try:
+        if arm == "initial":
+            request.pop("experimental")
         result = api.post("/api/v1/graphrag/query", json=request)
+    finally:
+        app.dependency_overrides.pop(service_factory, None)
     result.raise_for_status()
     doc = result.json()
     refs = [row["reference"] for row in doc["evidence"]]
@@ -101,7 +112,7 @@ with TestClient(app, base_url="http://127.0.0.1:8000", client=("127.0.0.1", 3100
     tampered = api.post(endpoint, json={**payload, "token": token + "0"})
     wrong_id = api.post(endpoint, json={**payload, "record_id": next(key for key in grants if key != record)})
     assert tampered.status_code == wrong_id.status_code == 403
-    from soc_graphrag.experimental_graphrag.archive import grant
+    from soc_graphrag.modules.graphrag.archive import grant
 
     encoded = token.split(".")[0]
     claim = json.loads(bytes.fromhex(encoded))
@@ -110,24 +121,39 @@ with TestClient(app, base_url="http://127.0.0.1:8000", client=("127.0.0.1", 3100
     wrong_scope = grant({**claim["authority"], "scopes": []}, claim["event"])
     for denied_token in (outside_time, wrong_digest, wrong_scope):
         assert api.post(endpoint, json={**payload, "token": denied_token}).status_code == 403
+    with patch("soc_graphrag.modules.graphrag.archive.time", return_value=claim["expires"] + 1):
+        assert api.post(endpoint, json=payload).status_code == 403
     blocked = api.post(endpoint, json=payload, headers={"origin": "https://example.org"})
     assert blocked.status_code == 403
     (ROOT / "redesign05b-archive-checks.json").write_text(json.dumps({
         "normalized": archive.status_code, "raw": raw.status_code, "tampered": tampered.status_code,
-        "wrong_record": wrong_id.status_code, "outside_time": 403, "wrong_digest": 403, "missing_scope": 403, "cross_origin": blocked.status_code,
+        "wrong_record": wrong_id.status_code, "outside_time": 403, "expired": 403, "wrong_digest": 403, "missing_scope": 403, "cross_origin": blocked.status_code,
     }), encoding="utf-8")
-    with patch("soc_graphrag.experimental_graphrag.service.Retrieval",
+    with patch("soc_graphrag.modules.graphrag.service.Retrieval",
                side_effect=lambda sync, auth: Retrieval(sync, auth, max_reads=1)):
         limited = run(api, "U30", "initial", [{"operation": "aggregate", "event": "user_acct", "status": 1}])
     assert limited["status"] == "PARTIAL"
     assert not limited["evidence"] and not limited["experiment"]["archive_grants"]
-    with patch("soc_graphrag.experimental_graphrag.service.Retrieval",
+    with patch("soc_graphrag.modules.graphrag.service.Retrieval",
                side_effect=lambda sync, auth: Retrieval(sync, auth, seconds=0)):
         expired = run(api, "U30", "initial", [{"operation": "aggregate", "event": "user_acct", "status": 1}])
     assert expired["status"] == "PARTIAL" and not expired["evidence"]
     for document in (path, first, second, count, partial, identity, failure, limited, expired):
         document["experiment"].pop("archive_grants", None)
-    exact ={"budget": limited, "deadline": expired, "U23": path, "U20_A": first, "U20_B": second, "U30": count, "U16": partial, "U40": identity,
+    window_denied = run(api, "U23", "initial", [
+        {"operation": "search", "event": "ssh_login_accepted", "account": "jhall"},
+        {"operation": "traverse", "seed": 0, "role": "observed_account"},
+    ], overrides={"time": {"start_ms": 0, "end_ms": 0}})
+    assert not window_denied["evidence"] and not window_denied["response"]["citations"]
+    assert not any(window_denied["graph"].values())
+    assert all(not step.get("diagnostics") or record not in str(step["diagnostics"])
+               for stage in window_denied["stages"] for step in stage["steps"])
+    foreign = api.post("/api/v1/graphrag/query", json={
+        **CASES["U23"]["workspace_request"],
+        "environment_id": "12345678-1234-4567-8123-123456789abc",
+    })
+    assert foreign.status_code == 422
+    exact ={"outside_time": window_denied, "foreign_environment": foreign.status_code, "budget": limited, "deadline": expired, "U23": path, "U20_A": first, "U20_B": second, "U30": count, "U16": partial, "U40": identity,
              "cloud_denied": refused.status_code, "source_denied": wrong_source.status_code, "follow_up_failure": failure}
     (ROOT / "redesign05-local.json").write_text(json.dumps(exact, ensure_ascii=False), encoding="utf-8")
     print("Workspace checks passed on Neo4j with fixed responses.")

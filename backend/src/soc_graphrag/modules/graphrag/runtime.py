@@ -1,6 +1,7 @@
 import sqlite3
 from contextlib import contextmanager
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 from uuid import UUID
 
@@ -11,8 +12,6 @@ from soc_graphrag.core.llm_config import LLMSettings
 from soc_graphrag.infrastructure.llm import GeminiClient
 from soc_graphrag.infrastructure.neo4j import open_driver
 from soc_graphrag.infrastructure.sqlite import SQLiteDatabase
-from soc_graphrag.modules.graph_retrieval.graph import GraphQueryService
-from soc_graphrag.modules.graph_retrieval.retrieval import EvidenceRetrievalService
 from soc_graphrag.modules.knowledge_graph.mapping_v21 import GraphMappingEngine
 from soc_graphrag.modules.knowledge_graph.runtime_sync_v21 import RuntimeSyncService
 from soc_graphrag.modules.knowledge_graph.synchronization.models import SyncError
@@ -21,7 +20,7 @@ from soc_graphrag.modules.source_registry.errors import StorageError
 from soc_graphrag.modules.source_registry.scope import load_scope_plan
 
 from .context import ContextCatalog, ContextError, load_catalog
-from .service import GraphRAGService
+from .workspace import workspace
 
 
 @dataclass(frozen=True)
@@ -29,33 +28,13 @@ class GraphRAGRuntime:
     sync: RuntimeSyncService
     catalog: ContextCatalog
 
-    def evidence(self, context):
-        graph = GraphQueryService(
-            self.sync, context.graph_target_id, context.environment_id
-        )
-        try:
-            # Run the existing read guard before either provider stage.
-            graph._read(lambda tx: None)
-        except (SyncError, DriverError, Neo4jError, OSError):
-            raise ContextError("TARGET_READ_NOT_AUTHORIZED") from None
-        return EvidenceRetrievalService(graph)
-
-    def live_service(self, *, cloud_approved: bool) -> GraphRAGService:
+    def live_service(self, *, cloud_approved: bool):
         if not cloud_approved:
             raise ContextError("CLOUD_APPROVAL_REQUIRED")
         config = LLMSettings()
         if not config.gemini_api_key.get_secret_value().strip():
             raise ContextError("GEMINI_NOT_CONFIGURED")
-        return GraphRAGService(
-            self.catalog,
-            self.evidence,
-            GeminiClient(config),
-            provider=config.llm_provider,
-            model=config.llm_model,
-            cloud_approved=True,
-            max_input_bytes=config.llm_input_bytes,
-            max_output_bytes=config.llm_output_bytes,
-        )
+        return partial(workspace, self, client=GeminiClient(config))
 
 
 @contextmanager

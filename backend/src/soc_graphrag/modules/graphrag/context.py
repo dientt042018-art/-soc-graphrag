@@ -65,8 +65,6 @@ class ContextCatalog:
             "SELECT_ENVIRONMENT",
             lambda e: (e.id, e.name),
         )
-        if request.budget.max_tool_calls > 100:
-            raise ContextError("RETRIEVAL_BUDGET_EXCEEDS_MAXIMUM")
         if request.allow_all_sources and (
             request.allowed_sources or env.has_inactive_sources
         ):

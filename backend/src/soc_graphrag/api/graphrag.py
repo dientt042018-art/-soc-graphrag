@@ -11,33 +11,11 @@ from soc_graphrag.api.source_registry import Database
 from soc_graphrag.core.config import PROJECT_ROOT, Settings
 from soc_graphrag.core.llm_config import LLMSettings
 from soc_graphrag.modules.graphrag.context import ContextError
-from soc_graphrag.modules.graphrag.models import GraphRAGRequest, GraphRAGResult
+from soc_graphrag.modules.graphrag.models import GraphRAGRequest
 from soc_graphrag.modules.graphrag.query_models import Mode, TimeWindow
 from soc_graphrag.modules.graphrag.runtime import open_runtime
 
 router = APIRouter(prefix="/api/v1/graphrag", tags=["GraphRAG"])
-DISPLAY_LIMIT = 1000
-KINDS = (
-    "events",
-    "entities",
-    "relationships",
-    "observations",
-    "correlations",
-    "aggregations",
-    "normalized",
-    "provenance",
-)
-EVENT_FIELDS = frozenset(
-    """
-record_id environment_id source_id source_event_type class_uid time_kind record_time_ms scope_status
-payload_sha256 projection_fingerprint normalized_lineage_sha256 mapping_id mapping_version mapping_sha256
-ocsf_schema_version ocsf_schema_sha256 status_id account_label src_ip dst_ip observed_hostname auth_method
-http_method request_target request_path response_code native_protocol protocol_num src_port dst_port dns_query_name
-dns_query_type rcode rcode_id finding_title severity_id activity_name audit_type audit_operation audit_observed_hostname
-""".split()
-)
-
-
 class WorkspaceQuery(BaseModel):
     model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
     question: Annotated[
@@ -181,189 +159,6 @@ def build_request(body, catalog):
     )
 
 
-def display_row(kind, row):
-    if kind == "events":
-        return {
-            "labels": row["labels"],
-            "props": {k: v for k, v in row["props"].items() if k in EVENT_FIELDS},
-        }
-    if kind == "normalized":
-        return {
-            k: row[k]
-            for k in ("record_id", "payload_sha256", "validation_status")
-            if k in row
-        }
-    if kind == "provenance":
-        return {
-            k: row[k]
-            for k in ("record_id", "payload_sha256", "source_id", "scope_status")
-            if k in row
-        }
-    if kind == "observations":
-        obs = row.get("observation", {})
-        return {
-            "record_id": row.get("record_id"),
-            "observation": {
-                k: obs[k]
-                for k in ("role", "field_path", "observed_value", "entity_id", "rel_id")
-                if k in obs
-            },
-        }
-    return row
-
-
-def workspace_result(result: GraphRAGResult):
-    reasoning = result.reasoning
-    response = result.response
-    blocked = {"FAILED", "BLOCKED"}
-    hide_evidence = result.status in blocked or (
-        response is not None
-        and (response.status in blocked or response.retrieval_status in blocked)
-    )
-    if hide_evidence and response is not None:
-        response = response.model_copy(
-            update={
-                "answer": response.answer
-                if response.status == "CLARIFICATION"
-                else "Không thể xuất kết quả bằng chứng cho lượt này.",
-                "findings": (),
-                "citations": (),
-                "hypotheses": (),
-                "assessments": (),
-                "coverage": (),
-                "objective_results": (),
-                "http_activities": None,
-            }
-        )
-    query = reasoning.query if reasoning else None
-    entries = {}
-    stages = []
-    for stage in reasoning.stages if reasoning else ():
-        execution = stage.execution
-        plan = stage.plan
-        steps = execution.steps if execution else ()
-        if hide_evidence:
-            steps = tuple(
-                step.model_copy(update={"evidence": (), "correlation_seeds": ()})
-                for step in steps
-            )
-        stages.append(
-            {
-                "number": stage.number,
-                "status": execution.status if execution else None,
-                "diagnostics": stage.diagnostics,
-                "plan": {
-                    "contract_version": plan.contract_version,
-                    "steps": [
-                        {
-                            "step_id": step.step_id,
-                            "objective_id": step.objective_id,
-                            "operation": step.parameters.operation,
-                            "depends_on": [
-                                binding.upstream_step_id
-                                for binding in step.input_bindings
-                            ],
-                        }
-                        for step in plan.steps
-                    ],
-                }
-                if plan
-                else None,
-                "steps": steps,
-            }
-        )
-        if execution and not hide_evidence:
-            for kind in KINDS:
-                for key, row in getattr(execution.evidence_set, kind).items():
-                    entries[(stage.number, kind, key)] = row
-    cited = (
-        [
-            (c.reference.stage, c.reference.kind, c.reference.key)
-            for c in response.citations
-        ]
-        if response
-        else []
-    )
-    preferred = cited.copy()
-    if response:
-        preferred.extend(
-            (ref.stage, ref.kind, ref.key)
-            for assessment in response.assessments
-            for ref in (
-                *assessment.supporting_evidence,
-                *assessment.contradicting_evidence,
-            )
-        )
-        preferred.extend(
-            (ref.stage, ref.kind, ref.key)
-            for hypothesis in response.hypotheses
-            for ref in hypothesis.basis_evidence
-        )
-    order = dict.fromkeys([*preferred, *entries])
-    # The list cap limits optional evidence. Any exported citation must resolve.
-    kept = [ref for ref in order if ref in entries][
-        : max(DISPLAY_LIMIT, len(set(cited) & entries.keys()))
-    ]
-    evidence = [
-        {
-            "reference": {"stage": stage, "kind": kind, "key": key},
-            "data": display_row(kind, entries[(stage, kind, key)]),
-        }
-        for stage, kind, key in kept
-    ]
-
-    def consistent_nodes(kind):
-        nodes, conflicts = {}, set()
-        for item in evidence:
-            ref, data = item["reference"], item["data"]
-            if ref["kind"] != kind:
-                continue
-            key = ref["key"]
-            if key in nodes and nodes[key] != data:
-                conflicts.add(key)
-            nodes[key] = data
-        return {key: value for key, value in nodes.items() if key not in conflicts}
-
-    events = consistent_nodes("events")
-    entities = consistent_nodes("entities")
-    edges = {
-        item["reference"]["key"]: row
-        for item in evidence
-        if item["reference"]["kind"] == "relationships"
-        and (row := item["data"])["record_id"] in events
-        and row["entity_id"] in entities
-    }
-    return {
-        "contract_version": "soc.graphrag.workspace.v2",
-        "status": result.status,
-        "context": result.context,
-        "response": response,
-        "diagnostics": result.diagnostics,
-        "metrics": result.metrics,
-        "interpretation": {
-            "status": query.status,
-            "reason": query.reason,
-            "clarification": query.clarification,
-            "provider_error": query.provider_error,
-            "objectives": [
-                objective.model_dump(mode="json")
-                for objective in query.objectives
-            ],
-        }
-        if query
-        else None,
-        "playbook": reasoning.playbook if reasoning else None,
-        "stages": stages,
-        "evidence": evidence,
-        "evidence_limited": len(kept) < len(entries),
-        "graph": {
-            "events": list(events.values()),
-            "entities": list(entities.values()),
-            "relationships": list(edges.values()),
-        },
-    }
-
-
 @router.post("/query")
 def query(
     body: WorkspaceQuery,
@@ -377,11 +172,8 @@ def query(
         raise HTTPException(403, "CLOUD_APPROVAL_REQUIRED")
     with workspace_runtime(settings, factory) as runtime:
         request = build_request(body, runtime.catalog)
-        if body.experimental is not None:
-            from soc_graphrag.experimental_graphrag.workspace import workspace
+        return make_service(runtime)(request, supplementary=body.experimental == "supplementary")
 
-            return workspace(runtime, request, supplementary=body.experimental == "supplementary")
-        return workspace_result(make_service(runtime).run(request))
 
 class WorkspaceArchive(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -398,7 +190,7 @@ def experimental_archive(
     settings: Annotated[Settings, Depends(workspace_settings)],
     factory=Depends(runtime_factory),
 ):
-    from soc_graphrag.experimental_graphrag.archive import inspect
+    from soc_graphrag.modules.graphrag.archive import inspect
 
     response.headers["Cache-Control"] = "no-store"
     with workspace_runtime(settings, factory) as runtime:

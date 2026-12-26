@@ -1,17 +1,13 @@
-from typing import Annotated, Literal
+from typing import Annotated
 
 from pydantic import Field, StringConstraints
 
-from soc_graphrag.modules.graph_retrieval import RetrievalBudget
 from soc_graphrag.modules.graphrag.query_models import (
     Capability,
     Mode,
     Model,
     TimeWindow,
-    TrustedContext,
 )
-from soc_graphrag.modules.investigation.models import ReasoningResult
-from soc_graphrag.modules.response_generation.models import ResponseResult
 
 Selector = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=512)
@@ -34,28 +30,3 @@ class GraphRAGRequest(Model):
     scope: Selector | None = None
     time: TimeWindow | None = None
     capabilities: frozenset[Capability] = frozenset(Capability)
-    budget: RetrievalBudget = Field(default_factory=RetrievalBudget)
-
-
-class RunMetrics(Model):
-    latency_ms: int
-    llm_calls: int = 0
-    gemini_calls: int = 0
-    retrieval_tool_calls: int = 0
-    input_tokens: int | None = None
-    output_tokens: int | None = None
-    total_tokens: int | None = None
-    interpretation_latency_ms: int | None = None
-    response_latency_ms: int | None = None
-    hypothesis_latency_ms: int | None = None
-
-
-class GraphRAGResult(Model):
-    contract_version: Literal["soc.graphrag.v1"] = "soc.graphrag.v1"
-    request: GraphRAGRequest
-    status: Literal["COMPLETE", "PARTIAL", "CLARIFICATION", "BLOCKED", "FAILED"]
-    context: TrustedContext | None = None
-    reasoning: ReasoningResult | None = None
-    response: ResponseResult | None = None
-    diagnostics: tuple[str, ...] = ()
-    metrics: RunMetrics
