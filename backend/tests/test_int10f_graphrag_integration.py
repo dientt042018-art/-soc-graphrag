@@ -275,14 +275,15 @@ def test_query_pipeline_exact_count_and_citation(
         return execute(self, query, budget=budget)
 
     monkeypatch.setattr(RetrievalService, "execute", retrieve)
-    mock = Mock(draft(count=True), answer())
+    mock = Mock(draft(count=True))
     result = pipeline(catalog, service, mock).run(request(catalog))
     assert result.status == "COMPLETE" and result.response.status == "GENERATED"
     assert result.reasoning.playbook is None and not result.response.assessments
     assert result.response.coverage[0].exact_count == len(graph[4])
-    assert result.metrics.llm_calls == 2 and result.metrics.gemini_calls == 0
+    assert result.response.generation.llm_status == "NOT_RUN"
+    assert result.metrics.llm_calls == 1 and result.metrics.gemini_calls == 0
     assert (
-        result.metrics.total_tokens == 20 and result.metrics.retrieval_tool_calls == 1
+        result.metrics.total_tokens == 10 and result.metrics.retrieval_tool_calls == 1
     )
     ref = result.response.citations[0].reference
     stage = next(s for s in result.reasoning.stages if s.number == ref.stage)
@@ -415,13 +416,14 @@ def test_query_retrieval_failure_keeps_stage_diagnostics(catalog, service, monke
 
 
 def test_response_timeout_preserves_backend(catalog, service):
-    mock = Mock(draft(count=True), LLMError(ErrorCode.TIMEOUT))
+    mock = Mock(draft(), LLMError(ErrorCode.TIMEOUT))
     result = pipeline(catalog, service, mock).run(request(catalog))
     assert (
         result.response.status == "FALLBACK"
         and result.response.fallback_reason == "TIMEOUT"
     )
-    assert result.response.coverage[0].exact_count > 0
+    assert result.response.objective_results[0].facts
+    assert result.response.citations
     assert len(mock.calls) == 2
 
 
@@ -480,7 +482,7 @@ def test_wrong_target_does_not_call_provider(catalog, service):
 def test_unresolved_response_citation_is_withheld_with_metrics(
     catalog, service, monkeypatch
 ):
-    client = Mock(draft(count=True), answer(), draft(count=True))
+    client = Mock(draft(), answer(), draft())
     app = pipeline(catalog, service, client)
     baseline = app.run(request(catalog))
     citation = baseline.response.citations[0]

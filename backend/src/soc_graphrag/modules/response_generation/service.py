@@ -3,13 +3,14 @@
 import json
 import re
 from dataclasses import asdict
+from datetime import UTC, datetime, timedelta
 from itertools import zip_longest
 from time import perf_counter
 
 from soc_graphrag.core.llm_config import LLMSettings
 from soc_graphrag.infrastructure.llm import GeminiClient, LLMError, StructuredClient
 from soc_graphrag.modules.graph_retrieval.models import ExecutionStatus, Existence
-from soc_graphrag.modules.graphrag.query_models import Mode, State
+from soc_graphrag.modules.graphrag.query_models import Mode, Output, State
 from soc_graphrag.modules.investigation.models import StageEvidenceRef
 from soc_graphrag.modules.investigation.playbooks import FACT_CATALOG
 
@@ -20,6 +21,7 @@ from .models import (
     Finding,
     GenerationMetadata,
     ObjectiveCoverage,
+    ObjectivePresentation,
     ResponseResult,
 )
 
@@ -65,12 +67,19 @@ SYSTEM = (
     "Ngoài aggregation, dùng exact_count cho số đếm có sẵn, không tự đếm số dòng bằng chứng. "
     "Nếu truy xuất chưa đầy đủ (incomplete=true) hoặc dữ liệu bị cắt "
     "(truncated=true) thì nói rõ. Không có bằng chứng không có nghĩa là không xảy ra. "
-    "Tương quan không phải nhân quả. Trường *_ms là epoch milli giây (UTC)."
+    "Chỉ mô tả bộ lọc trong criteria là đã áp dụng. Bảng kết quả được hiển thị riêng, "
+    "không chép lại toàn bộ danh sách. Dùng record_time_utc nguyên văn nếu cần nêu giờ "
+    "và gọi đó là thời gian bản ghi. Dùng từng cặp seed/match có rule, không ghép "
+    "hai event theo thời gian. Rule không tự chứng minh cùng phiên hay nhân quả. "
+    "HTTP access không chứng minh upload; mã HTTP thành công không chứng minh chạy mã. "
+    "DNS metadata không chứng minh truyền dữ liệu mật. Cùng username không chứng minh "
+    "cùng một người hay di chuyển ngang; giữ riêng identity_scope."
 )
 
 # Chỉ các trường log cần cho phân tích được gửi đi.
 EVENT_FIELDS = (
-    "source_event_type record_time_ms status_id account_label src_ip dst_ip src_port "
+    "source_event_type record_time_ms time_kind source_id scope_status host_scope "
+    "status_id account_label account_observation_scope src_ip dst_ip src_port "
     "dst_port observed_hostname auth_method http_method request_path response_code "
     "protocol_num dns_query_name dns_query_type rcode finding_title severity_id "
     "activity_name audit_type audit_operation audit_observed_hostname"
@@ -144,7 +153,12 @@ def describe(kind, row, store, event_codes):
 
     def entity(entity_id):
         props = store.entities.get(entity_id, {}).get("props", {})
-        return props.get("identity_value")
+        return {
+            "entity_id": entity_id,
+            "type": props.get("entity_type"),
+            "value": props.get("identity_value"),
+            "identity_scope": props.get("identity_scope"),
+        }
 
     if kind == "aggregations":
         return describe_aggregate(row)
@@ -171,32 +185,37 @@ def describe(kind, row, store, event_codes):
         }
     if kind == "events":
         props = row.get("props", {})
-        return {k: props[k] for k in EVENT_FIELDS if props.get(k) is not None}
+        time_ms = props.get("record_time_ms")
+        return {
+            **{k: props[k] for k in EVENT_FIELDS if props.get(k) is not None},
+            "record_time_utc": utc_time(time_ms),
+        }
     if kind == "entities":
         props = row.get("props", {})
-        return {"type": props.get("entity_type"), "value": props.get("identity_value")}
+        return entity(props.get("entity_id"))
     if kind == "relationships":
         return {
             "role": row.get("type"),
-            "value": entity(row.get("entity_id")),
+            **entity(row.get("entity_id")),
             "event": event_codes.get(row.get("record_id")),
         }
     if kind == "observations":
         obs = row.get("observation", {})
         return {
             "role": obs.get("role"),
-            "value": obs.get("observed_value") or entity(obs.get("entity_id")),
+            **entity(obs.get("entity_id")),
+            "observed_value": obs.get("observed_value"),
             "event": event_codes.get(row.get("record_id")),
         }
     if kind == "correlations":
 
         def endpoint(record_id):
             # Luôn giữ định danh và trường chính, kể cả khi sự kiện bị cắt.
-            props = store.events.get(record_id, {}).get("props", {})
+            event = store.events.get(record_id, {})
             return {
                 "record_id": record_id,
                 "code": event_codes.get(record_id),
-                **{k: props[k] for k in EVENT_FIELDS if props.get(k) is not None},
+                **describe("events", event, store, event_codes),
             }
 
         return {
@@ -208,6 +227,15 @@ def describe(kind, row, store, event_codes):
             "match": endpoint(row.get("matched_record_id")),
         }
     return {}
+
+
+def utc_time(time_ms):
+    if not isinstance(time_ms, int):
+        return None
+    try:
+        return (datetime(1970, 1, 1, tzinfo=UTC) + timedelta(milliseconds=time_ms)).isoformat(timespec="milliseconds")
+    except OverflowError:
+        return None
 
 
 def with_endpoints(refs, by_stage):
@@ -236,7 +264,14 @@ def objective_refs(number, execution, row):
     if row.output != "EVIDENCE_DETAILS":
         refs = [r for r in refs if r[1] not in DETAIL_KINDS]
     order = ("aggregations", "normalized", "correlations")  # quan trọng nhất đứng trước
-    refs.sort(key=lambda r: order.index(r[1]) if r[1] in order else len(order))
+    def sort_key(ref):
+        time_ms = execution.evidence_set.events.get(ref[2], {}).get("props", {}).get("record_time_ms")
+        return (
+            order.index(ref[1]) if ref[1] in order else len(order),
+            ref[1], time_ms if isinstance(time_ms, int) else float("inf"), ref[2],
+        )
+
+    refs.sort(key=sort_key)
     return with_endpoints(refs, {number: execution})
 
 
@@ -294,8 +329,6 @@ def collect(stages, assessments, hypotheses=()):
     )
     chosen = []
     for number, kind, key in wanted:
-        if len(chosen) >= MAX_ROWS:
-            break
         if number not in by_stage:
             continue
         store = by_stage[number].evidence_set
@@ -317,10 +350,12 @@ def collect(stages, assessments, hypotheses=()):
             {
                 "kind": kind,
                 "stage": number,
+                **({"record_id": key} if kind == "events" else {}),
                 **describe(kind, row, store, event_codes[number]),
+                **({"entity_id": key} if kind == "entities" else {}),
             }
         )
-        for code, (number, kind, _, row, store) in zip(refs, chosen)
+        for code, (number, kind, key, row, store) in zip(refs, chosen, strict=True)
     }
     return evidence, refs
 
@@ -390,9 +425,9 @@ def describe_objectives(stages, coverage):
             }
 
         criteria = prune(params)
-        entity = execution.evidence_set.entities.get(criteria.get("entity_id"))
-        if entity:
-            criteria["entity_id"] = entity["props"].get("identity_value")
+        executed = next((s for s in execution.steps if s.step_id == row.step_id), None)
+        if executed and executed.observation_scope:
+            criteria["observation_scope"] = executed.observation_scope
         aggregate = execution.evidence_set.aggregations.get(row.step_id, {})
         facts.append(
             {
@@ -406,6 +441,10 @@ def describe_objectives(stages, coverage):
                 "status": cov.status,
                 "exact_count": cov.exact_count,
                 "exists": cov.exists,
+                "uncovered_seeds": cov.uncovered_seeds,
+                "correlation_seeds": [
+                    seed.model_dump(mode="json") for seed in executed.correlation_seeds
+                ] if executed else [],
                 **(
                     {"aggregation": redact(describe_aggregate(aggregate))}
                     if cov.status is ExecutionStatus.COMPLETE and aggregate.get("complete") is True
@@ -419,6 +458,8 @@ def describe_objectives(stages, coverage):
                             if o.objective_id == f["objective_id"]))
         for f in facts
     ]
+    for fact, wanted in zip(facts, refs, strict=True):
+        fact["retrieved_count"] = len(wanted)
     return facts, refs
 
 
@@ -490,6 +531,7 @@ class ResponseService:
 
         coverage = coverage_of(stages)
         evidence, refs = collect(stages, assessments, hypotheses)
+        prompt_evidence = dict(list(evidence.items())[:MAX_ROWS])
         incomplete = retrieval_status == "PARTIAL" or any(
             row.status != "COMPLETE" for row in coverage
         )
@@ -500,11 +542,37 @@ class ResponseService:
             limitations=("RETRIEVAL_INCOMPLETE",) if incomplete else (),
         )
         facts, facts_refs = describe_objectives(stages, coverage)
+        code_of = {(r.stage, r.kind, r.key): c for c, r in refs.items()}
+        presentations = []
+        for fact, wanted in zip(facts, facts_refs, strict=True):
+            codes = tuple(code_of[ref] for ref in wanted if ref in code_of)
+            presentations.append(ObjectivePresentation(
+                stage=fact["stage"], objective_id=fact["objective_id"],
+                retrieved_count=fact["retrieved_count"], citations=codes,
+                criteria=fact["criteria"],
+                facts=tuple({"citation": code, **evidence[code]} for code in codes
+                            if evidence[code]["kind"] not in DETAIL_KINDS),
+                correlation_seeds=tuple(fact["correlation_seeds"]),
+            ))
+            fact["evidence"] = list(codes)
+        common["objective_results"] = tuple(presentations)
+        presentation_codes = [code for row in presentations for code in row.citations]
+        # Keep the local projection independent of the provider's input budget.
+        prompt_facts = []
+        for fact in facts:
+            seeds = fact["correlation_seeds"]
+            prompt_facts.append({
+                **{k: v for k, v in fact.items() if k != "correlation_seeds"},
+                **({"seed_coverage": {
+                    status: sum(seed["status"] == status for seed in seeds)
+                    for status in ("MATCHED", "UNMATCHED", "UNCHECKED")
+                }} if seeds else {}),
+            })
         payload = {
             "question": redact(query.request.question),
             "incomplete": incomplete,
             "truncated": False,
-            "results": facts,
+            "results": prompt_facts,
             "hypotheses": [
                 {"id": h.hypothesis_id, "statement": h.statement} for h in hypotheses
             ],
@@ -514,47 +582,44 @@ class ResponseService:
                 )
                 for a in assessments
             ],
-            "evidence": evidence,
+            "evidence": prompt_evidence,
         }
 
         def encode():
-            code_of = {(r.stage, r.kind, r.key): c for c, r in refs.items()}
-            for fact, wanted in zip(facts, facts_refs):
-                fact["evidence"] = [code_of[r] for r in wanted if r in code_of]
+            for fact, wanted in zip(prompt_facts, facts_refs, strict=True):
+                fact["evidence"] = [code_of[r] for r in wanted if code_of.get(r) in prompt_evidence]
                 fact["evidence_total"] = len(wanted)
                 if len(fact["evidence"]) < len(wanted):
                     payload["truncated"] = True
-            for row in evidence.values():
-                if row.get("event") not in evidence:
-                    row.pop("event", None)
-                for end in (row.get("seed"), row.get("match")):
-                    if isinstance(end, dict) and end.get("code") not in evidence:
-                        end.pop("code", None)
-            return json.dumps(payload, ensure_ascii=False, default=str)
+            visible = {
+                code: {
+                    k: v if k not in ("seed", "match") else {
+                        name: value for name, value in v.items()
+                        if name != "code" or value in prompt_evidence
+                    }
+                    for k, v in row.items()
+                    if k != "event" or v in prompt_evidence
+                }
+                for code, row in prompt_evidence.items()
+            }
+            return json.dumps({**payload, "evidence": visible}, ensure_ascii=False, default=str)
 
         def too_big():
             parts = (SYSTEM, encode(), json.dumps(SCHEMA))
             return sum(len(p.encode("utf-8")) for p in parts) > self.max_input_bytes
-
-        while evidence and too_big():
-            code, _ = evidence.popitem()
-            del refs[code]
-            payload["truncated"] = True
 
         def citations(codes):
             return tuple(Citation(code=c, reference=refs[c]) for c in codes)
 
         def with_report(answer, used=()):
             text, findings, codes = hypothesis_report(hypotheses, assessments, refs)
-            if query.mode is Mode.INVESTIGATION and not hypotheses:
-                text = "\n\nChưa sinh được giả thuyết, xem mục diagnostics."
             return {
                 "answer": answer + text,
                 "findings": findings,
-                "citations": citations(dict.fromkeys([*used, *codes])),
+                "citations": citations(dict.fromkeys([*used, *codes, *presentation_codes])),
             }
 
-        def query_fallback_answer():
+        def verified_answer():
             lines, used = [], []
             units = {"total_bytes": " byte", "response_bytes": " byte", "total_packets": " gói tin"}
             roles = {"SOURCE_IP": "IP nguồn", "DESTINATION_IP": "IP đích", "HAS_ACCOUNT": "tài khoản"}
@@ -600,88 +665,53 @@ class ResponseService:
                 elif fact["exact_count"] is not None:
                     lines.append(cite(f"Số kết quả phù hợp: {fact['exact_count']}.", codes[:1]))
                 else:
-                    available = [c for c in codes if refs[c].kind not in ("aggregations", "normalized", "provenance")][:10]
+                    available = [c for c in codes if refs[c].kind != "aggregations"]
                     if available:
-                        lines.append(cite("Có bằng chứng phù hợp. Xem chi tiết tại các trích dẫn.", available))
+                        pairs = sum(evidence[c]["kind"] == "correlations"
+                                    and evidence[c].get("match", {}).get("record_id") is not None
+                                    for c in available)
+                        if pairs:
+                            pair_codes = [c for c in available if evidence[c]["kind"] == "correlations"
+                                          and evidence[c]["match"]["record_id"] is not None]
+                            lines.append(cite(f"Tìm thấy {pairs} cặp tương quan theo rule.", pair_codes))
+                        else:
+                            lines.append(cite("Xem dữ kiện đã truy xuất theo mục tiêu.", available[:1]))
                     else:
                         lines.append("Chưa có đủ bằng chứng để trình bày kết quả.")
             if incomplete:
                 lines.append("Lưu ý: kết quả truy xuất chưa đầy đủ.")
             return "\n\n".join(lines) or "Chưa có đủ dữ liệu để trả lời.", used
 
-        def fallback(reason, generation):
-            encode()  # cập nhật mã bằng chứng của từng mục tiêu
-            if query.mode is Mode.QUERY:
-                answer, used = query_fallback_answer()
-                return result("FALLBACK", **with_report(answer, used), generation=generation,
-                              fallback_reason=reason, **common)
+        def fallback(reason, generation=None):
+            answer, used = verified_answer()
+            fields = {"generation": generation} if generation is not None else {}
+            return result("FALLBACK", **with_report(answer, used),
+                          fallback_reason=reason, **fields, **common)
 
-            def metric_text(aggregate, value):
-                label = METRIC_LABELS[aggregate["operation"]]
-                if aggregate["operation"] == "COUNT_DISTINCT":
-                    label = {
-                        "ENTITY_ID": "Số định danh thực thể phân biệt",
-                        "ENTITY_VALUE": "Số giá trị định danh phân biệt",
-                    }.get(aggregate["target"], label)
-                return f"{label.lower()}: {value if value is not None else 'không có giá trị'}"
+        if query.mode is Mode.QUERY and not incomplete and len(facts) == 1:
+            fact = facts[0]
+            aggregate = fact.get("aggregation", {})
+            if (
+                fact["output"] == Output.EXISTS and fact["exists"] in ("TRUE", "FALSE")
+                or fact["exact_count"] == 0 and not fact["evidence"]
+                or fact["output"] == Output.AGGREGATION
+                and (aggregate.get("operation"), aggregate.get("target")) == ("COUNT", "EVENT")
+                and aggregate.get("group_by") is None
+            ):
+                answer, used = verified_answer()
+                return result("GENERATED", **with_report(answer, used), **common)
 
-            lines, used = [], []
-            for fact in facts:
-                aggregate = fact.get("aggregation")
-                if aggregate is None and fact["exact_count"] is None:
-                    continue
-                total = aggregate["count"] if aggregate else fact["exact_count"]
-                line = f"- Mục tiêu {fact['objective']}: tổng số sự kiện: {total}"
-                codes = (
-                    [c for c in fact["evidence"] if refs[c].kind == "aggregations"]
-                    if aggregate else fact["evidence"]
-                )
-                separate_metric = aggregate and (
-                    aggregate["operation"], aggregate["target"]
-                ) != ("COUNT", "EVENT")
-                if separate_metric:
-                    line += "; " + metric_text(aggregate, aggregate["metric_value"])
-                if codes:
-                    line += f" [{codes[0]}]"
-                    used.append(codes[0])
-                lines.append(line)
-                if aggregate and aggregate.get("group_by") is not None:
-                    groups = aggregate["groups"]
-                    lines.append(f"  Hiển thị {len(groups)}/{aggregate['group_count']} nhóm.")
-                    for group in groups:
-                        key = group["value"] if group["value"] is not None else "Chưa có giá trị nhóm"
-                        detail = f"{group['count']} sự kiện"
-                        if separate_metric:
-                            detail += "; " + metric_text(aggregate, group["metric_value"])
-                        lines.append(f"  - {key}: {detail}")
-            other = [(code, row) for code, row in evidence.items() if refs[code].kind != "aggregations"][:10]
-            lines += [
-                f"- [{code}] " + json.dumps(row, ensure_ascii=False, default=str)
-                for code, row in other
-            ]
-            answer = "Không gọi được LLM. Dữ liệu đã truy xuất:\n" + "\n".join(lines)
-            return result(
-                "FALLBACK",
-                **with_report(answer, [*used, *(code for code, _ in other)]),
-                generation=generation,
-                fallback_reason=reason,
-                **common,
-            )
-
-        has_data = evidence or any(
+        if not evidence and not any(
             f["exact_count"] is not None or f["exists"] in ("TRUE", "FALSE")
             for f in facts
-        )
-        if not has_data:
-            note = " Lưu ý: truy xuất chưa đầy đủ." if incomplete else ""
-            return result(
-                "FALLBACK",
-                **with_report(
-                    "Không tìm thấy dữ liệu phù hợp trong phạm vi đã kiểm tra." + note
-                ),
-                fallback_reason="NO_MATCHING_EVIDENCE",
-                **common,
-            )
+        ):
+            return fallback("NO_MATCHING_EVIDENCE")
+
+        while prompt_evidence and too_big():
+            prompt_evidence.popitem()
+            payload["truncated"] = True
+        if too_big():
+            return fallback("CONTEXT_BUDGET_EXCEEDED")
 
         started = perf_counter()
 
@@ -707,7 +737,7 @@ class ResponseService:
         try:
             answer = json.loads(output.text)["answer"].strip()
         except (ValueError, KeyError, TypeError, AttributeError):
-            answer = output.text.strip()
+            answer = ""
         if not answer:
             return fallback(
                 "EMPTY_ANSWER",
@@ -718,7 +748,7 @@ class ResponseService:
         used = []
 
         def clean(match):
-            known = [c for c in re.findall(r"E\d+", match.group()) if c in refs]
+            known = [c for c in re.findall(r"E\d+", match.group()) if c in prompt_evidence]
             used.extend(known)
             return "".join(f"[{c}]" for c in known)
 

@@ -101,7 +101,7 @@ def test_denied_selector_is_rejected_before_provider(catalog, service, extra):
 def test_exact_count_and_workspace_has_no_raw_or_provider_request(
     catalog, service, graph
 ):
-    mock = Mock(draft(count=True), answer())
+    mock = Mock(draft(count=True))
     client = client_for(catalog, service, mock)
     response = client.post(
         BASE + "/query",
@@ -119,8 +119,13 @@ def test_exact_count_and_workspace_has_no_raw_or_provider_request(
         == result["evidence"][0]["reference"]
     )
     assert "request" not in result and "reasoning" not in result
+    assert result["response"]["generation"]["llm_status"] == "NOT_RUN"
+    assert str(len(graph[4])) in result["response"]["answer"]
+    (presentation,) = result["response"]["objective_results"]
+    assert presentation["criteria"]["filters"]["scope"] == catalog[1].scopes[0]
+    assert len(mock.calls) == 1
     assert (
-        result["metrics"]["llm_calls"] == 2 and result["metrics"]["gemini_calls"] == 0
+        result["metrics"]["llm_calls"] == 1 and result["metrics"]["gemini_calls"] == 0
     )
 
 
@@ -162,6 +167,16 @@ def test_generation_rate_limit_retains_retrieved_evidence(catalog, service):
     assert result["response"]["status"] == "FALLBACK"
     assert result["response"]["generation"]["error"] == "RATE_LIMIT"
     assert result["graph"]["events"]
+    (presentation,) = result["response"]["objective_results"]
+    events = [fact for fact in presentation["facts"] if fact["kind"] == "events"]
+    assert {row["record_id"] for row in events} == {
+        row["props"]["record_id"] for row in result["graph"]["events"]
+    }
+    assert [row["record_time_ms"] for row in events] == sorted(
+        row["record_time_ms"] for row in events
+    )
+    citations = {item["code"]: item["reference"] for item in result["response"]["citations"]}
+    assert all(citations[row["citation"]]["key"] == row["record_id"] for row in events)
     assert len(mock.calls) == 2
 
 

@@ -38,6 +38,9 @@ class ObjectivePresentation(Model):
     objective_id: str
     retrieved_count: int = Field(ge=0)
     citations: tuple[str, ...] = ()
+    criteria: dict[str, JsonValue] = Field(default_factory=dict)
+    facts: tuple[dict[str, JsonValue], ...] = ()
+    correlation_seeds: tuple[dict[str, JsonValue], ...] = ()
 
 
 class ResponseContext(Model):

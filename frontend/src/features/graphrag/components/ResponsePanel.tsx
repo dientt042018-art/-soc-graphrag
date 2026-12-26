@@ -23,13 +23,6 @@ export function ResponsePanel({ result, select }: { result: WorkspaceResult; sel
     const ref = codes.get(code);
     return ref ? <button className="rag-citation" key={key} type="button" onClick={() => select(ref)}>[{code}]</button> : code;
   };
-  // QUERY: the answer is the only user-facing result; diagnostics remain in the contract.
-  if (response?.mode === 'QUERY' && response.answer.trim() &&
-      ['GENERATED', 'FALLBACK'].includes(response.status)) {
-    return <article className="rag-response">
-      <div className="rag-answer"><AnswerMarkdown value={response.answer} citation={citation} /></div>
-    </article>;
-  }
   const activities = response?.http_activities;
   const failure = response?.generation.error ?? interpretation?.provider_error;
   const state = failure === 'RATE_LIMIT' ? statuses.RATE_LIMIT :
@@ -41,7 +34,7 @@ export function ResponsePanel({ result, select }: { result: WorkspaceResult; sel
       {state && <Tag>{state}</Tag>}
       {response?.status === 'FALLBACK' && <Tag>{statuses.FALLBACK}</Tag>}
     </div>}
-    {(result.status === 'CLARIFICATION' || failure) && <Alert showIcon type={failure ? 'warning' : 'info'}
+    {(result.status === 'CLARIFICATION' || (failure && !response?.objective_results?.length)) && <Alert showIcon type={failure ? 'warning' : 'info'}
       title={failure ? statuses[failure] ?? 'Nhà cung cấp không xử lý được lượt này' : 'Cần bổ sung thông tin'}
       description={interpretation?.clarification} />}
     {scopeGuidance && <Alert showIcon type="info" title={scopeGuidance} />}
@@ -70,16 +63,38 @@ export function ResponsePanel({ result, select }: { result: WorkspaceResult; sel
           </tr>)}</tbody></table></div>
       </section>}
       {response.mode === 'INVESTIGATION' && <HypothesisAssessment assessments={response.assessments} select={select} />}
-      {response.mode === 'INVESTIGATION' && !!response.objective_results?.length && <details className="rag-section">
-        <summary>Kết quả truy xuất theo mục tiêu</summary>
-        <ul>{(response.objective_results ?? []).map(row => <li key={row.stage + ':' + row.objective_id}>
-          {row.retrieved_count} bằng chứng{' '}
-          {row.citations.map((code, i) => citation(code, i))}
-        </li>)}</ul>
-      </details>}
-      {response.mode === 'INVESTIGATION' && response.coverage.some(row => row.exact_count !== null || row.exists !== null || row.groups.length) &&
+      {response.objective_results?.map(row => {
+        const coverage = response.coverage.find(item =>
+          item.stage === row.stage && item.objective_id === row.objective_id);
+        const facts = (row.facts ?? []).filter(fact => fact.kind !== 'aggregations');
+        const events = facts.filter(fact => fact.kind === 'events');
+        return <details className="rag-section" key={row.stage + ':' + row.objective_id}>
+          <summary>{row.objective_id} · {row.retrieved_count} mục bằng chứng
+            {events.length > 0 && ' · ' + events.length + ' bản ghi sự kiện'}</summary>
+          {coverage?.status !== 'COMPLETE' && <p>Phạm vi truy xuất chưa đầy đủ.</p>}
+          {!!coverage?.uncovered_seeds && <p>{coverage.uncovered_seeds} seed chưa được kiểm tra đầy đủ.</p>}
+          {!!row.criteria && Object.keys(row.criteria).length > 0 &&
+            <p>Bộ lọc truy xuất · {factText(row.criteria)}</p>}
+          {!!facts.length && <div className="rag-table"><table>
+            <thead><tr><th>Thời gian bản ghi (UTC)</th><th>Dữ kiện</th><th>Dẫn chứng</th></tr></thead>
+            <tbody>{facts.map(fact => <tr key={fact.citation}>
+              <td>{typeof fact.record_time_utc === 'string' ? fact.record_time_utc : '—'}</td>
+              <td>{factText(Object.fromEntries(Object.entries(fact).filter(([key]) =>
+                !['citation', 'stage', 'record_time_utc', 'record_time_ms'].includes(key))))}</td>
+              <td>{citation(fact.citation)}</td>
+            </tr>)}</tbody>
+          </table></div>}
+          {!!row.correlation_seeds?.length && <ul>{row.correlation_seeds.map(seed =>
+            <li key={seed.rule + ':' + seed.record_id}>{seed.rule} · {seed.record_id} · {
+              seed.status === 'MATCHED' ? 'Có cặp phù hợp' :
+              seed.status === 'UNMATCHED' ? 'Không khớp trong phạm vi đã kiểm tra' : 'Chưa đủ dữ liệu để kiểm tra'
+            }{!seed.complete && ' · chưa kiểm tra đầy đủ'}</li>)}</ul>}
+          {row.citations.filter(code => !facts.some(fact => fact.citation === code)).map(code => citation(code))}
+        </details>;
+      })}
+      {response.coverage.some(row => row.groups.length) &&
         <section className="rag-section"><h3>Thống kê đã xác minh</h3><ul>
-        {response.coverage.filter(row => row.exact_count !== null || row.exists !== null || row.groups.length).map(row => <li key={row.stage + ':' + row.objective_id}>
+        {response.coverage.filter(row => row.groups.length).map(row => <li key={row.stage + ':' + row.objective_id}>
           {row.exact_count !== null ? 'Số lượng: ' + row.exact_count : ''}
           {row.exists !== null ? ' · ' + row.exists : ''}
           {!!row.groups.length && <ul>{row.groups.map((group, index) => <li key={index}>
@@ -92,6 +107,13 @@ export function ResponsePanel({ result, select }: { result: WorkspaceResult; sel
 }
 
 type CitationRenderer = (code: string, key?: string | number) => ReactNode;
+
+function factText(value: unknown): string {
+  if (Array.isArray(value)) return value.map(factText).join(', ');
+  if (value && typeof value === 'object') return Object.entries(value)
+    .map(([key, item]) => key + ' = ' + factText(item)).join(' · ');
+  return value === null || value === undefined ? '—' : String(value);
+}
 
 function AnswerMarkdown({ value, citation }: { value: string; citation: CitationRenderer }) {
   const inline = (text: string): ReactNode[] => {

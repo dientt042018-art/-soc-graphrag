@@ -41,7 +41,12 @@ export type WorkspaceResult = {
     status: string; retrieval_status: string; answer: string;
     findings: { text: string; citations: string[]; hypothesis: string }[]; citations: Citation[]; assessments: Assessment[];
     hypotheses?: { hypothesis_id: string; statement: string; basis_evidence: EvidenceRef[] }[];
-    objective_results?: { stage: number; objective_id: string; retrieved_count: number; citations: string[] }[];
+    objective_results?: {
+      stage: number; objective_id: string; retrieved_count: number; citations: string[];
+      criteria?: Record<string, unknown>;
+      facts?: ({ kind: string; citation: string } & Record<string, unknown>)[];
+      correlation_seeds?: { record_id: string; rule: string; status: string; complete: boolean }[];
+    }[];
     coverage: { stage: number; objective_id: string; output: string; status: string; exact_count: number | null;
       exists: string | null; uncovered_seeds: number; groups: Record<string, unknown>[] }[];
     limitations: string[]; fallback_reason: string | null;
