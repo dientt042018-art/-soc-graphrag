@@ -23,6 +23,7 @@ export type WorkspaceResult = {
   status: 'COMPLETE' | 'PARTIAL' | 'CLARIFICATION' | 'BLOCKED' | 'FAILED';
   context: { environment_id: string; graph_target_id: string; selected_source_id: string | null; selected_scope: string | null } | null;
   playbook: string | null;
+  experiment?: { archive_grants?: Record<string, string>; initial_operations: number; follow_up_error: string | null };
   diagnostics: string[];
   metrics: Record<string, number | null>;
   interpretation: {
@@ -34,7 +35,7 @@ export type WorkspaceResult = {
     plan: { contract_version: string; steps: {
       step_id: string; objective_id: string; operation: string; depends_on: string[];
     }[] } | null;
-    steps: { step_id: string; operation: string; status: string; tool_calls: number; diagnostics: string[] }[];
+    steps: { step_id: string; operation: string; status: string; tool_calls?: number; diagnostics: string[] }[];
   }[];
   response: {
     contract_version: 'soc.response-generation.v2'; mode: Mode;

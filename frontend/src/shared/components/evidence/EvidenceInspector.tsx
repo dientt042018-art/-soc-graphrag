@@ -1,3 +1,4 @@
+import { requestJson } from '../../api/client';
 import { Alert, Drawer, Skeleton, Tabs, Tag } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 import { explore, type EventNode, type EvidenceBundle, type ExplorerContext, type RawEvidence } from '../../api/explorer.api';
@@ -26,13 +27,21 @@ function checkPin(bundle: EvidenceBundle, pinned: EventNode | undefined) {
 
 class EvidencePinMismatch extends Error {}
 
+function readWorkspaceArchive(token: string, record_id: string, operation: 'GetEvent' | 'InspectEvidence',
+  signal: AbortSignal, raw_ordinal?: number) {
+  return requestJson<EvidenceBundle>('/api/v1/graphrag/experimental/archive', {
+    method: 'POST', body: { token, record_id, operation, raw_ordinal }, signal, cache: 'no-store', sameOrigin: true,
+  });
+}
 function useEvidence(operation: 'GetEvent' | 'InspectEvidence', recordId: string, context: InspectorContext,
-  enabled: boolean, pinned: EventNode | undefined) {
+  enabled: boolean, pinned: EventNode | undefined, archiveGrant?: string) {
   const [read, setRead] = useState<EvidenceRead | null>(null);
   useEffect(() => {
     if (!enabled) return;
     const controller = new AbortController();
-    explore({ operation, record_id: recordId }, context, controller.signal).then(bundle => {
+    const pending = archiveGrant ? readWorkspaceArchive(archiveGrant, recordId, operation, controller.signal)
+      : explore({ operation, record_id: recordId }, context, controller.signal);
+    pending.then(bundle => {
       if (!controller.signal.aborted) {
         checkPin(bundle, pinned);
         setRead({ bundle, error: bundle.status === 'FOUND' ? '' : `${bundle.status} · ${bundle.metadata.reason}` });
@@ -42,19 +51,19 @@ function useEvidence(operation: 'GetEvent' | 'InspectEvidence', recordId: string
         'Evidence Unavailable · Provenance không khớp trích dẫn.' : 'Không thể đọc bằng chứng từ Explorer.' });
     });
     return () => controller.abort();
-  }, [operation, recordId, context, enabled, pinned]);
+  }, [operation, recordId, context, enabled, pinned, archiveGrant]);
   return read;
 }
 
-export function EvidenceInspector({ event, context, onClose, requirePin = false, graphPreview = false }: {
-  event: EventNode; context: InspectorContext; onClose: () => void; requirePin?: boolean; graphPreview?: boolean;
+export function EvidenceInspector({ event, context, onClose, requirePin = false, graphPreview = false, archiveGrant }: {
+  event: EventNode; context: InspectorContext; onClose: () => void; requirePin?: boolean; graphPreview?: boolean; archiveGrant?: string;
 }) {
   const id = event.props.record_id;
   const [inspect, setInspect] = useState(false);
   const pin = requirePin ? event : undefined;
   const [readDetail, setReadDetail] = useState(false);
-  const detail = useEvidence('GetEvent', id, context, !graphPreview || requirePin || readDetail, pin);
-  const archive = useEvidence('InspectEvidence', id, context, inspect && (!pin || detail?.bundle?.status === 'FOUND'), pin);
+  const detail = useEvidence('GetEvent', id, context, !graphPreview || requirePin || readDetail, pin, archiveGrant);
+  const archive = useEvidence('InspectEvidence', id, context, inspect && (!pin || detail?.bundle?.status === 'FOUND'), pin, archiveGrant);
   const [ordinal, setOrdinal] = useState<number>();
   const [raw, setRaw] = useState<RawEvidence | null>(null);
   const [rawError, setRawError] = useState('');
@@ -88,8 +97,9 @@ export function EvidenceInspector({ event, context, onClose, requirePin = false,
     setRaw(null);
     setRawError('');
     try {
-      const bundle = await explore({ operation: 'InspectEvidence', record_id: id,
-        raw_ordinal: reference.ordinal }, context, controller.signal);
+      const bundle = await (archiveGrant ? readWorkspaceArchive(archiveGrant, id, "InspectEvidence", controller.signal, reference.ordinal)
+        : explore({ operation: 'InspectEvidence', record_id: id,
+        raw_ordinal: reference.ordinal }, context, controller.signal));
       if (controller.signal.aborted) return;
       if (bundle.status !== 'FOUND') {
         setRawError(`${bundle.status} · ${bundle.metadata.reason}`);

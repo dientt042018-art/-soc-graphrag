@@ -105,7 +105,8 @@ class GeminiClient:
         self.settings = settings
         self.transport = transport
 
-    def generate(self, system: str, text: str, schema: dict, *, minimal: bool = False) -> StructuredResponse:
+    def generate(self, system: str, text: str, schema: dict, *, minimal: bool = False,
+                 timeout_seconds: float | None = None) -> StructuredResponse:
         settings = self.settings
         if not settings.gemini_api_key.get_secret_value().strip():
             raise LLMError(ErrorCode.NOT_CONFIGURED, diagnostic=ProviderDiagnostic(
@@ -114,6 +115,13 @@ class GeminiClient:
         if sum(len(part.encode("utf-8")) for part in (system, text, json.dumps(schema))) > settings.llm_input_bytes:
             raise LLMError(ErrorCode.INPUT_LIMIT, diagnostic=ProviderDiagnostic(
                 "request_budget", "Request exceeded the configured input byte limit.",
+            ))
+        timeout = settings.llm_timeout_seconds if timeout_seconds is None else min(
+            settings.llm_timeout_seconds, timeout_seconds
+        )
+        if timeout < 0.001:
+            raise LLMError(ErrorCode.TIMEOUT, diagnostic=ProviderDiagnostic(
+                "request_budget", "The request deadline has elapsed.",
             ))
         options = {} if minimal else {
             "system_instruction": system, "generation_config": {"max_output_tokens": settings.llm_output_tokens},
@@ -128,7 +136,7 @@ class GeminiClient:
                     http_options=types.HttpOptions(
                         base_url="https://generativelanguage.googleapis.com",
                         api_version=settings.llm_api_version,
-                        timeout=round(settings.llm_timeout_seconds * 1000),
+                        timeout=round(timeout * 1000),
                         retry_options=types.HttpRetryOptions(attempts=1),
                         httpx_client=http,
                     ),
@@ -138,7 +146,7 @@ class GeminiClient:
                     model=settings.llm_model, input=text,
                     response_format={"type": "text", "mime_type": "application/json", "schema": schema},
                     store=False,
-                    timeout=settings.llm_timeout_seconds, automatic_continuation=False,
+                    timeout=timeout, automatic_continuation=False,
                     **options,
                 )
         except (interaction_errors.APITimeoutError, httpx.TimeoutException, TimeoutError) as exc:

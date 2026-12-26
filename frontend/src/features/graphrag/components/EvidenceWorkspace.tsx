@@ -35,7 +35,8 @@ export function EvidenceWorkspace({ result, environment, picked, select, close }
   const eventReference = result.evidence.find(item => picked && item.reference.stage === picked.stage &&
     item.reference.kind === 'events' && item.reference.key === nodeTarget);
   const event = eventReference ? eventReference.data as unknown as EventNode : undefined;
-  const pinned = event?.props.payload_sha256 && event.props.projection_fingerprint;
+  const archiveGrant = event && result.experiment?.archive_grants?.[event.props.record_id];
+  const pinned = (!result.experiment || archiveGrant) && event?.props.payload_sha256 && event.props.projection_fingerprint;
   const context = useMemo(() => result.context && ({
     environment_id: result.context.environment_id, target_id: result.context.graph_target_id,
     environment_name: environment.name,
@@ -78,7 +79,7 @@ export function EvidenceWorkspace({ result, environment, picked, select, close }
         { key: 'list', label: 'Danh sách', children: <EvidenceList result={result} selected={picked}
           select={select} environment={environment} /> },
       ]} />
-    {inspecting && event && pinned && context && <EvidenceInspector event={event} context={context} requirePin onClose={() => {
+    {inspecting && event && pinned && context && <EvidenceInspector event={event} context={context} requirePin archiveGrant={archiveGrant} onClose={() => {
       setInspecting(false);
       requestAnimationFrame(() => { trigger.current?.focus(); });
     }} />}

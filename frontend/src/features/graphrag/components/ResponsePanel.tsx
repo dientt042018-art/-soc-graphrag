@@ -38,6 +38,13 @@ export function ResponsePanel({ result, select }: { result: WorkspaceResult; sel
       title={failure ? statuses[failure] ?? 'Nhà cung cấp không xử lý được lượt này' : 'Cần bổ sung thông tin'}
       description={interpretation?.clarification} />}
     {scopeGuidance && <Alert showIcon type="info" title={scopeGuidance} />}
+    {result.experiment && result.stages.length > 0 && <details className="rag-section">
+      <summary>Các bước truy xuất</summary>
+      <ul>{result.stages.map(stage => <li key={stage.number}>
+        {stage.number}. {statuses[stage.status ?? ''] ?? stage.status}
+        {stage.steps.map(step => <div key={step.step_id}>{step.operation} · {statuses[step.status] ?? step.status}</div>)}
+      </li>)}</ul>
+    </details>}
     {response && <>
       <div className="rag-answer"><AnswerMarkdown value={response.answer} citation={citation} /></div>
       {response.mode === 'INVESTIGATION' && (response.hypotheses ?? []).map(hypothesis => {

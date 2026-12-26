@@ -2,7 +2,7 @@
 
 from contextlib import contextmanager
 from ipaddress import ip_address
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import UUID4, BaseModel, ConfigDict, Field, StringConstraints
@@ -49,6 +49,7 @@ class WorkspaceQuery(BaseModel):
     scope: Annotated[str, StringConstraints(min_length=1, max_length=512)] | None = None
     time: TimeWindow | None = None
     cloud_approved: bool = Field(default=False, strict=True)
+    experimental: Literal["initial", "supplementary"] | None = None
 
 
 def workspace_settings(request: Request, _database: Database) -> Settings:
@@ -376,4 +377,32 @@ def query(
         raise HTTPException(403, "CLOUD_APPROVAL_REQUIRED")
     with workspace_runtime(settings, factory) as runtime:
         request = build_request(body, runtime.catalog)
+        if body.experimental is not None:
+            from soc_graphrag.experimental_graphrag.workspace import workspace
+
+            return workspace(runtime, request, supplementary=body.experimental == "supplementary")
         return workspace_result(make_service(runtime).run(request))
+
+class WorkspaceArchive(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    record_id: str = Field(max_length=36)
+    token: str = Field(min_length=1, max_length=131072)
+    operation: Literal["GetEvent", "InspectEvidence"]
+    raw_ordinal: int | None = Field(default=None, ge=0, le=31)
+
+
+@router.post("/experimental/archive")
+def experimental_archive(
+    body: WorkspaceArchive,
+    response: Response,
+    settings: Annotated[Settings, Depends(workspace_settings)],
+    factory=Depends(runtime_factory),
+):
+    from soc_graphrag.experimental_graphrag.archive import inspect
+
+    response.headers["Cache-Control"] = "no-store"
+    with workspace_runtime(settings, factory) as runtime:
+        try:
+            return inspect(runtime, body.token, body.record_id, body.operation, body.raw_ordinal)
+        except PermissionError as exc:
+            raise HTTPException(403, str(exc)) from None
