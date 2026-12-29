@@ -7,6 +7,8 @@ export type WorkspaceContext = {
   target_id: string; target_name: string; environments: Environment[]; modes: Mode[];
   provider: { name: string; model: string; configured: boolean; cloud_allowed: boolean };
 };
+export type Seed = { kind: 'event' | 'entity'; id: string; projection_fingerprint?: string };
+export type Authority = { target: string; environment: string; sources: string[]; scopes: string[]; start_ms: number; end_ms: number };
 export type Filters = { source_ids: string[]; scope?: string; time?: { start_ms?: number; end_ms?: number } };
 export type EvidenceKind = 'events' | 'entities' | 'relationships' | 'observations' | 'correlations' | 'aggregations' | 'normalized' | 'provenance';
 export type EvidenceRef = { stage: number; kind: EvidenceKind; key: string };
@@ -20,6 +22,9 @@ export type Assessment = {
 };
 export type WorkspaceResult = {
   contract_version: 'soc.graphrag.workspace.v2';
+  evidence_response_id?: string;
+  importable_evidence?: EvidenceRef[];
+  effective_authority?: Authority;
   status: 'COMPLETE' | 'PARTIAL' | 'CLARIFICATION' | 'BLOCKED' | 'FAILED';
   context: { environment_id: string; graph_target_id: string; selected_source_id: string | null; selected_scope: string | null } | null;
   playbook: string | null;
@@ -49,7 +54,8 @@ export type WorkspaceResult = {
       correlation_seeds?: { record_id: string; rule: string; status: string; complete: boolean }[];
     }[];
     coverage: { stage: number; objective_id: string; output: string; status: string; exact_count: number | null;
-      exists: string | null; uncovered_seeds: number; groups: Record<string, unknown>[] }[];
+      exists: boolean | null; uncovered_seeds: number; groups: Record<string, unknown>[];
+      complete?: boolean; observed_count?: number | null; groups_truncated?: boolean; next_offset?: number | null }[];
     limitations: string[]; fallback_reason: string | null;
     generation: { llm_status: string; error: string | null; validation: Record<string, unknown> | null };
     http_activities: { observed_events: number; rows: {

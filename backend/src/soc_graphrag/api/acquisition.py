@@ -1,5 +1,6 @@
 import asyncio
 import re
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from functools import partial
 from ipaddress import ip_address
@@ -23,6 +24,8 @@ from soc_graphrag.modules.acquisition.contracts import (
     InvalidExternalJson,
     parse_external_json,
 )
+from soc_graphrag.modules.auth.models import AuthError, principal_context
+from soc_graphrag.modules.auth.repository import require_current
 from soc_graphrag.modules.source_registry.errors import (
     AuthenticationRejected,
     AuthorizationRejected,
@@ -135,7 +138,8 @@ async def _read_body(request: Request, timeout_s: float) -> bytes:
     return bytes(body)
 
 
-def _ingest(runtime: AcquisitionRuntime, body: bytes, credential: SecretStr, received_at: datetime) -> IngestionResult:
+def _ingest(runtime: AcquisitionRuntime, body: bytes, credential: SecretStr, received_at: datetime,
+            database=None) -> IngestionResult:
     try:
         message = parse_external_json(body)
     except InvalidExternalJson:
@@ -146,7 +150,17 @@ def _ingest(runtime: AcquisitionRuntime, body: bytes, credential: SecretStr, rec
         raise _RejectedRequest(422, exc.code.value, "Request does not match the ingestion contract.") from None
     except Exception:
         raise _RejectedRequest(500, "internal_error", "Acquisition could not process the request.") from None
-    return message.message_id, runtime.service.ingest(message, credential, received_at=received_at)
+    principal = principal_context.get()
+    if principal is None:
+        return message.message_id, runtime.service.ingest(message, credential, received_at=received_at)
+
+    @contextmanager
+    def admission():
+        with database.connect(immediate=True) as db:
+            require_current(db, principal, admin=True)
+            yield
+
+    return message.message_id, runtime.service.ingest(message, credential, received_at=received_at, admission=admission)
 
 
 _NOT_ENQUEUED = frozenset({
@@ -187,13 +201,16 @@ async def post_logs(request: Request, credential: Credential) -> Accepted | JSON
         if credential is None:
             raise AuthenticationRejected()
         body = await _read_body(request, runtime.body_timeout_s)
-        task = runtime.start_ingestion(partial(_ingest, runtime, body, credential, received_at))
+        database = request.state.auth.repo.database if principal_context.get() else None
+        task = runtime.start_ingestion(partial(_ingest, runtime, body, credential, received_at, database))
         message_id, receipt = await asyncio.shield(task)
         return Accepted(status="accepted", message_id=message_id, delivery=DeliveryReceipt(
             topic=receipt.topic, partition=receipt.partition, offset=receipt.offset,
         ))
     except _RejectedRequest as exc:
         return _failure(exc.status_code, exc.code, exc.message)
+    except AuthError as exc:
+        return _failure(exc.status, exc.detail, "Workspace session or role is unavailable.")
     except AuthenticationRejected:
         return _failure(401, "authentication_rejected", "Bearer authentication failed.")
     except AuthorizationRejected:

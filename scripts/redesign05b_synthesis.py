@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 from soc_graphrag.infrastructure.llm import StructuredResponse, TokenUsage
-from soc_graphrag.modules.graph_retrieval.graph import EventFilter
+from soc_graphrag.modules.graphrag.graph_retrieval.graph import EventFilter
 from soc_graphrag.modules.graphrag.graph_retrieval import Authority, Result, Search
 from soc_graphrag.modules.graphrag.response_generation import Branch, generate
 

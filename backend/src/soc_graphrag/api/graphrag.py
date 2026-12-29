@@ -1,5 +1,6 @@
 """Local HTTP boundary for the existing INT.10F runtime."""
 
+from asyncio import CancelledError
 from contextlib import contextmanager
 from ipaddress import ip_address
 from typing import Annotated, Literal
@@ -11,8 +12,12 @@ from soc_graphrag.api.source_registry import Database
 from soc_graphrag.core.config import PROJECT_ROOT, Settings
 from soc_graphrag.core.llm_config import LLMSettings
 from soc_graphrag.modules.graphrag.context import ContextError
-from soc_graphrag.modules.graphrag.models import GraphRAGRequest
-from soc_graphrag.modules.graphrag.query_models import Mode, TimeWindow
+from soc_graphrag.modules.graphrag.models import (
+    GraphRAGRequest,
+    Mode,
+    SelectedObject,
+    TimeWindow,
+)
 from soc_graphrag.modules.graphrag.runtime import open_runtime
 
 router = APIRouter(prefix="/api/v1/graphrag", tags=["GraphRAG"])
@@ -22,10 +27,12 @@ class WorkspaceQuery(BaseModel):
         str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)
     ]
     mode: Mode
+    expected_target_id: UUID4 | None = None
     environment_id: UUID4 | None = None
     source_ids: list[UUID4] = Field(default_factory=list, max_length=128)
     scope: Annotated[str, StringConstraints(min_length=1, max_length=512)] | None = None
     time: TimeWindow | None = None
+    selected_objects: list[SelectedObject] = Field(default_factory=list, max_length=8)
     cloud_approved: bool = Field(default=False, strict=True)
     experimental: Literal["initial", "supplementary"] | None = None
 
@@ -84,7 +91,7 @@ def workspace_runtime(settings, factory):
             "EXISTING_SQLITE_REQUIRED",
             "GRAPH_BINDING_NOT_VERIFIED",
             "SCOPE_REGISTRY_MISMATCH",
-            "GEMINI_NOT_CONFIGURED",
+            "DEEPSEEK_NOT_CONFIGURED",
         }:
             code = "RUNTIME_UNAVAILABLE_OR_INCOMPATIBLE"
         raise HTTPException(503, code) from None
@@ -117,7 +124,7 @@ def context(
             "provider": {
                 "name": provider.llm_provider,
                 "model": provider.llm_model,
-                "configured": bool(provider.gemini_api_key.get_secret_value().strip()),
+                "configured": bool(provider.deepseek_api_key.get_secret_value().strip()),
                 "cloud_allowed": settings.graphrag_allow_cloud,
             },
             "modes": list(Mode),
@@ -125,6 +132,8 @@ def context(
 
 
 def build_request(body, catalog):
+    if body.expected_target_id is not None and body.expected_target_id != catalog.target_id:
+        raise HTTPException(409, "GRAPH_TARGET_CHANGED")
     env = next(
         (env for env in catalog.environments if env.id == body.environment_id), None
     )
@@ -156,6 +165,7 @@ def build_request(body, catalog):
         allowed_scopes=tuple(scopes),
         scope=body.scope,
         time=body.time,
+        selected_objects=tuple(body.selected_objects),
     )
 
 
@@ -172,7 +182,21 @@ def query(
         raise HTTPException(403, "CLOUD_APPROVAL_REQUIRED")
     with workspace_runtime(settings, factory) as runtime:
         request = build_request(body, runtime.catalog)
-        return make_service(runtime)(request, supplementary=body.experimental == "supplementary")
+        try:
+            result = make_service(runtime)(request, supplementary=body.experimental == "supplementary")
+        except CancelledError:
+            raise HTTPException(499, "REQUEST_CANCELLED") from None
+        if getattr(getattr(runtime, "sync", None), "state", None) is not None:
+            from sqlite3 import Error
+
+            from soc_graphrag.modules.graphrag.evidence_exchange import register
+
+            try:
+                register(runtime, result)
+            except Error:
+                # Workspace remains usable when the optional exchange catalog is unavailable.
+                result["evidence_exchange_unavailable"] = True
+        return result
 
 
 class WorkspaceArchive(BaseModel):

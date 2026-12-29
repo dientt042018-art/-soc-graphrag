@@ -19,6 +19,7 @@ __pycache__/
 .ruff_cache/
 .cache/
 .venv/
+backend/.venv-deepseek/
 venv/
 .uv-cache/
 .npm-cache/

@@ -19,6 +19,9 @@ class Settings(BaseSettings):
 
     app_env: str = "development"
     api_host: str = "127.0.0.1"
+    auth_session_seconds: int = Field(default=28800, ge=60, le=604800)
+    auth_idle_seconds: int = Field(default=1800, ge=10, le=86400)
+    auth_secure_cookie: bool = False
     api_port: int = Field(default=8000, ge=1, le=65535)
     data_dir: Path = Path("data")
     sqlite_path: Path = Path("metadata/soc-graphrag.sqlite3")

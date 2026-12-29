@@ -326,7 +326,7 @@ def test_migration_from_v3_keeps_pending_and_raw_evidence(tmp_path):
     repo = RawRepository(db)
     raw_id = persist(repo, context).receipt.raw_record_id
     before = ARCHIVE["read_snapshot"](repo, [raw_id])
-    assert migrate(db) == (4, 5, 6, 7, 8)
+    assert migrate(db) == tuple(range(4, 11))
     assert ARCHIVE["read_snapshot"](repo, [raw_id]) == before
     assert migrate(db) == ()
     with db.read_only() as connection:

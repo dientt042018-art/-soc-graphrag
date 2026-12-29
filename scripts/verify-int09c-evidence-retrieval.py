@@ -11,8 +11,8 @@ from uuid import UUID
 from soc_graphrag.core.config import PROJECT_ROOT, Settings
 from soc_graphrag.infrastructure.neo4j import open_driver
 from soc_graphrag.infrastructure.sqlite import SQLiteDatabase
-from soc_graphrag.modules.graph_retrieval import retrieval as r
-from soc_graphrag.modules.graph_retrieval.graph import GraphQueryService
+from soc_graphrag.modules.graphrag.graph_retrieval import evidence as r
+from soc_graphrag.modules.graphrag.graph_retrieval.graph import GraphQueryService
 from soc_graphrag.modules.knowledge_graph.mapping_v21 import GraphMappingEngine
 from soc_graphrag.modules.knowledge_graph.runtime_sync_v21 import RuntimeSyncService
 from soc_graphrag.modules.source_registry.scope import load_scope_plan

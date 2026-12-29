@@ -4,5 +4,6 @@ export const paths = {
   graphrag: '/graphrag',
   sources: '/sources',
   pipeline: '/pipeline',
+  users: '/users',
   status: '/status',
 } as const;

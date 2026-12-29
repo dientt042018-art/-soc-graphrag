@@ -19,8 +19,8 @@ export function SourceTable({ rows, loading, empty, page, setPage, view, edit, d
   page: number;
   setPage: (value: number) => void;
   view: (row: Source) => void;
-  edit: (row: Source) => void;
-  disable: (row: Source) => void;
+  edit?: (row: Source) => void;
+  disable?: (row: Source) => void;
 }) {
   const pageSize = 10;
   return <Table<Source> className="sources-table" size="middle" rowKey="source_id" dataSource={rows}
@@ -37,12 +37,12 @@ export function SourceTable({ rows, loading, empty, page, setPage, view, edit, d
       { title: 'Actions', key: 'actions', width: 108, render: (_, row) => <Space size={0} wrap>
         <Tooltip title="Xem chi tiết"><Button type="text" size="small" aria-label={`Xem chi tiết ${row.name}`}
           icon={<Eye size={15} />} onClick={() => view(row)} /></Tooltip>
-        <Tooltip title="Chỉnh sửa"><Button type="text" size="small" aria-label={`Chỉnh sửa ${row.name}`}
-          icon={<Pencil size={15} />} onClick={() => edit(row)} /></Tooltip>
-        <Tooltip title={row.status === 'ACTIVE' ? 'Vô hiệu hóa' : 'Nguồn đã vô hiệu hóa'}>
+        {edit && <Tooltip title="Chỉnh sửa"><Button type="text" size="small" aria-label={`Chỉnh sửa ${row.name}`}
+          icon={<Pencil size={15} />} onClick={() => edit(row)} /></Tooltip>}
+        {disable && <Tooltip title={row.status === 'ACTIVE' ? 'Vô hiệu hóa' : 'Nguồn đã vô hiệu hóa'}>
           <Button type="text" size="small" danger disabled={row.status !== 'ACTIVE'}
             aria-label={`Vô hiệu hóa ${row.name}`} icon={<Ban size={15} />} onClick={() => disable(row)} />
-        </Tooltip>
+        </Tooltip>}
       </Space> },
     ]} />
 }

@@ -6,6 +6,7 @@ import sys
 from uuid import uuid4
 
 import pytest
+from auth_test_support import prepare, with_session
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
@@ -67,8 +68,9 @@ def app_for(db):
 @pytest.fixture
 def api(database, config):
     run_provision(database, config)
-    with TestClient(app_for(database), client=("127.0.0.1", 50000)) as client:
-        yield client
+    auth = prepare(database)
+    with TestClient(app_for(database), base_url="http://127.0.0.1:8000", client=("127.0.0.1", 50000)) as client:
+        yield with_session(client, auth)
 
 
 def test_prv01_configuration_loads(config):
@@ -228,7 +230,9 @@ def test_prv19_storage_error_is_sanitized_and_never_creates_database(tmp_path, c
     db = SQLiteDatabase(tmp_path / "missing-or-corrupt.sqlite3")
     if corrupt:
         db.path.write_bytes(b"not sqlite" * 100)
-    with TestClient(app_for(db), client=("127.0.0.1", 50000)) as client:
+    with TestClient(app_for(db), base_url="http://127.0.0.1:8000", client=("127.0.0.1", 50000)) as client:
+        client.app.state.auth_service = prepare(SQLiteDatabase(tmp_path / "auth.db"))
+        with_session(client, client.app.state.auth_service)
         response = client.get("/api/v1/environments")
     assert response.status_code == 503
     assert response.json() == {"detail": "Source Registry storage unavailable"}
@@ -260,8 +264,8 @@ def test_prv21_registry_gets_and_unauthenticated_gateway_do_not_modify_database(
                 f"/api/v1/sources/{config.sources[0].source_id}",
                 f"/api/v1/environments/{config.environment.environment_id}/clients"):
         assert api.get(url).status_code == 200
-        assert api.post(url).status_code == 405
-    rejected = api.post("/api/v1/logs")
+        assert api.post(url, json={}).status_code in {405, 422}
+    rejected = TestClient(api.app, client=("127.0.0.1", 50000)).post("/api/v1/logs")
     assert rejected.status_code == 401
     assert rejected.json()["error"]["delivery_outcome"] == "not_enqueued"
     assert snapshot(database) == before
@@ -274,8 +278,9 @@ def test_prv22_migration_history_and_schema_are_preserved(database, config):
         initial = connection.execute("SELECT * FROM sqlite_schema ORDER BY name").fetchall()
         migration = connection.execute("SELECT * FROM schema_migrations").fetchall()
     run_provision(database, config)
-    with TestClient(app_for(database), client=("127.0.0.1", 50000)) as client:
-        assert client.get("/api/v1/environments").status_code == 200
+    auth = prepare(database)
+    with TestClient(app_for(database), base_url="http://127.0.0.1:8000", client=("127.0.0.1", 50000)) as client:
+        assert with_session(client, auth).get("/api/v1/environments").status_code == 200
     with database.read_only() as connection:
         assert connection.execute("SELECT * FROM sqlite_schema ORDER BY name").fetchall() == initial
         assert connection.execute("SELECT * FROM schema_migrations").fetchall() == migration

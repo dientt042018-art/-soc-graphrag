@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from soc_graphrag.modules.graph_retrieval.graph import (
+from soc_graphrag.modules.graphrag.graph_retrieval.graph import (
     EventEntityFilter,
     EventFilter,
     EventPropertyFilter,
@@ -149,7 +149,8 @@ def test_distinct_entity(graph, role, field, value):
 
 
 def test_groups(graph):
-    reader, _ = graph
+    reader, rows = graph
+    rows[0]["props"]["account_observation_scope"] = "account:a"
     assert reader.aggregate_events()["count"] == 3
     assert reader.aggregate_events(group_by="source_event_type")["groups"] == [
         {"value": "alert", "count": 2},

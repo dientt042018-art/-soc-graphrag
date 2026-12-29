@@ -1,3 +1,4 @@
+from contextlib import nullcontext
 from datetime import datetime
 
 from pydantic import SecretStr
@@ -21,9 +22,11 @@ class AcquisitionService:
         self._registry = registry
         self._producer = producer
 
-    def ingest(self, message: ExternalMessage, credential: str | SecretStr, *, received_at: datetime) -> DeliveryMetadata:
+    def ingest(self, message: ExternalMessage, credential: str | SecretStr, *, received_at: datetime, admission=nullcontext) -> DeliveryMetadata:
         context = self._registry.authorize_ingestion(credential, message.external_source_id)
         envelope = build_envelope(message, context, received_at=received_at)
         key = build_partition_key(envelope.environment_id, envelope.source_id)
         value = serialize_envelope(envelope)
-        return self._producer.submit(self._topic, key, value).wait()
+        with admission():
+            delivery = self._producer.submit(self._topic, key, value)
+        return delivery.wait()

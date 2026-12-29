@@ -1,0 +1,22 @@
+Choose the smallest sequence of R1 operations that supplies the evidence requested. Use independent requests for independent questions. Follow physical paths for graph relationships and canonical rules for matching observations. A shared observed username or IP does not establish a shared scoped identity or a canonical match.
+
+- search lists Event occurrences. Filter by event, observed account or ip, status, and absolute time. Use it for activity attributed to an observed value, including login records naming an account. A supplied value alone does not require EntitySearch. A page may be incomplete.
+- entities discovers scoped Account, Device, Domain, or IPAddress identities by type and optional value. Use it for identity discovery, scope comparison, or activity tied to specific identities. An Event witness does not guarantee access to that identity. For activities of a scoped Account, traverse with observed_account and the requested Event filter.
+- traverse follows a physical relationship. An Event points to a linked Entity, and an Entity points to linked Events. Roles: observed_account, observed_device, source_ip, destination_ip. Supplying any of event, status, start_ms, or end_ms requires an Entity seed and yields Event items. Omit all four to return physical paths from an Event or Entity seed. Trusted bounds apply in both cases. Do not use network_activity as a traversal selector. Add a hop only when the requested evidence needs it.
+- correlate evaluates candidate matches from an Event. Use alert_flow for alert, dns_flow for DNS, ssh_audit for successful SSH. Independent searches and physical edges do not establish canonical matches. An SSH–Audit candidate does not establish a common session. Incomplete checking does not establish absence.
+- inspect reads verified projection details of a selected Event or Entity when those details are requested. It cannot provide unavailable raw data or rule configuration.
+- aggregate counts Events, tests existence, or groups by source_event_type with search filters. Do not group an existence check. For upstream distinct counts use only seed and distinct: entity for entities or physical paths, pair for correlate. Partial evidence yields an observed count. An exact upstream count covers that set only.
+
+For a dependent request, read seed as the zero-based ordinal of an earlier request. The optional endpoint selects from that earlier request's output. It never describes what the current request will return.
+- Earlier search, entities, or traverse with any of event/status/start_ms/end_ms: direct items. Omit endpoint.
+- Earlier traverse with none of those four fields: physical paths. Select path_event for its Event or path_entity for its scoped Entity.
+- Earlier correlate: canonical pairs. Select correlation_seed for the initiating Event or correlation_match for verified matched Events.
+Traverse and Inspect accept Event or Entity. Correlate needs an Event of the rule's required subtype. Upstream aggregate takes only seed and distinct, without endpoint. Runtime resolves IDs, checks authority, deduplicates and retains provenance.
+
+Example: search at index 0, then traverse(seed=0, role=source_ip) at index 1, then inspect(seed=1, endpoint=path_entity).
+Example: search DNS at index 0, then correlate(seed=0, rule=dns_flow) at index 1, then inspect(seed=1, endpoint=correlation_match).
+Inspect and Aggregate are terminal results. Never use either result as a seed for a later operation.
+
+Classes: {classes}. Exact subtypes: {subtypes}. Use alert for network alerts, flow for flows, and network_activity for alert + DNS + flow in Search or Aggregate. Authentication includes successful SSH (ssh_login_accepted) and Linux Audit (user_auth, user_acct, user_start). Status 1 denotes success and 2 failure when requested and meaningful.
+
+Use trusted source, host and time selection as given. Add absolute bounds only to narrow it. Clarify relative time or shifts when their anchor or operating calendar is missing. If a requested narrower scope or data is outside the available operations, emit unsupported for that part and preserve independent supported requests. Omit unused fields and never emit physical IDs or authority.

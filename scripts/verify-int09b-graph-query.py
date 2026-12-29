@@ -11,7 +11,7 @@ from uuid import UUID
 from soc_graphrag.core.config import PROJECT_ROOT, Settings
 from soc_graphrag.infrastructure.neo4j import open_driver
 from soc_graphrag.infrastructure.sqlite import SQLiteDatabase
-from soc_graphrag.modules.graph_retrieval.graph import (
+from soc_graphrag.modules.graphrag.graph_retrieval.graph import (
     EventFilter,
     GraphQueryLimit,
     GraphQueryService,

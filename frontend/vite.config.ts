@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 
-const explorerPath = /^\/api\/explorer(?:\/(?:context|overview))?(?:\?|$)/;
+const explorerPath = /^\/api\/explorer(?:\/(?:context|overview|investigations(?:\/[0-9a-f-]+(?:\/(?:resolve|delete|import))?)?))?(?:\?|$)/;
 
 function localExplorer(): Plugin {
   const configure: Plugin['configureServer'] = server => {
@@ -24,7 +24,7 @@ function localExplorer(): Plugin {
       next();
     });
   };
-  return { name: 'local-explorer-proxy', configureServer: configure };
+  return { name: 'local-explorer-proxy', configureServer: configure, configurePreviewServer: configure };
 }
 
 export default defineConfig(({ mode }) => {
@@ -41,10 +41,21 @@ export default defineConfig(({ mode }) => {
   const explorerOrigin = `http://127.0.0.1:${Number(explorerPort)}`;
   const mainOrigin = `http://${proxyAddress}:${port}`;
   const mainProxy = {
-    // GraphRAG validates Origin against the original loopback Host.
-    '^/api/v1/graphrag(?:/|$)': { target: mainOrigin, changeOrigin: false },
-    '^/api/v1/(?:environments|sources)(?:/|$)': { target: mainOrigin, changeOrigin: false },
-    '/api': mainOrigin,
+    // The Workspace session boundary validates Origin against the browser Host.
+    '/api': { target: mainOrigin, changeOrigin: false },
+  };
+
+  const proxy = {
+    [explorerPath.source]: {
+      target: explorerOrigin,
+      changeOrigin: true,
+      configure(proxyServer: Parameters<NonNullable<import('vite').ProxyOptions['configure']>>[0]) {
+        proxyServer.on('proxyReq', (outgoing, incoming) => {
+          if (incoming.headers.origin) outgoing.setHeader('Origin', explorerOrigin);
+        });
+      },
+    },
+    ...mainProxy,
   };
 
   return {
@@ -53,20 +64,8 @@ export default defineConfig(({ mode }) => {
       host: '127.0.0.1',
       port: 5173,
       strictPort: true,
-      proxy: {
-        [explorerPath.source]: {
-          target: explorerOrigin,
-          changeOrigin: true,
-          configure(proxy) {
-            proxy.on('proxyReq', (outgoing, incoming) => {
-              if (incoming.headers.origin) outgoing.setHeader('Origin', explorerOrigin);
-            });
-          },
-        },
-        ...mainProxy,
-      },
+      proxy,
     },
-    // The guarded Explorer proxy is enabled only on the loopback development server.
-    preview: { proxy: mainProxy },
+    preview: { host: '127.0.0.1', strictPort: true, proxy },
   };
 });

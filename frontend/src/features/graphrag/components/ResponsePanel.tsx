@@ -78,7 +78,8 @@ export function ResponsePanel({ result, select }: { result: WorkspaceResult; sel
         return <details className="rag-section" key={row.stage + ':' + row.objective_id}>
           <summary>{row.objective_id} · {row.retrieved_count} mục bằng chứng
             {events.length > 0 && ' · ' + events.length + ' bản ghi sự kiện'}</summary>
-          {coverage?.status !== 'COMPLETE' && <p>Phạm vi truy xuất chưa đầy đủ.</p>}
+          {coverage && (coverage.complete ?? ['COMPLETE', 'EMPTY'].includes(coverage.status)) === false &&
+            <p>Phạm vi truy xuất chưa đầy đủ.</p>}
           {!!coverage?.uncovered_seeds && <p>{coverage.uncovered_seeds} seed chưa được kiểm tra đầy đủ.</p>}
           {!!row.criteria && Object.keys(row.criteria).length > 0 &&
             <p>Bộ lọc truy xuất · {factText(row.criteria)}</p>}

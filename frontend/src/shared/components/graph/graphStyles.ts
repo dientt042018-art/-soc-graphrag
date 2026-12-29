@@ -69,6 +69,9 @@ export function graphStyles(theme: 'dark' | 'light', grouped = false, exploreSty
     { selector: '.graph-dim', style: { opacity: 0.15 } },
     { selector: 'node.graph-hover', style: { 'border-width': 3, opacity: 1 } },
     { selector: 'node.graph-active', style: { 'border-color': dark ? '#f8fafc' : '#172554', 'border-width': 3 } },
+    { selector: 'edge[?overlay]', style: {
+      'line-style': 'dashed', 'target-arrow-shape': 'vee', label: 'data(label)', width: 2,
+    } },
     { selector: 'edge.graph-active, edge.graph-neighbor', style: {
       width: 1.8, opacity: 1, 'line-color': dark ? '#38bdf8' : '#036994', 'target-arrow-color': dark ? '#38bdf8' : '#036994',
     } },

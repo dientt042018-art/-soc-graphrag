@@ -15,7 +15,7 @@ export function GraphToolbar({ count, relationships, zoom, fit, layout, clear, r
       `${count} node · ${relationships} cạnh`}</span>
     <div className="kg-toolbar-actions">
       <Select size="small" aria-label="Bố trí đồ thị" value={mode} onChange={setMode} virtual={false}
-        options={[{ label: 'Entity-centric', value: 'entity' }, { label: 'Timeline', value: 'timeline' }]} />
+        options={[{ label: 'Entity-centric', value: 'entity' }, { label: 'Thứ tự thời gian', value: 'timeline' }]} />
       <Button size="small" aria-pressed={labels} onClick={toggleLabels}>{labels ? 'Ẩn nhãn' : 'Hiện nhãn'}</Button>
       {viewportControls && <><Button size="small" title="Phóng to" aria-label="Phóng to" icon={<Plus size={15} />} disabled={!count} onClick={() => zoom(1.25)} />
       <Button size="small" title="Thu nhỏ" aria-label="Thu nhỏ" icon={<Minus size={15} />} disabled={!count} onClick={() => zoom(0.8)} />

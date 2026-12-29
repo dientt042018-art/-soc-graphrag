@@ -20,8 +20,8 @@ from soc_graphrag.modules.acquisition.contracts import (
     serialize_envelope,
     validate_external_message,
 )
-from soc_graphrag.modules.graph_retrieval import storage
-from soc_graphrag.modules.graph_retrieval.storage import (
+from soc_graphrag.modules.graphrag.graph_retrieval import storage
+from soc_graphrag.modules.graphrag.graph_retrieval.storage import (
     EvidenceDataAccess,
     EvidenceIntegrityError,
     EvidenceReadLimit,
@@ -77,7 +77,7 @@ def _ref(ctx, raw_id, payload, ordinal=0, pointer=''):
 def archive(tmp_path):
     db = SQLiteDatabase(tmp_path / 'int09a.sqlite3')
     with db.connect(immediate=True) as conn:
-        assert apply_migrations(conn) == tuple(range(1, 11))
+        assert apply_migrations(conn) == tuple(range(1, 14))
         provision_sources(SourceRepository(conn), load_config(CONFIG / 'development-ds02.json'))
     plan = load_scope_plan(CONFIG / 'development-ds02-scopes.json')
     registry = SourceRegistryService(db)

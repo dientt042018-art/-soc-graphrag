@@ -264,8 +264,8 @@ def provision(database):
     config = load_config(WORKSPACE_ROOT / "resources/source_registry/development.json")
     with database.connect(immediate=True) as connection:
         require(
-            apply_migrations(connection) == (1, 2, 3, 4, 5, 6, 7, 8),
-            "Expected migrations 0001–0008",
+            apply_migrations(connection) == tuple(range(1, 11)),
+            "Expected migrations 0001–0010",
         )
         registry = SourceRepository(connection)
         require(

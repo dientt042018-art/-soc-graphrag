@@ -11,8 +11,8 @@ import pytest
 import test_int09b_graph_query as b
 import test_kg_int01c as c
 
-from soc_graphrag.modules.graph_retrieval import retrieval as r
-from soc_graphrag.modules.graph_retrieval.graph import EventFilter
+from soc_graphrag.modules.graphrag.graph_retrieval import evidence as r
+from soc_graphrag.modules.graphrag.graph_retrieval.graph import EventFilter
 from soc_graphrag.modules.knowledge_graph import schema_v21 as schema
 
 case, engine, setup, graph = b.case, b.engine, b.setup, b.graph

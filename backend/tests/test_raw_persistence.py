@@ -118,7 +118,7 @@ def persist(repo, context, *, stream=STREAM, **kwargs):
 
 def test_rp01_fresh_catalog(tmp_path):
     database = SQLiteDatabase(tmp_path / "new.sqlite3")
-    assert migrate(database) == (1, 2, 3, 4, 5, 6, 7, 8)
+    assert migrate(database) == tuple(range(1, 14))
     expected = hashlib.sha256((MIGRATIONS_DIR / "0002_raw_persistence.sql").read_bytes()).hexdigest()
     with database.connect(immediate=True) as connection:
         assert connection.execute("SELECT name, checksum FROM schema_migrations WHERE version=2").fetchone() == (
@@ -140,9 +140,9 @@ def test_rp02_upgrade_registry_without_changes(tmp_path):
     assert migrate(database, v1) == (1,)
     provision(database)
     before = snapshot(database, (*REGISTRY_TABLES, "schema_migrations"))
-    assert migrate(database) == (2, 3, 4, 5, 6, 7, 8)
+    assert migrate(database) == tuple(range(2, 14))
     after = snapshot(database, (*REGISTRY_TABLES, "schema_migrations"))
-    assert [after["schema_migrations"].pop()[0] for _ in range(7)] == [8, 7, 6, 5, 4, 3, 2]
+    assert [after["schema_migrations"].pop()[0] for _ in range(12)] == list(range(13, 1, -1))
     assert after == before
     check_database(database)
 

@@ -403,7 +403,7 @@ def test_decodes_archived_record_from_temporary_sqlite(
     tmp_path, raw, media, kind, value
 ):
     database = SQLiteDatabase(tmp_path / "decoder.sqlite3")
-    assert migrate(database) == (1, 2, 3, 4, 5, 6, 7, 8)
+    assert migrate(database) == tuple(range(1, 14))
     _, _, context = provision(database)
     repo = RawRepository(database, clock=lambda: NOW)
     persisted = persist(repo, context, raw=raw, content_type=media)

@@ -1,3 +1,6 @@
+import { TurnContext } from './components/TurnContext';
+import { Checkbox } from 'antd';
+import type { EvidenceTransfer } from './components/ImportEvidence';
 import { Alert, Button, Skeleton } from 'antd';
 import { Copy, SquarePen } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -8,8 +11,8 @@ import { useGraphRAG } from './hooks/useGraphRAG';
 import type { EvidenceRef, Mode } from './types/graphragTypes';
 import './graphrag.css';
 
-export default function GraphRAGPage() {
-  const model = useGraphRAG();
+export default function GraphRAGPage({ model, transfer }: { model: ReturnType<typeof useGraphRAG>;
+  transfer: (request: EvidenceTransfer) => void }) {
   const [mode, setMode] = useState<Mode>('QUERY');
   const [question, setQuestion] = useState('');
   const [picked, setPicked] = useState<{ turnId: number; ref: EvidenceRef } | null>(null);
@@ -36,6 +39,7 @@ export default function GraphRAGPage() {
     <div className="rag-thread" ref={thread} aria-live="polite">
       {turns.map(turn => <div className="rag-column rag-turn" key={turn.id}>
         <p className="rag-question">{turn.question}</p>
+        <TurnContext turn={turn} environment={workspace?.environments.find(e => e.id === turn.result?.context?.environment_id)} />
         <div className="rag-reply">
           {turn.result ? <>
             <ResponsePanel result={turn.result} select={ref => setPicked({ turnId: turn.id, ref })} />
@@ -56,6 +60,9 @@ export default function GraphRAGPage() {
           action={<Button size="small" onClick={model.retry}>Thử lại</Button>} /> :
         <Skeleton active paragraph={false} aria-label="Đang tải GraphRAG" />)}
       {model.unavailable && <Alert type="warning" showIcon title={model.unavailable} />}
+      <Checkbox checked={model.approved} onChange={e => model.setApproved(e.target.checked)}>
+        Cho phép gửi câu hỏi và ngữ cảnh đã chọn tới {workspace?.provider.name ?? 'provider Cloud'}
+      </Checkbox>
       <QuestionComposer question={question} onChange={setQuestion} mode={mode} onModeChange={setMode}
         busy={model.busy} allowed={model.ready} stop={model.stop}
         submit={() => {
@@ -67,6 +74,6 @@ export default function GraphRAGPage() {
 
     {pickedResult && picked && environment && <EvidenceWorkspace key={picked.turnId} result={pickedResult}
       environment={environment} picked={picked.ref} select={ref => setPicked({ turnId: picked.turnId, ref })}
-      close={() => setPicked(null)} />}
+      transfer={request => { setPicked(null); transfer(request); }} close={() => setPicked(null)} />}
   </section>;
 }

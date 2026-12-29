@@ -1,3 +1,4 @@
+import { ImportEvidence, type EvidenceTransfer } from './ImportEvidence';
 import { Alert, Button, Drawer, Empty, Tabs } from 'antd';
 import { useMemo, useRef, useState } from 'react';
 import type { EventNode } from '../../../shared/api/explorer.api';
@@ -10,7 +11,8 @@ import { useAppTheme } from '../../../shared/hooks/useAppTheme';
 import { refKey, textField, type Environment, type EvidenceRef, type WorkspaceResult } from '../types/graphragTypes';
 import { EvidenceList } from './EvidenceList';
 
-export function EvidenceWorkspace({ result, environment, picked, select, close }: {
+export function EvidenceWorkspace({ result, environment, picked, select, close, transfer }: {
+  transfer?: (request: EvidenceTransfer) => void;
   result: WorkspaceResult; environment: Environment; picked: EvidenceRef; select: (ref: EvidenceRef) => void; close: () => void;
 }) {
   const { mode } = useAppTheme();
@@ -29,8 +31,9 @@ export function EvidenceWorkspace({ result, environment, picked, select, close }
   const selection = result.evidence.find(item => picked && refKey(item.reference) === refKey(picked));
   const nodeTarget = picked?.kind === 'events' || picked?.kind === 'entities' ? picked.key :
     textField(selection?.data.record_id) ?? textField(selection?.data.matched_record_id);
-  const highlight: GraphSelection | null = picked?.kind === 'relationships' && edges.some(edge => edge.id === picked.key) ?
-    { kind: 'edge', id: picked.key } : nodeTarget && nodes.some(node => node.id === nodeTarget) ?
+  const pathEdge = picked?.kind === 'relationships' ? textField(selection?.data.edge_id) ?? picked.key : undefined;
+  const highlight: GraphSelection | null = pathEdge && edges.some(edge => edge.id === pathEdge) ?
+    { kind: 'edge', id: pathEdge } : nodeTarget && nodes.some(node => node.id === nodeTarget) ?
       { kind: 'node', id: nodeTarget } : null;
   const eventReference = result.evidence.find(item => picked && item.reference.stage === picked.stage &&
     item.reference.kind === 'events' && item.reference.key === nodeTarget);
@@ -44,9 +47,10 @@ export function EvidenceWorkspace({ result, environment, picked, select, close }
   }), [result.context, environment]);
   function chooseGraph(value: GraphSelection | null) {
     if (!value) return;
-    const ref = result.evidence.find(row => row.reference.key === value.id &&
-      (value.kind === 'edge' ? row.reference.kind === 'relationships' :
-        row.reference.kind === 'events' || row.reference.kind === 'entities'))?.reference;
+    const ref = result.evidence.find(row => value.kind === 'edge'
+      ? row.reference.kind === 'relationships' && (row.reference.key === value.id || row.data.edge_id === value.id ||
+        row.data.second_edge_id === value.id)
+      : row.reference.key === value.id && (row.reference.kind === 'events' || row.reference.kind === 'entities'))?.reference;
     if (ref) {
       select(ref);
     }
@@ -56,6 +60,7 @@ export function EvidenceWorkspace({ result, environment, picked, select, close }
     keyboard={!inspecting}>
       {result.evidence_limited && <Alert type="warning" title="Danh sách hiển thị đã chạm giới hạn." />}
       {picked && <div className="rag-actions">
+        {transfer && <ImportEvidence picked={picked} result={result} transfer={transfer} /> }
         {highlight && tab !== 'graph' && <Button size="small" onClick={() => setTab('graph')}>Xem trên đồ thị</Button>}
         {event && pinned && context && <Button size="small" onClick={click => {
           trigger.current = click.currentTarget;

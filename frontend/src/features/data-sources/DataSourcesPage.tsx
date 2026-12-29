@@ -1,3 +1,4 @@
+import { useAuth } from '../auth/context';
 import { Alert, Button, Card, Empty, Modal, Skeleton } from 'antd';
 import { Plus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -13,6 +14,7 @@ type Dialog = { kind: 'add' } | { kind: 'edit' | 'disable' | 'view'; source: Sou
 type Directory = { key: string; sources: Source[]; clients: Client[]; error?: string; clientError?: string };
 
 export function DataSourcesPage() {
+  const canManage = useAuth().user?.role === 'admin';
   const [environments, setEnvironments] = useState<Environment[]>();
   const [environmentError, setEnvironmentError] = useState('');
   const [selectedId, selectId] = useState('');
@@ -126,8 +128,8 @@ export function DataSourcesPage() {
       <div><h1 id="sources-title">Data Sources</h1>
         <p className="source-muted">Trạng thái đăng ký nguồn trong từng Environment.</p>
       </div>
-      <Button type="primary" icon={<Plus size={17} />} onClick={() => open({ kind: 'add' })}
-        disabled={environment?.status !== 'ACTIVE' || !activeClients.length || Boolean(current?.error)}>Add Source</Button>
+      {canManage && <Button type="primary" icon={<Plus size={17} />} onClick={() => open({ kind: 'add' })}
+        disabled={environment?.status !== 'ACTIVE' || !activeClients.length || Boolean(current?.error)}>Add Source</Button>}
     </header>
     <Card size="small">
       <SourceFilters environments={environments ?? []} environment={id} selectEnvironment={chooseEnvironment}
@@ -146,8 +148,8 @@ export function DataSourcesPage() {
       {environments?.length === 0 && <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Chưa có Environment." />}
       {id && !current?.error && <SourceTable rows={rows} loading={!current} page={page} setPage={setPage}
         empty={query || status !== 'ALL' ? 'Không tìm thấy nguồn phù hợp.' : 'Environment này chưa có nguồn.'}
-        view={source => open({ kind: 'view', source })} edit={source => open({ kind: 'edit', source })}
-        disable={source => open({ kind: 'disable', source })} />}
+        view={source => open({ kind: 'view', source })} edit={canManage ? source => open({ kind: 'edit', source }) : undefined}
+        disable={canManage ? source => open({ kind: 'disable', source }) : undefined} />}
     </Card>
     {dialog?.kind === 'view' && <SourceDetails key={dialog.source.source_id} id={dialog.source.source_id}
       environment={environment?.name ?? id} clients={current?.clients ?? []} close={close} />}

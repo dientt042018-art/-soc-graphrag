@@ -6,16 +6,23 @@ import secrets
 from dataclasses import asdict
 from time import time
 
-from soc_graphrag.modules.graph_retrieval.inspector import EvidenceInspector
-from soc_graphrag.modules.graph_retrieval.retrieval import GetEvent
+from soc_graphrag.modules.auth.models import current
+from soc_graphrag.modules.graphrag.graph_retrieval.evidence import GetEvent
+from soc_graphrag.modules.graphrag.graph_retrieval.inspector import EvidenceInspector
 
 from .graph_retrieval import Authority, Retrieval
 
 _KEY = secrets.token_bytes(32)
 
 
+def _session_binding():
+    principal = current()
+    return hmac.new(_KEY, f"archive:{principal.user_id}:{principal.session_id}".encode(), hashlib.sha256).hexdigest()
+
+
 def grant(authority, event):
-    payload = json.dumps({"authority": authority, "event": {
+    payload = json.dumps({"session_binding": _session_binding(),
+                          "authority": authority, "event": {
         key: event[key] for key in ("record_id", "source_id", "payload_sha256", "projection_fingerprint")
     }, "expires": int(time()) + 900}, separators=(",", ":"))
     encoded = payload.encode().hex()
@@ -36,10 +43,11 @@ class ArchiveReader(Retrieval):
 def inspect(runtime, token, record_id, operation, ordinal):
     encoded, _, signature = token.partition(".")
     expected = hmac.new(_KEY, encoded.encode(), hashlib.sha256).hexdigest()
-    if not hmac.compare_digest(expected, signature):
+    if not signature.isascii() or not hmac.compare_digest(expected, signature):
         raise PermissionError("ARCHIVE_GRANT_INVALID")
     claim = json.loads(bytes.fromhex(encoded))
-    if claim["expires"] < time() or claim["event"]["record_id"] != record_id:
+    if (claim["expires"] < time() or claim["event"]["record_id"] != record_id
+            or not hmac.compare_digest(claim.get("session_binding", ""), _session_binding())):
         raise PermissionError("ARCHIVE_GRANT_INVALID")
     raw = claim["authority"]
     authority = Authority(**{**raw, "sources": tuple(raw["sources"]), "scopes": tuple(raw["scopes"])})

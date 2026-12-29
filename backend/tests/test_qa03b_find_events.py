@@ -5,13 +5,13 @@ from operator import eq, ge
 
 import pytest
 
-from soc_graphrag.modules.graph_retrieval.graph import (
+from soc_graphrag.modules.graphrag.graph_retrieval.graph import (
     EventEntityFilter,
     EventFilter,
     EventPropertyFilter,
     GraphQueryService,
 )
-from soc_graphrag.modules.graph_retrieval.retrieval import FindEvents, request_fields
+from soc_graphrag.modules.graphrag.graph_retrieval.evidence import FindEvents, request_fields
 
 
 @pytest.fixture
@@ -96,7 +96,10 @@ def graph(monkeypatch):
                 k.startswith("entity_type_") for k in p
             )
             assert "n.environment_id=$env" in cypher
-            assert "n.identity_scope IN $scopes" in cypher
+            if p["entity_type_0"] == "Account":
+                assert "n.identity_scope=e.account_observation_scope" in cypher
+            else:
+                assert "n.identity_scope IN $scopes" in cypher
         assert cypher.endswith(" SKIP $skip LIMIT $take")
         return selected[p["skip"] : p["skip"] + p["take"]]
 

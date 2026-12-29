@@ -2,8 +2,8 @@ from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
+from auth_test_support import workspace_client
 from fastapi import FastAPI
-from fastapi.testclient import TestClient
 from test_int09c_evidence_retrieval import case as case
 from test_int09c_evidence_retrieval import engine as engine
 from test_int09c_evidence_retrieval import graph as graph
@@ -12,6 +12,7 @@ from test_int09c_evidence_retrieval import valid_report as valid_report
 from test_source_registry_service import database as database
 from test_source_registry_service import registry as registry
 
+from soc_graphrag.api.auth import install_auth
 from soc_graphrag.api.source_registry import router
 from soc_graphrag.modules.source_registry.errors import AuthorizationRejected
 from soc_graphrag.modules.source_registry.repository import SourceRepository
@@ -22,7 +23,8 @@ def client_for(database, *, peer="127.0.0.1"):
     app = FastAPI()
     app.include_router(router)
     app.state.infrastructure = SimpleNamespace(sqlite=database)
-    return TestClient(app, base_url="http://127.0.0.1:8000", client=(peer, 31000))
+    install_auth(app, lambda request: request.app.state.auth_service)
+    return workspace_client(app, database, peer=peer)
 
 
 def registration(client, **overrides):

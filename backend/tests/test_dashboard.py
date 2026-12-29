@@ -4,6 +4,7 @@ from types import SimpleNamespace
 from uuid import NAMESPACE_URL, uuid4, uuid5
 
 import pytest
+from auth_test_support import prepare, with_session
 from fastapi.testclient import TestClient
 from neo4j.exceptions import ServiceUnavailable
 
@@ -83,13 +84,15 @@ def archive(tmp_path):
     app = create_app(settings)
     app.state.infrastructure = SimpleNamespace(sqlite=database)
     app.state.dashboard_settings = settings
+    app.state.auth_service = prepare(SQLiteDatabase(tmp_path / 'auth.db'))
     return app, database, env, other, disabled
 
 
 def test_aggregates_historical_unknown_time_and_partial_graph(archive):
     app, database, env, other, _ = archive
     before = sha256(database.path.read_bytes()).digest()
-    client = TestClient(app, client=("127.0.0.1", 12345))
+    client = with_session(TestClient(app, base_url="http://127.0.0.1:8000", client=("127.0.0.1", 12345)),
+                          app.state.auth_service)
     response = client.get(ENDPOINT, params={"environment_id": env})
     assert response.status_code == 200
     assert response.headers["cache-control"] == "no-store"
@@ -125,7 +128,8 @@ def test_aggregates_historical_unknown_time_and_partial_graph(archive):
 
 def test_inclusive_filters_and_empty_scope(archive):
     app, _, env, _, _ = archive
-    client = TestClient(app, client=("127.0.0.1", 12345))
+    client = with_session(TestClient(app, base_url="http://127.0.0.1:8000", client=("127.0.0.1", 12345)),
+                          app.state.auth_service)
     query = {"environment_id": env, "start_ms": 60_000, "end_ms": 60_000}
     body = client.get(ENDPOINT, params=query).json()
     assert body["summary"] == {
@@ -152,7 +156,8 @@ def test_inclusive_filters_and_empty_scope(archive):
 
 def test_scope_rejects_nonlocal_cross_site_disabled_and_unknown(archive):
     app, _, env, _, disabled = archive
-    client = TestClient(app, client=("127.0.0.1", 12345))
+    client = with_session(TestClient(app, base_url="http://127.0.0.1:8000", client=("127.0.0.1", 12345)),
+                          app.state.auth_service)
     assert client.get(ENDPOINT, params={"environment_id": disabled}).status_code == 403
     assert client.get(ENDPOINT, params={"environment_id": uuid4()}).status_code == 404
     assert (
@@ -174,7 +179,8 @@ def test_neo4j_unavailable_preserves_sqlite_results(archive, monkeypatch):
         raise ServiceUnavailable("private connection details")
 
     monkeypatch.setattr(dashboard, "_graph", unavailable)
-    client = TestClient(app, client=("127.0.0.1", 12345))
+    client = with_session(TestClient(app, base_url="http://127.0.0.1:8000", client=("127.0.0.1", 12345)),
+                          app.state.auth_service)
     response = client.get(ENDPOINT, params={"environment_id": env})
     assert response.status_code == 200
     body = response.json()

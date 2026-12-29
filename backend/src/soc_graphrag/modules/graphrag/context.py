@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from uuid import UUID
 
 from soc_graphrag.infrastructure.sqlite import SQLiteDatabase
-from soc_graphrag.modules.graphrag.query_models import TrustedContext
+from soc_graphrag.modules.graphrag.models import TrustedContext
 from soc_graphrag.modules.knowledge_graph.schema_v21 import REPLAY_FIELDS
 from soc_graphrag.modules.source_registry.repository import SourceRepository
 from soc_graphrag.modules.source_registry.scope import (

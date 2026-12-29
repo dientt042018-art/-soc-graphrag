@@ -10,9 +10,9 @@ import pytest
 import test_int09c_evidence_retrieval as bundle_fixtures
 import test_kg_int01c as fixture
 
-from soc_graphrag.modules.graph_retrieval import retrieval as r
-from soc_graphrag.modules.graph_retrieval.graph import GraphQueryService
-from soc_graphrag.modules.graph_retrieval.inspector import EvidenceInspector
+from soc_graphrag.modules.graphrag.graph_retrieval import evidence as r
+from soc_graphrag.modules.graphrag.graph_retrieval.graph import GraphQueryService
+from soc_graphrag.modules.graphrag.graph_retrieval.inspector import EvidenceInspector
 from soc_graphrag.modules.knowledge_graph import projection_v21 as p
 from soc_graphrag.modules.normalized_storage.runtime_scope import RuntimeScopeError
 

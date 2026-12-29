@@ -47,8 +47,6 @@
   background-image: radial-gradient(circle, var(--color-border) 1px, transparent 1px);
   background-size: 16px 16px;
 }
-.kg-explore-workspace .kg-result-list button { border-inline-start-width: 3px; }
-.kg-explore-workspace .kg-result-list button[aria-current="true"] { outline: 1px solid var(--color-primary); outline-offset: -1px; }
 .kg-explore-workspace .kg-board, .kg-explore-workspace .kg-panel { border-radius: 10px; }
 .kg-overview-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .kg-overview-stats > div, .kg-overview-inspector { background: var(--color-surface, var(--color-background)); border: 1px solid var(--color-border); border-radius: 8px; padding: 10px 14px; }
@@ -103,14 +101,6 @@
 .kg-legend span { width: 9px; height: 9px; border-radius: 50%; }
 .kg-muted { color: var(--color-muted); font-size: 12px; }
 .kg-result-list, .kg-links { display: grid; gap: 6px; padding: 0; margin: 0 0 10px; list-style: none; }
-.kg-result-list button {
-  width: 100%; display: grid; gap: 4px; padding: 7px 9px;
-  text-align: start; font: inherit; color: var(--color-text);
-  background: var(--color-background); border: 1px solid var(--color-border); border-radius: 6px;
-  overflow-wrap: anywhere; cursor: pointer;
-}
-.kg-result-list button:hover:not(:disabled) { border-color: var(--color-primary); }
-.kg-result-list button:disabled { opacity: .68; cursor: wait; }
 .kg-result-list span { color: var(--color-muted); font-size: 12px; }
 .kg-panel-body h3 { font-size: 14px; margin: 0 0 8px; }
 .kg-detail-section { padding-top: 10px; margin: 10px 0; border-top: 1px solid var(--color-border); }
@@ -133,3 +123,35 @@
 @container kg (max-width: 410px) {
   .kg-filters .kg-date { grid-column: auto; }
 }
+.kg-preview-header, .kg-activity { display: grid; gap: 8px; font-size: 12px; }
+.kg-preview-header { position: sticky; top: -12px; z-index: 2; padding: 12px 0; background: var(--color-surface, var(--color-background)); }
+.kg-selection { display: flex; align-items: center; justify-content: space-between; min-height: 36px; padding: 4px 12px; color: var(--color-muted); font-size: 12px; }
+.kg-result-list .ant-checkbox-wrapper { display: flex; padding: 9px 6px; border: 1px solid var(--color-border); border-radius: 7px; }
+.kg-result-list .ant-checkbox-wrapper:has(input:checked) { border-color: var(--color-primary); }
+.kg-result-list strong { color: var(--color-text); }
+.kg-activity > * { width: 100%; min-width: 0; }
+.kg-details .kg-detail-actions { margin-top: 8px; }
+.kg-paging { align-items: center; justify-content: space-between; }
+.kg-group {
+  display: grid; gap: 6px; width: 100%; padding: 10px; border: 1px solid var(--color-border);
+  border-radius: 8px; text-align: start; font: inherit; font-size: 13px; overflow-wrap: anywhere;
+  background: var(--color-surface); color: var(--color-primary); cursor: pointer;
+}
+.kg-group:hover { border-color: var(--color-primary); }
+.kg-preview-header { max-height: 65%; overflow: auto; }
+.kg-time { padding: 18px 24px; border: 1px solid var(--color-border); border-radius: 12px; max-height: 70vh; overflow: auto; }
+.kg-time select,.kg-time input,.tl-row button:first-child { background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); padding: 6px; border-radius: 6px; }
+.tl-row,.tl-axis { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-block: 5px; font-size: 12px; flex-wrap: wrap; }
+.tl-row button:first-child { flex: 1; text-align: left; cursor: pointer; }
+.tl-lane { font-size: 12px; color: var(--color-muted); }
+.tl-lane div { position: relative; height: 30px; background: linear-gradient(transparent 48%,var(--color-border) 49% 51%,transparent 52%); }
+.tl-lane button { cursor: pointer; position: absolute; top: 50%; transform: translate(-50%,-50%); background: var(--color-primary); border: 0; color: #071827; border-radius: 12px; min-width: 18px; height: 20px; }
+.kg-time [aria-pressed=true] { outline: 2px solid #e09a38; }
+.tl-query { border: 0; margin: 18px 0; padding: 0; min-width: 0; }
+.tl-query legend { margin-bottom: 12px; }
+.tl-bars { display: flex; align-items: end; overflow-x: auto; gap: 4px; padding: 5px; }
+.tl-bars button { background: var(--color-primary); border: none; flex: 1; min-width: 28px; border-radius: 4px 4px 0 0; cursor: pointer; }
+.tl-bars button:disabled { background: var(--color-border); }
+.kg-investigation { display: grid; gap: 10px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; padding: 10px 14px; }
+.kg-investigation details { margin-block: 4px; }
+.kg-investigation textarea { margin-top: 8px; }

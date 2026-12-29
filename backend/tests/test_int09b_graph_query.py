@@ -8,7 +8,7 @@ from uuid import uuid4
 import pytest
 import test_kg_int01c as fixture
 
-from soc_graphrag.modules.graph_retrieval.graph import (
+from soc_graphrag.modules.graphrag.graph_retrieval.graph import (
     EventEntityFilter,
     EventFilter,
     GraphQueryLimit,

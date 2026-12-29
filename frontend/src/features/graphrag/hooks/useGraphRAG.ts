@@ -2,14 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import { ApiError } from '../../../shared/api/client';
 import { getExplorerContext } from '../../../shared/api/explorer.api';
 import { fetchWorkspace, runQuestion } from '../api/graphragApi';
-import type { Mode, WorkspaceContext, WorkspaceResult } from '../types/graphragTypes';
+import type { Filters, Mode, Seed, WorkspaceContext, WorkspaceResult } from '../types/graphragTypes';
 
 const messages: Record<string, string> = {
   CLOUD_APPROVAL_REQUIRED: 'Máy chủ không cho phép gửi yêu cầu lên Cloud.',
+  GRAPH_TARGET_CHANGED: 'Target Workspace đã thay đổi. Hãy tải lại ngữ cảnh.',
   SOURCE_NOT_AVAILABLE: 'Nguồn không thuộc phạm vi truy cập hiện tại.',
   SCOPE_NOT_AVAILABLE: 'Scope không thuộc các nguồn đã chọn.',
   SELECT_ENVIRONMENT: 'Không xác định được môi trường GraphRAG đang hoạt động.',
-  GEMINI_NOT_CONFIGURED: 'Gemini chưa được cấu hình ở máy chủ.',
+  DEEPSEEK_NOT_CONFIGURED: 'DeepSeek chưa được cấu hình ở máy chủ.',
   RUNTIME_UNAVAILABLE_OR_INCOMPATIBLE: 'Runtime GraphRAG chưa khả dụng hoặc chưa khớp target.',
 };
 
@@ -19,7 +20,8 @@ function describe(error: unknown) {
   return typeof detail === 'string' ? messages[detail] ?? detail : 'Không thể hoàn tất yêu cầu GraphRAG.';
 }
 
-export type Turn = { id: number; question: string; mode: Mode; result?: WorkspaceResult; error?: string; stopped?: boolean };
+export type Submission = { environment?: string; filters?: Filters; selected?: Seed[]; scene?: number };
+export type Turn = { id: number; question: string; mode: Mode; submission: Submission; result?: WorkspaceResult; error?: string; stopped?: boolean };
 
 export function useGraphRAG() {
   const [workspace, setWorkspace] = useState<WorkspaceContext | null>(null);
@@ -28,6 +30,7 @@ export function useGraphRAG() {
   const [revision, setRevision] = useState(0);
   const [turns, setTurns] = useState<Turn[]>([]);
   const nextId = useRef(0);
+  const [approved, setApproved] = useState(false);
   const [busy, setBusy] = useState(false);
   const active = useRef<AbortController | null>(null);
   useEffect(() => {
@@ -49,23 +52,24 @@ export function useGraphRAG() {
 
   const unavailable = workspace && (!environmentId ? messages.SELECT_ENVIRONMENT
     : !workspace.provider.cloud_allowed ? messages.CLOUD_APPROVAL_REQUIRED
-    : !workspace.provider.configured ? messages.GEMINI_NOT_CONFIGURED : '');
+    : !workspace.provider.configured ? messages.DEEPSEEK_NOT_CONFIGURED : '');
   const patch = (id: number, change: Partial<Turn>) =>
     setTurns(rows => rows.map(row => row.id === id ? { ...row, ...change } : row));
 
-  async function submit(question: string, mode: Mode) {
-    if (active.current || !question.trim() || !workspace || !environmentId || unavailable) return;
+  async function submit(question: string, mode: Mode, submission: Submission = {}) {
+    const environment = submission.environment ?? environmentId;
+    if (active.current || !question.trim() || !workspace || !environment || unavailable || !approved || (submission.selected?.length ?? 0) > 8) return;
     const controller = new AbortController();
     active.current = controller;
     const id = ++nextId.current;
-    setTurns(rows => [...rows, { id, question, mode }]);
+    setTurns(rows => [...rows.slice(-19), { id, question, mode, submission }]);
     setBusy(true);
     try {
-      const data = await runQuestion({ source_ids: [], question, mode, environment_id: environmentId,
-        cloud_approved: true }, controller.signal);
+      const data = await runQuestion({ source_ids: [], ...submission.filters, selected_objects: submission.selected,
+        question, mode, environment_id: environment, expected_target_id: workspace.target_id, cloud_approved: approved }, controller.signal);
       if (!controller.signal.aborted) {
         if (data.contract_version !== 'soc.graphrag.workspace.v2' || (data.context &&
-            (data.context.environment_id !== environmentId || data.context.graph_target_id !== workspace.target_id))) {
+            (data.context.environment_id !== environment || data.context.graph_target_id !== workspace.target_id))) {
           throw new Error('Workspace context changed');
         }
         patch(id, { result: data });
@@ -95,5 +99,5 @@ export function useGraphRAG() {
   }
 
   return { workspace, loadError, retry: () => { setLoadError(''); setRevision(value => value + 1); },
-    turns, busy, submit, stop, reset, unavailable, ready: Boolean(workspace && environmentId && !unavailable) };
+    approved, setApproved, turns, busy, submit, stop, reset, unavailable, ready: Boolean(workspace && environmentId && !unavailable && approved) };
 }

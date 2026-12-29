@@ -27,6 +27,7 @@ TABLES = {"schema_migrations", "environments", "ingestion_clients", "data_source
           "client_credentials"}
 RAW_TABLES = {"raw_records", "raw_delivery_receipts", "raw_quarantine", "raw_processing_state"}
 SYNC_TABLES = {"graph_sync_jobs", "graph_sync_job_items", "graph_projection_state"}
+INVESTIGATION_TABLES = {"investigation_graph", "investigation_mutation", "workspace_evidence_manifest", "investigation_import"}
 STAMP = "2026-01-01T00:00:00.000Z"
 
 
@@ -61,8 +62,8 @@ def registry(repo):
 
 def test_sp01_migration_new_database(tmp_path):
     db = SQLiteDatabase(tmp_path / "new.sqlite3")
-    assert migrate(db) == (1, 2, 3, 4, 5, 6, 7, 8)
-    assert tables(db) == TABLES | RAW_TABLES | SYNC_TABLES | {"normalized_events", "normalized_event_raw_refs"}
+    assert migrate(db) == tuple(range(1, 14))
+    assert tables(db) == TABLES | RAW_TABLES | SYNC_TABLES | INVESTIGATION_TABLES | {"auth_user", "auth_session", "normalized_events", "normalized_event_raw_refs"}
     with db.connect() as connection:
         version, name, checksum, applied_at = connection.execute(
             "SELECT * FROM schema_migrations WHERE version = 1"
@@ -89,7 +90,7 @@ def test_sp03_migration_rerun_preserves_data_and_history(database):
     with database.connect() as connection:
         previous = connection.execute("SELECT * FROM schema_migrations").fetchall()
     assert migrate(database) == ()
-    assert tables(database) == TABLES | RAW_TABLES | SYNC_TABLES | {"normalized_events", "normalized_event_raw_refs"}
+    assert tables(database) == TABLES | RAW_TABLES | SYNC_TABLES | INVESTIGATION_TABLES | {"auth_user", "auth_session", "normalized_events", "normalized_event_raw_refs"}
     with database.connect() as connection:
         assert connection.execute("SELECT * FROM schema_migrations").fetchall() == previous
         assert connection.execute("SELECT environment_id FROM environments").fetchall() == [(str(env.environment_id),)]

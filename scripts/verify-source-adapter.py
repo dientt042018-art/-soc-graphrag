@@ -119,8 +119,8 @@ def open_temporary_archive(
     database = SQLiteDatabase(path)
     with database.connect(immediate=True) as connection:
         check(
-            apply_migrations(connection) == (1, 2, 3, 4, 5, 6, 7, 8, 9),
-            "Expected migrations 0001Ã¢â‚¬â€œ0008",
+            apply_migrations(connection) == tuple(range(1, 11)),
+            "Expected migrations 0001–0010",
         )
         repository = SourceRepository(connection)
         check(

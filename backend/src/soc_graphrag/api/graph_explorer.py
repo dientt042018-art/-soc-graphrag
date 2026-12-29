@@ -2,7 +2,9 @@
 
 import logging
 from collections.abc import Callable
+from dataclasses import asdict
 from threading import Lock
+from time import time_ns
 from typing import Annotated, Literal
 
 from fastapi import FastAPI, Request
@@ -19,14 +21,22 @@ from pydantic import (
 )
 
 from soc_graphrag.core.config import PROJECT_ROOT
-from soc_graphrag.modules.graph_retrieval import retrieval as evidence
-from soc_graphrag.modules.graph_retrieval.graph import EventFilter, GraphQueryService
-from soc_graphrag.modules.graph_retrieval.inspector import EvidenceInspector
+from soc_graphrag.modules.graphrag.graph_retrieval import evidence
+from soc_graphrag.modules.graphrag.graph_retrieval.exploration import TEMPLATES
+from soc_graphrag.modules.graphrag.graph_retrieval.graph import (
+    EventFilter,
+    GraphQueryLimit,
+    GraphQueryService,
+    StaleProjection,
+)
+from soc_graphrag.modules.graphrag.graph_retrieval.inspector import EvidenceInspector
 from soc_graphrag.modules.knowledge_graph.schema_v21 import (
     RELATIONSHIP_TARGETS,
     REPLAY_FIELDS,
     SOURCE_TYPES,
+    SchemaV21Error,
 )
+from soc_graphrag.modules.knowledge_graph.synchronization.models import SyncBlocked
 from soc_graphrag.modules.source_registry.repository import SourceRepository
 from soc_graphrag.modules.source_registry.scope import scope_metadata
 
@@ -103,6 +113,83 @@ class GetSubgraph(StrictRequest):
         return self
 
 
+class RecordRef(StrictRequest):
+    record_id: RecordID
+    pin: Digest | None = None
+
+
+class ResolveEvidence(StrictRequest):
+    operation: Literal["ResolveEvidence"]
+    records: list[RecordRef] = Field(default_factory=list, max_length=1000)
+    entity_ids: list[Digest] = Field(default_factory=list, max_length=1000)
+
+    @model_validator(mode="after")
+    def unique_batch(self):
+        size = len(self.records) + len(self.entity_ids)
+        if not 0 < size <= 1000 or len({r.record_id for r in self.records}) + len(set(self.entity_ids)) != size:
+            raise ValueError("Invalid evidence batch")
+        return self
+
+
+class RelatedEntities(Page):
+    operation: Literal["RelatedEntities"]
+    seed_id: Digest
+    template_id: SearchText
+    related_id: Digest | None = None
+    filters: Filters = Field(default_factory=Filters)
+    offset: int = Field(default=0, ge=0, le=10000)
+
+    @model_validator(mode="after")
+    def validate_exploration(self):
+        template = TEMPLATES.get(self.template_id)
+        if not template or self.seed_id == self.related_id:
+            raise ValueError("Invalid exploration")
+        if self.filters.model_fields_set - {"source_event_type", "start_ms", "end_ms"}:
+            raise ValueError("Unsupported filter")
+        if self.filters.source_event_type is not None and self.filters.source_event_type not in template.event_types:
+            raise ValueError("Incompatible event type")
+        return self
+
+
+class Timeline(Page):
+    operation: Literal["Timeline"]
+    source_event_type: SearchText
+    source_id: SourceID | None = None
+    scope: Scope | None = None
+    from_ms: int = Field(ge=-8640000000000000, le=8640000000000000)
+    to_exclusive_ms: int = Field(ge=-8640000000000000, le=8640000000000000)
+    bucket_ms: int = Field(gt=0, le=MAX_INT)
+    bucket: int | None = Field(default=None, ge=0, lt=200)
+    offset: int = Field(default=0, ge=0, le=1000)
+    timezone: SearchText = "UTC"
+
+    @model_validator(mode="after")
+    def valid_window(self):
+        width = self.to_exclusive_ms - self.from_ms
+        if (not 0 < width <= self.bucket_ms * 200 or
+                self.source_event_type not in {name for _, name in SOURCE_TYPES.values()} or
+                (self.bucket is None and self.offset) or
+                (self.bucket is not None and self.bucket * self.bucket_ms >= width)):
+            raise ValueError("Invalid timeline")
+        return self
+
+
+class SharedEvents(Page):
+    operation: Literal["SharedEvents"]
+    left: Digest
+    right: Digest
+    left_role: SearchText
+    right_role: SearchText
+    filters: Filters = Field(default_factory=Filters)
+    offset: int = Field(default=0, ge=0, le=10000)
+
+    @model_validator(mode="after")
+    def valid_pair(self):
+        if self.left == self.right or any(r not in RELATIONSHIP_TARGETS for r in (self.left_role, self.right_role)):
+            raise ValueError("Invalid pair")
+        return self
+
+
 class ExpandEntity(Page):
     operation: Literal["ExpandEntity"]
     entity_id: Digest
@@ -130,7 +217,7 @@ class InspectEvidence(StrictRequest):
 
 
 ExplorerRequest = Annotated[
-    FindEvents | FindEntities | GetEvent | GetSubgraph | ExpandEntity | CorrelateEvent | InspectEvidence,
+    Timeline | RelatedEntities | ResolveEvidence | SharedEvents | FindEvents | FindEntities | GetEvent | GetSubgraph | ExpandEntity | CorrelateEvent | InspectEvidence,
     Field(discriminator="operation"),
 ]
 
@@ -150,11 +237,25 @@ def _request_model(body: ExplorerRequest) -> evidence.Request:
     return request_type(**params)
 
 
-def create_app(make_reader: Callable[[], GraphQueryService], *, port: int) -> FastAPI:
+def create_app(make_reader: Callable[[], GraphQueryService], *, port: int, investigations=None, settings=None, auth_database=None) -> FastAPI:
     authority = f"127.0.0.1:{port}"
     origin = f"http://{authority}"
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    from soc_graphrag.api.auth import install_auth
+    from soc_graphrag.core.config import Settings
+    from soc_graphrag.infrastructure.sqlite import SQLiteDatabase
+    from soc_graphrag.modules.auth.repository import AuthRepository
+    from soc_graphrag.modules.auth.service import AuthService
+
+    settings = settings or Settings()
+    database = auth_database or (investigations.repo.database if investigations else SQLiteDatabase(settings.sqlite_database))
+    auth = AuthService(AuthRepository(database), settings)
+    install_auth(app, lambda _request: auth)
     query_lock = Lock()
+    if investigations is not None:
+        from .investigation_graph import investigation_router
+
+        app.include_router(investigation_router(investigations, query_lock))
 
     @app.middleware("http")
     async def local_only(request: Request, call_next):
@@ -166,10 +267,14 @@ def create_app(make_reader: Callable[[], GraphQueryService], *, port: int) -> Fa
             or request.headers.get("sec-fetch-site") not in (None, "none", "same-origin")
         ):
             return JSONResponse({"detail": "Local Explorer request required"}, status_code=403)
-        if request.method == "POST":
+        if request.method in {"POST", "PATCH"}:
             media = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
             if media != "application/json":
                 return JSONResponse({"detail": "JSON request required"}, status_code=415)
+        if request.method in {"POST", "PATCH"} and request.url.path.startswith("/api/explorer/investigations"):
+            length = request.headers.get("content-length", "")
+            if not length.isascii() or not length.isdecimal() or len(length) > 7 or int(length) > 2_097_152:
+                return JSONResponse({"detail": "Investigation request exceeds limit"}, status_code=413)
         response = await call_next(request)
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
@@ -214,6 +319,7 @@ def create_app(make_reader: Callable[[], GraphQueryService], *, port: int) -> Fa
                     "target_id": reader.target_id,
                     "sources": [{"source_id": entry.source_id, "name": entry.name} for entry in sources],
                     "scopes": [{"token": token, "label": scopes[token]} for token in sorted(scopes)],
+                    "templates": [{**asdict(t), "event_types": t.event_types} for t in TEMPLATES.values()],
                     "event_types": sorted({event_type for _, event_type in SOURCE_TYPES.values()}),
                 }
         except Exception as exc:
@@ -240,11 +346,46 @@ def create_app(make_reader: Callable[[], GraphQueryService], *, port: int) -> Fa
         try:
             with query_lock:
                 reader = make_reader()
-                if isinstance(body, GetSubgraph):
-                    result = reader.visualization(
-                        filters=EventFilter(**body.filters.model_dump()),
-                        record_ids=body.record_ids, entity_ids=body.entity_ids,
-                    )
+                if isinstance(body, (GetSubgraph, ResolveEvidence, SharedEvents, RelatedEntities, Timeline)):
+                    if isinstance(body, GetSubgraph):
+                        result = reader.visualization(
+                            filters=EventFilter(**body.filters.model_dump()),
+                            record_ids=body.record_ids, entity_ids=body.entity_ids,
+                        )
+                    else:
+                        try:
+                            if isinstance(body, ResolveEvidence):
+                                result = reader.resolve_evidence({r.record_id: r.pin for r in body.records},
+                                                                 body.entity_ids)
+                            elif isinstance(body, Timeline):
+                                if body.source_id:
+                                    with reader.service.state.database.read_only() as db:
+                                        sources = SourceRepository(db).list_sources(reader.environment_id)
+                                    if not any(str(entry.source_id) == body.source_id for entry in sources):
+                                        raise SchemaV21Error("Unavailable source")
+                                if body.scope:
+                                    plan = reader.service.replay_plan
+                                    if not plan or not any(body.scope == scope_metadata(plan, a).get(field)
+                                                           for a in plan.assignments for field in REPLAY_FIELDS):
+                                        raise SchemaV21Error("Unavailable scope")
+                                result = reader.timeline(**body.model_dump(exclude={"operation", "timezone"}))
+                                result.update(selection=body.model_dump(exclude_none=True), read_ms=time_ns() // 1000000)
+                            elif isinstance(body, RelatedEntities):
+                                result = reader.related_entities(body.seed_id, body.template_id,
+                                                                 EventFilter(**body.filters.model_dump()),
+                                                                 body.limit, body.offset, body.related_id)
+                                result["selection"] = body.model_dump(exclude_none=True)
+                            else:
+                                result = reader.shared_events(body.left, body.right, body.left_role, body.right_role,
+                                                              EventFilter(**body.filters.model_dump()),
+                                                              body.limit, body.offset)
+                        except (StaleProjection, GraphQueryLimit, SchemaV21Error, SyncBlocked) as exc:
+                            reason = ("STALE" if isinstance(exc, StaleProjection) else
+                                      "BUDGET" if isinstance(exc, GraphQueryLimit) else "UNAVAILABLE")
+                            result = {"events": [], "entities": [], "relationships": [], "complete": False,
+                                      "coverage": "NONE", "reason": reason, "next_offset": None}
+                        result.update(operation=body.operation, snapshot="REQUEST_TRANSACTION",
+                                      policy_sha256=reader.service.artifacts.reference.sha256)
                     response = JSONResponse({
                         "version": "graph-visualization-1.0.0",
                         "context": {"environment_id": reader.environment_id, "target_id": reader.target_id},

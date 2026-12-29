@@ -36,10 +36,30 @@ const graph = cytoscape({
   ],
 });
 
+let identity;
+const workspaceSession = new BroadcastChannel("soc-workspace-auth");
+workspaceSession.onmessage = () => window.location.reload();
+
+async function verifySession() {
+  const response = await fetch("/api/explorer/session", { credentials: "same-origin", cache: "no-store" });
+  const next = response.ok ? (await response.json()).csrf_token : null;
+  if (identity && identity !== next) window.location.reload();
+  if (!next || (identity && identity !== next)) {
+    throw new Error("Sign in through the Workspace on this host to use Explorer.");
+  }
+  identity = next;
+  return next;
+}
+
+window.setInterval(() => { if (identity) void verifySession().catch(() => {}); }, 30000);
+
 async function query(operation) {
+  const csrf = await verifySession();
   const response = await fetch("/api/explorer", {
-    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(operation),
+    method: "POST", credentials: "same-origin",
+    headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf }, body: JSON.stringify(operation),
   });
+  if (response.status === 401) window.location.reload();
   if (!response.ok) throw new Error(`Request failed (${response.status})`);
   return response.json();
 }

@@ -1,20 +1,23 @@
 import base64
 from hashlib import sha256
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from uuid import UUID, uuid4
 
 import pytest
 import test_int09c_evidence_retrieval as bundle_fixtures
+from auth_test_support import prepare, with_session
 from fastapi.testclient import TestClient
 
 from soc_graphrag.api.graph_explorer import create_app
 from soc_graphrag.infrastructure.migrations import apply_migrations
 from soc_graphrag.infrastructure.sqlite import SQLiteDatabase
-from soc_graphrag.modules.graph_retrieval.graph import GraphQueryService
-from soc_graphrag.modules.graph_retrieval.retrieval import (
+from soc_graphrag.modules.graphrag.graph_retrieval.evidence import (
     EvidenceBundle,
     RetrievalStatus,
 )
+from soc_graphrag.modules.graphrag.graph_retrieval.graph import GraphQueryService
 from soc_graphrag.modules.source_registry.models import SourceMetadata
 from soc_graphrag.modules.source_registry.repository import SourceRepository
 
@@ -28,7 +31,12 @@ ORIGIN = "http://127.0.0.1:8010"
 
 
 def make_client(factory, *, client_ip="127.0.0.1"):
-    return TestClient(create_app(factory, port=8010), base_url=ORIGIN, client=(client_ip, 30000))
+    directory = TemporaryDirectory()
+    database = SQLiteDatabase(Path(directory.name) / "auth.db")
+    client = TestClient(create_app(factory, port=8010, auth_database=database), base_url=ORIGIN,
+                        client=(client_ip, 30000))
+    client.fixture_directory = directory
+    return with_session(client, prepare(database))
 
 
 def post(client, operation, **payload):
@@ -42,6 +50,18 @@ def post(client, operation, **payload):
     {"operation": "DELETE"},
     {"operation": "FindEvents", "limit": 51},
     {"operation": "FindEvents", "limit": True},
+    {"operation": "RelatedEntities", "seed_id": "1"*64, "template_id": "custom"},
+    {"operation": "RelatedEntities", "seed_id": "1"*64, "template_id": "ip_account", "count": 99},
+    {"operation": "RelatedEntities", "seed_id": "1"*64, "template_id": "ip_account", "seed_role": "SOURCE_IP"},
+    {"operation": "RelatedEntities", "seed_id": "1"*64, "template_id": "ip_account", "filters": {"scope": "x"}},
+    {"operation": "RelatedEntities", "seed_id": "1"*64, "template_id": "ip_account",
+     "filters": {"source_event_type": "flow"}},
+    {"operation": "ResolveEvidence"},
+    {"operation": "ResolveEvidence", "entity_ids": ["f"*64]*1001},
+    {"operation": "ResolveEvidence", "entity_ids": ["e"*64, "e"*64]},
+    {"operation": "ResolveEvidence", "entity_ids": ["a"*64], "target_id": "other"},
+    {"operation": "SharedEvents", "left": "e"*64, "right": "e"*64,
+     "left_role": "SOURCE_IP", "right_role": "DESTINATION_IP"},
     {"operation": "GetSubgraph", "entity_ids": ["f" * 64, "f" * 64]},
     {"operation": "GetSubgraph", "record_ids": ["fa5bc5c3-56f8-53be-9994-a86355068927"] * 51},
     {"operation": "FindEvents", "offset": -1},
@@ -215,3 +235,63 @@ def test_fixture_graph_archive_and_scope(graph):
     outsider = make_client(lambda: GraphQueryService(template.service, UUID(template.target_id), uuid4()))
     assert post(outsider, "GetEvent", record_id=rid)["status"] == "UNAVAILABLE"
     assert (db.path.read_bytes(), len(driver.nodes), len(driver.edges)) == before
+
+
+def test_related_groups_distinct_scopes_occurrences_and_self():
+    from soc_graphrag.modules.graphrag.graph_retrieval.exploration import (
+        TEMPLATES,
+        related_groups,
+    )
+
+    entities = {k: {"props": {"entity_id": k, "identity_scope": k, "identity_value": "same"}}
+                for k in ("a", "b", "seed")}
+    events = [{"props": {"record_id": key, "record_time_ms": stamp}} for key, stamp in (("x", 3), ("y", 5))]
+    edges = [{"entity_id": key, "record_id": rid, "type": role, "props": {"rel_id": index}}
+             for index, (key, rid, role) in enumerate([
+                 ("seed", "x", "DESTINATION_IP"), ("a", "x", "DESTINATION_IP"),
+                 ("a", "x", "DESTINATION_IP"), ("b", "x", "DESTINATION_IP"),
+                 ("a", "y", "SOURCE_IP"), ("b", "y", "DESTINATION_IP")])]
+    groups = related_groups(TEMPLATES["flow_dest"], "seed", events, entities, edges)
+    assert [(g["entity"]["props"]["entity_id"], g["count"], g["first_ms"], g["last_ms"])
+            for g in groups] == [("b", 2, 3, 5), ("a", 1, 3, 3)]
+    assert "không chứng minh" in TEMPLATES["dns_answer"].meaning
+    assert TEMPLATES["flow_src"].seed_role == TEMPLATES["flow_dest"].related_role
+
+
+@pytest.mark.parametrize("patch", [
+    {"from_ms": 10}, {"from_ms": 12}, {"to_exclusive_ms": 201}, {"bucket_ms": 0},
+    {"bucket": 10}, {"class_uid": 3002}, {"source_event_type": ["flow", "dns"]},
+    {"environment_id": "foreign"}, {"target_id": "foreign"},
+])
+def test_timeline_invalid(patch):
+    client = make_client(lambda: pytest.fail("unexpected read"))
+    body = dict(operation="Timeline", from_ms=0, to_exclusive_ms=10, source_event_type="flow", bucket_ms=1)
+    assert client.post("/api/explorer", json=body | patch).status_code == 422
+
+
+def test_timeline_half_open(monkeypatch):
+    reader = object.__new__(GraphQueryService)
+    monkeypatch.setattr(reader, "_read", lambda fn: fn(None))
+    stamps = [-1, 0, 9, 10, 10, 11, 19, 20, None]
+    monkeypatch.setattr(reader, "_activity_ids", lambda tx, k, r, f: [
+        i for i, ms in enumerate(stamps) if ms is not None and f.start_ms <= ms <= f.end_ms])
+    monkeypatch.setattr(reader, "_event_rows", lambda tx, pins: [
+        {"props": {"record_id": i, "record_time_ms": stamps[i]}} for i in pins])
+    monkeypatch.setattr(reader, "_project", lambda tx, events, entities, **kw: (events, []))
+    params = dict(source_event_type="flow", from_ms=0, to_exclusive_ms=20, bucket_ms=10)
+    assert reader.timeline(**params)["counts"] == [2, 4]
+    for bucket, expected in enumerate([[1, 2], [3, 4, 5, 6]]):
+        rows = reader.timeline(**params, bucket=bucket)["events"]
+        assert [e["props"]["record_id"] for e in rows] == expected
+
+
+def test_timeline_response_budget(monkeypatch):
+    from soc_graphrag.api.graph_explorer import evidence
+    reader = SimpleNamespace(
+        environment_id=str(uuid4()), target_id=str(uuid4()),
+        service=SimpleNamespace(artifacts=SimpleNamespace(reference=SimpleNamespace(sha256="0"*64))),
+        timeline=lambda **kw: {"counts": [1]},
+    )
+    monkeypatch.setattr(evidence, "MAX_BUNDLE_BYTES", 100)
+    payload = dict(operation="Timeline", from_ms=0, to_exclusive_ms=10, bucket_ms=10, source_event_type="flow")
+    assert make_client(lambda: reader).post("/api/explorer", json=payload).status_code == 413

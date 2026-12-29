@@ -1,51 +1,77 @@
-import { Alert, Button, Empty, Skeleton } from 'antd';
-import type { EntityNode, EventNode, EvidenceBundle, ExplorerContext } from '../../../shared/api/explorer.api';
+import { Alert, Button, Checkbox, Empty } from 'antd';
+import { useState } from 'react';
+import type { ExplorerContext } from '../../../shared/api/explorer.api';
 import { eventTime, eventTypeLabel } from '../../../shared/components/evidence/EventOverview';
-import type { SearchOperation } from '../hooks/useGraphExplorer';
-import { producers } from '../../../shared/components/graph/graphStyles';
+import type { Preview, PreviewQuery } from '../hooks/useGraphExplorer';
+import { overlayId, type GraphState } from '../graphState';
 
-export function GraphSearchResults({ search, loading, disabled, context, find, addEvent, addEntity, selectedId }: {
-  search: { query: SearchOperation; bundle: EvidenceBundle } | null;
-  loading: boolean; disabled: boolean; context: ExplorerContext; find: (query: SearchOperation) => void;
-  addEvent: (event: EventNode) => void; addEntity: (entity: EntityNode) => void;
-  selectedId?: string;
+export function GraphSearchResults({ preview, graph, context, find, add, disabled }: {
+  preview: Preview; graph: GraphState; context: ExplorerContext; disabled: boolean;
+  find: (query: PreviewQuery) => void; add: (preview: Preview, ids: Set<string>) => void;
 }) {
-  if (loading) return <Skeleton active aria-label="Đang tải kết quả" />;
-  if (!search) return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Chọn bộ lọc và tìm kiếm." />;
-  const { query, bundle } = search;
+  const [checked, setChecked] = useState(new Set<string>());
+  const { query, bundle } = preview;
+  const { data, metadata } = bundle;
   if (bundle.status === 'ERROR' || bundle.status === 'UNAVAILABLE') {
-    return <Alert type={bundle.status === 'ERROR' ? 'error' : 'warning'} showIcon title={bundle.metadata.reason} />;
+    return <Alert type="warning" title={metadata.reason} description={metadata.correlation_reason} />;
   }
-  const entities = query.operation === 'FindEntities' ? bundle.data.entities : [];
-  const events = query.operation === 'FindEntities' ? [] : bundle.data.events;
-  const next = bundle.metadata.next_offset;
+  const rows = query.operation === 'FindEntities' || query.operation === 'GetEvent'
+    ? data.entities.map(({ props }) => ({
+      id: props.entity_id, label: props.identity_value,
+      detail: [props.entity_type, context.scopes.find(scope => scope.token === props.identity_scope)?.label ??
+        props.identity_scope, ...data.relationships.filter(edge => edge.entity_id === props.entity_id)
+          .map(edge => edge.type + ' · ' + edge.props.field_path)].join(' · '),
+    }))
+    : data.events.filter(row => query.operation !== 'CorrelateEvent' ||
+      data.correlations.some(pair => pair.matched_record_id === row.props.record_id)).map(({ props }) => {
+      const pair = data.correlations.find(item => item.matched_record_id === props.record_id);
+      return { id: props.record_id, label: eventTypeLabel(props.source_event_type),
+        detail: [eventTime(props), context.sources.find(source => source.source_id === props.source_id)?.name,
+          `#${props.record_id.slice(-8)}`, pair?.outcome, pair?.reason].filter(Boolean).join(' · ') };
+    });
+  const seed = data.entities[0]?.props;
+  const next = metadata.next_offset;
+  const title = query.operation === 'ExpandEntity' ? [seed?.identity_value,
+    context.scopes.find(scope => scope.token === seed?.identity_scope)?.label, query.role].filter(Boolean).join(' · ') :
+    query.operation === 'GetEvent' ? 'Entity và quan hệ vật lý' :
+    query.operation === 'CorrelateEvent' ? 'Tương quan ' + query.rule : 'Tìm kiếm';
   return <>
-    {query.operation === 'ExpandEntity' && <p className="kg-muted">Sự kiện liên quan · {bundle.data.entities[0]?.props.identity_value}</p>}
-    {bundle.status === 'PARTIAL' && <p className="kg-muted">Kết quả một phần · còn trang tiếp theo</p>}
-    {events.length + entities.length === 0 && <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Không có kết quả." />}
-    <ul className="kg-result-list">
-      {events.map(row => <li key={row.props.record_id}>
-        <button type="button" disabled={disabled} aria-current={selectedId === row.props.record_id}
-          style={{ borderInlineStartColor: producers[row.props.source_event_type]?.[1] }} onClick={() => addEvent(row)}>
-          <strong>{eventTypeLabel(row.props.source_event_type)}</strong>
-          <span>{eventTime(row.props)}</span>
-          <span>{context.sources.find(source => source.source_id === row.props.source_id)?.name ?? 'Nguồn chưa có tên'}</span>
-        </button>
-      </li>)}
-      {entities.map(row => <li key={row.props.entity_id}>
-        <button type="button" disabled={disabled} aria-current={selectedId === row.props.entity_id}
-          style={{ borderInlineStartColor: '#10B981' }} onClick={() => addEntity(row)}>
-          <strong>{row.props.identity_value}</strong>
-          <span>{row.props.entity_type}</span>
-          <span>{context.scopes.find(scope => scope.token === row.props.identity_scope)?.label ?? 'Scope đã ghi nhận'}</span>
-        </button>
-      </li>)}
-    </ul>
-    <div className="kg-paging">
-      <Button size="small" disabled={disabled || query.offset === 0} onClick={() =>
-        find({ ...query, offset: Math.max(0, query.offset - query.limit) })}>Trang trước</Button>
-      <Button size="small" disabled={disabled || next === null || next <= query.offset} onClick={() =>
-        next !== null && next > query.offset && find({ ...query, offset: next })}>Trang sau</Button>
+    <div className="kg-preview-header">
+      <strong>{title}</strong>
+      {'record_id' in query && <span>Event gốc #{query.record_id.slice(-8)}</span>}
+      <span>{rows.length} kết quả · {query.operation === 'CorrelateEvent' ? (metadata.complete ? 'Trong tập ứng viên đã xét' : 'Một phần · ứng viên đã xét') :
+        next != null ? 'Còn trang sau' : 'offset' in query && query.offset ? 'Trang cuối' : metadata.complete ? 'Đầy đủ' :
+        bundle.status === 'PARTIAL' ? 'Một phần' : 'Trang cuối'}</span>
+      {query.operation === 'CorrelateEvent' && <span>{query.rule === 'EC.03-O'
+        ? 'Ứng viên liên hệ, chưa xác minh cùng phiên.' : 'Tương quan không tạo cạnh vật lý.'}</span>}
+      <Button type="primary" disabled={disabled || !checked.size} onClick={() => {
+        add(preview, checked);
+        setChecked(new Set());
+      }}>Thêm vào đồ thị ({checked.size})</Button>
+      {'offset' in query && <div className="kg-paging">
+        <Button size="small" disabled={disabled || !query.offset} onClick={() =>
+          find({ ...query, offset: Math.max(0, query.offset - query.limit) })}>Trang trước</Button>
+        <span>{1 + Math.floor(query.offset / query.limit)}</span>
+        <Button size="small" disabled={disabled || next == null} onClick={() =>
+          next != null && find({ ...query, offset: next })}>Trang sau</Button>
+      </div>}
     </div>
+    {!rows.length && <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={metadata.correlation_status ?? 'Không có kết quả.'} />}
+    <ul className="kg-result-list">{rows.map(row => {
+      const present = graph.nodes.has(row.id);
+      const pair = data.correlations.find(p => p.matched_record_id === row.id);
+      const linked = pair && graph.overlays.has(overlayId(pair));
+      return <li key={row.id}>
+        <Checkbox disabled={disabled || (pair ? linked : present)}
+          checked={checked.has(row.id)} onChange={() => {
+            const ids = new Set(checked);
+            if (ids.has(row.id)) ids.delete(row.id);
+            else ids.add(row.id);
+            setChecked(ids);
+          }}>
+          <strong>{row.label}</strong>{present && ' · Đã có node'}{linked && ' · Đã có tương quan'}<br />{row.detail}
+        </Checkbox>
+      </li>;
+    })}</ul>
   </>;
 }

@@ -167,7 +167,7 @@ async def _wait_for_submissions(gateway, count):
 
 
 def test_gw01_gw02_posts_valid_request_and_returns_confirmed_receipt(gateway, client):
-    assert client.get(PATH).status_code == 405
+    assert client.get(PATH).status_code == 403  # Browser data boundary guards the unsupported GET
     first = datetime.now(UTC)
     response = client.post(PATH, json=_message(), headers=_auth(gateway))
     assert response.status_code == 202
@@ -631,12 +631,15 @@ def test_gw29_gw30_no_persistence_and_foundation_regression(gateway, client):
     readiness = client.get("/api/v1/health/ready")
     assert readiness.status_code == 503
     assert readiness.json() == {"status": "not_ready", "dependencies": {"sqlite": "available", "neo4j": "unavailable"}}
-    environments = client.get("/api/v1/environments")
+    from auth_test_support import prepare, with_session
+    signed = TestClient(client.app, base_url="http://127.0.0.1:8000", client=("127.0.0.1", 50000))
+    with_session(signed, prepare(gateway.database))
+    environments = signed.get("/api/v1/environments")
     assert environments.status_code == 200
     assert len(environments.json()) == 1
     environment_id = environments.json()[0]["environment_id"]
-    assert len(client.get(f"/api/v1/environments/{environment_id}/sources").json()) == 1
-    assert len(client.get(f"/api/v1/environments/{environment_id}/clients").json()) == 1
+    assert len(signed.get(f"/api/v1/environments/{environment_id}/sources").json()) == 1
+    assert len(signed.get(f"/api/v1/environments/{environment_id}/clients").json()) == 1
 
 
 @pytest.mark.parametrize("overrides", [{"acquisition_request_capacity": 0}, {"acquisition_body_timeout_s": float("inf")}])

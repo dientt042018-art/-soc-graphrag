@@ -262,6 +262,11 @@ def test_migration_0006_preserves_confirmed_state_and_legacy_unknown_intent(
             )
             placeholders = ",".join("?" for _ in columns.split(","))
             rows = source.execute(f"SELECT {columns} FROM {table}").fetchall()
+            if table == "normalized_events":
+                # V5 required SATISFIED before the later policy simplification.
+                index = columns.split(",").index("evidence_quality_status")
+                rows = [tuple("SATISFIED" if i == index else value
+                              for i, value in enumerate(row)) for row in rows]
             old.executemany(
                 f"INSERT INTO {table} ({columns}) VALUES ({placeholders})", rows
             )
@@ -281,7 +286,7 @@ def test_migration_0006_preserves_confirmed_state_and_legacy_unknown_intent(
     assert migrated.summary(first.job_id).job.job_type is JobType.INCREMENTAL
     assert state_rows(legacy) == before
     with legacy.connect(immediate=True) as connection:
-        assert apply_migrations(connection) == (7, 8)
+        assert apply_migrations(connection) == tuple(range(7, 11))
         assert apply_migrations(connection) == ()
         assert connection.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
         assert connection.execute("PRAGMA foreign_key_check").fetchall() == []

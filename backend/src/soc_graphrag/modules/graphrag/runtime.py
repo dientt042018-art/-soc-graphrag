@@ -9,7 +9,7 @@ from neo4j.exceptions import DriverError, Neo4jError
 
 from soc_graphrag.core.config import PROJECT_ROOT, Settings
 from soc_graphrag.core.llm_config import LLMSettings
-from soc_graphrag.infrastructure.llm import GeminiClient
+from soc_graphrag.infrastructure.llm import DeepSeekClient
 from soc_graphrag.infrastructure.neo4j import open_driver
 from soc_graphrag.infrastructure.sqlite import SQLiteDatabase
 from soc_graphrag.modules.knowledge_graph.mapping_v21 import GraphMappingEngine
@@ -32,9 +32,9 @@ class GraphRAGRuntime:
         if not cloud_approved:
             raise ContextError("CLOUD_APPROVAL_REQUIRED")
         config = LLMSettings()
-        if not config.gemini_api_key.get_secret_value().strip():
-            raise ContextError("GEMINI_NOT_CONFIGURED")
-        return partial(workspace, self, client=GeminiClient(config))
+        if not config.deepseek_api_key.get_secret_value().strip():
+            raise ContextError("DEEPSEEK_NOT_CONFIGURED")
+        return partial(workspace, self, client=DeepSeekClient(config))
 
 
 @contextmanager

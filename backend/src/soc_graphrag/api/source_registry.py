@@ -19,6 +19,8 @@ from pydantic import (
 
 from soc_graphrag.infrastructure.sqlite import SQLiteDatabase
 from soc_graphrag.modules.acquisition.contracts import ContextHint, IngestionError
+from soc_graphrag.modules.auth.models import current
+from soc_graphrag.modules.auth.repository import require_current
 from soc_graphrag.modules.source_registry.errors import (
     Conflict,
     NotFound,
@@ -157,8 +159,9 @@ def write_repository(database: SQLiteDatabase) -> Iterator[SourceRepository]:
     try:
         if not database.path.is_file():
             raise OSError("Source Registry database is missing")
-        with SourceRepository.transaction(database, write=True) as repository:
-            yield repository
+        with database.connect(immediate=True) as connection:
+            require_current(connection, current(), admin=True)
+            yield SourceRepository(connection)
     except NotFound:
         raise HTTPException(404, "Source Registry record not found") from None
     except Conflict:

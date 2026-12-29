@@ -1,4 +1,5 @@
 backend/src/soc_graphrag/infrastructure/migrations/*.sql text eol=lf
 resources/ocsf/ocsf-1.7.0.compiled.json -text
 resources/graph_mappings/*.yaml text eol=lf
+resources/graph_schema/*.cypher text eol=lf
 backend/src/soc_graphrag/cdm_core/SOURCE_SHA256SUMS text eol=lf

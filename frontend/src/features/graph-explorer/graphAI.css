@@ -1,0 +1,7 @@
+.kg-ai .rag-composer { margin-block: 12px; }
+.kg-ai .rag-composer-bar { flex-wrap: wrap; }
+.kg-ai .ant-select { margin-block: 6px; }
+.kg-ai .ant-alert { margin-block: 8px; }
+.kg-ai .kg-ai-seed { height: auto; min-height: 24px; max-width: 100%; white-space: normal; text-align: start; }
+.kg-ai .ant-space-item { min-width: 0; max-width: 100%; }
+.kg-ai .rag-response { overflow-wrap: anywhere; }

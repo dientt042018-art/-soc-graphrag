@@ -2,7 +2,7 @@ import cytoscape, { type Core, type CoseLayoutOptions, type NodeSingular } from 
 import { useEffect, useEffectEvent, useImperativeHandle, useRef, type Ref } from 'react';
 import { graphStyles } from './graphStyles';
 import { nodeSize, timelineLabel, timelinePositions } from './graphLayouts';
-import type { GraphCanvasEdge, GraphCanvasNode, GraphControls, GraphLayout, GraphSelection } from './graphTypes';
+import type { GraphCanvasEdge, GraphCanvasNode, GraphControls, GraphLayout, GraphSelection, GraphViewport } from './graphTypes';
 
 function fit(graph: Core, padding = 46) {
   if (graph.nodes().length === 0 || graph.width() <= 0 || graph.height() <= 0) return;
@@ -129,13 +129,16 @@ function arrange(graph: Core, layout: GraphLayout, nodes: GraphCanvasNode[], edg
   }
 }
 
-export function GraphCanvas({ nodes, edges, selected, onSelect, mode, controls, layout, labels, revision, grouped = false, motion = false, exploreStyle = false, eventPreview = false }: {
+export function GraphCanvas({ nodes, edges, selected, selectedIds, onSelect, mode, controls, layout, labels, revision, grouped = false, motion = false, exploreStyle = false, eventPreview = false, onViewChange, initialViewport }: {
   nodes: GraphCanvasNode[]; edges: GraphCanvasEdge[]; selected: GraphSelection | null;
-  onSelect: (selection: GraphSelection | null) => void; mode: 'dark' | 'light'; controls: Ref<GraphControls>;
+  initialViewport?: Partial<GraphViewport>;
+  onViewChange?: () => void;
+  selectedIds?: ReadonlySet<string>; onSelect: (selection: GraphSelection | null, additive?: boolean) => void; mode: 'dark' | 'light'; controls: Ref<GraphControls>;
   layout: GraphLayout; labels: boolean; revision: number; grouped?: boolean; motion?: boolean; exploreStyle?: boolean; eventPreview?: boolean;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const instance = useRef<Core | null>(null);
+  const restored = useRef<typeof initialViewport>(undefined);
   const applied = useRef<{ layout: GraphLayout; revision: number } | null>(null);
   const select = useEffectEvent(onSelect);
   const labelVisibility = useEffectEvent(() => {
@@ -152,7 +155,14 @@ export function GraphCanvas({ nodes, edges, selected, onSelect, mode, controls, 
         : labels && (edgeZoom || edge.hasClass('graph-active') || edge.hasClass('graph-neighbor')))); });
     });
   });
+  const viewChanged = useEffectEvent(() => onViewChange?.());
   useImperativeHandle(controls, () => ({
+    snapshot: () => {
+      const graph = instance.current;
+      if (!graph) return;
+      return { positions: Object.fromEntries(graph.nodes().map(node => [node.id(), node.position()])),
+        pan: graph.pan(), zoom: graph.zoom() };
+    },
     fit: () => { if (instance.current) fit(instance.current, eventPreview ? 16 : 46); },
     layout: () => { if (instance.current) arrange(instance.current, layout, nodes, edges, true, grouped, eventPreview); },
     focus: id => {
@@ -178,10 +188,11 @@ export function GraphCanvas({ nodes, edges, selected, onSelect, mode, controls, 
       container: container.current, elements: [], minZoom: 0.005, maxZoom: 3.5,
       boxSelectionEnabled: false, autounselectify: true,
     });
+    graph.on('dragfree pan zoom layoutstop', () => viewChanged());
     instance.current = graph;
     graph.on('tap', event => {
       if (event.target === graph) select(null);
-      else select({ kind: event.target.isNode() ? 'node' : 'edge', id: event.target.id() });
+      else select({ kind: event.target.isNode() ? 'node' : 'edge', id: event.target.id() }, Boolean(event.originalEvent?.ctrlKey || event.originalEvent?.metaKey || event.originalEvent?.shiftKey));
     });
     graph.on('zoom', () => labelVisibility());
     if (grouped) {
@@ -198,6 +209,7 @@ export function GraphCanvas({ nodes, edges, selected, onSelect, mode, controls, 
       graph.destroy();
       instance.current = null;
       applied.current = null;
+      restored.current = undefined;
     };
   }, [grouped, eventPreview]);
 
@@ -224,19 +236,38 @@ export function GraphCanvas({ nodes, edges, selected, onSelect, mode, controls, 
         item.toggleClass('timeline-node', layout === 'timeline');
       }
     });
-    if (needsLayout || ((grouped || layout === 'timeline') && missingNodes.length)) {
+    if (initialViewport && restored.current !== initialViewport) {
+      restored.current = initialViewport;
+      graph.stop(true);
+      graph.nodes().stop(true);
+      graph.batch(() => {
+        for (const [id, pos] of Object.entries(initialViewport.positions ?? {})) {
+          graph.getElementById(id).position(pos);
+        }
+        if (initialViewport.zoom != null) graph.zoom(initialViewport.zoom);
+        if (initialViewport.pan) graph.pan(initialViewport.pan);
+      });
+    } else if (needsLayout || ((grouped || layout === 'timeline') && missingNodes.length)) {
       arrange(graph, layout, nodes, edges, needsLayout, grouped, eventPreview);
     } else if (missingNodes.length) {
       const fresh = new Set(missingNodes.map(row => row.id));
+      const occupied = nodes.filter(node => !fresh.has(node.id)).map(node => ({ ...graph.getElementById(node.id).position() }));
       missingNodes.forEach((row, i) => {
         const node = graph.getElementById(row.id);
         const peer = node.neighborhood().nodes().filter(item => !fresh.has(item.id()))[0];
         const anchor = peer ? peer.position() : graph.extent();
         const x = 'x' in anchor ? anchor.x : (anchor.x1 + anchor.x2) / 2;
         const y = 'y' in anchor ? anchor.y : (anchor.y1 + anchor.y2) / 2;
-        const angle = i * 2.399963;
-        const radius = 55 + Math.sqrt(i) * 22;
-        const destination = { x: x + Math.cos(angle) * radius, y: y + Math.sin(angle) * radius };
+        let slot = i;
+        let destination: { x: number; y: number };
+        do {
+          const angle = slot * 2.399963;
+          const radius = exploreStyle ? 104 + Math.sqrt(slot) * 48 : 55 + Math.sqrt(slot) * 22;
+          destination = { x: x + Math.cos(angle) * radius, y: y + Math.sin(angle) * radius };
+          slot++;
+        } while (exploreStyle && occupied.some(point =>
+          Math.hypot(point.x - destination.x, point.y - destination.y) < 96));
+        occupied.push(destination);
         if (globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches) node.position(destination);
         else {
           node.position({ x, y });
@@ -244,7 +275,7 @@ export function GraphCanvas({ nodes, edges, selected, onSelect, mode, controls, 
         }
       });
     }
-  }, [nodes, edges, layout, revision, grouped, eventPreview]);
+  }, [nodes, edges, layout, revision, grouped, eventPreview, exploreStyle, initialViewport]);
 
   useEffect(() => {
     const graph = instance.current;
@@ -318,7 +349,7 @@ export function GraphCanvas({ nodes, edges, selected, onSelect, mode, controls, 
     if (!graph) return;
     graph.batch(() => {
       graph.elements().removeClass('graph-active graph-neighbor graph-dim');
-      const element = selected ? graph.getElementById(selected.id) : graph.collection();
+      const element = selectedIds?.size ? graph.nodes().filter(node => selectedIds.has(node.id())) : selected ? graph.getElementById(selected.id) : graph.collection();
       if (element.nonempty()) {
         const nearby = element.nodes().nonempty() ? element.nodes().closedNeighborhood() :
           element.union(element.edges().connectedNodes());
@@ -328,7 +359,7 @@ export function GraphCanvas({ nodes, edges, selected, onSelect, mode, controls, 
       }
     });
     labelVisibility();
-  }, [selected, nodes, edges, labels, layout, exploreStyle, eventPreview]);
+  }, [selected, selectedIds, nodes, edges, labels, layout, exploreStyle, eventPreview]);
 
   return <div ref={container} className="kg-canvas" role="img" aria-label="Đồ thị sự kiện và thực thể" />;
 }

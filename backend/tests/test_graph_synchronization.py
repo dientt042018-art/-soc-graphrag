@@ -198,7 +198,7 @@ def test_upgrade_from_0004_and_atomic_membership_constraints(tmp_path, sync):
         connection.execute("CREATE TABLE preservation_marker(value TEXT)")
         connection.execute("INSERT INTO preservation_marker VALUES ('kept')")
     with db.connect(immediate=True) as connection:
-        assert apply_migrations(connection) == (5, 6, 7, 8)
+        assert apply_migrations(connection) == tuple(range(5, 11))
         assert connection.execute(
             "SELECT value FROM preservation_marker"
         ).fetchall() == [("kept",)]

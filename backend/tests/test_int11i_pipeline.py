@@ -5,6 +5,7 @@ from uuid import uuid4
 
 import pytest
 import test_dashboard
+from auth_test_support import with_session
 from fastapi.testclient import TestClient
 from test_raw_persistence import STREAM, TOPIC, persist, provision
 
@@ -40,7 +41,8 @@ def monitoring(dashboard_archive):
         KafkaRecord(TOPIC, 1, 25, None, b"unscoped private data", None),
         QuarantineReason.MALFORMED_ENVELOPE,
     )
-    client = TestClient(app, client=("127.0.0.1", 12345))
+    client = with_session(TestClient(app, base_url="http://127.0.0.1:8000", client=("127.0.0.1", 12345)),
+                          app.state.auth_service)
     return client, database, env, other, disabled, raw_context, first
 
 
